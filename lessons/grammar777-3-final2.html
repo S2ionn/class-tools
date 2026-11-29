@@ -97,7 +97,7 @@ const IMG = {"q24": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAqgCqAAD/2wBDAAYE
 const M = ["①","②","③","④"];
 /* [[정답]] → 빈칸(정답은 숨김), ___ → 빈 칸 */
 const fill = s => s
-  .replace(/\[\[(w|xw)?:?(.+?)\]\]/g, (_,c,a)=>`<span class="bl ${c||""}"><i>${a}</i></span>`)
+  .replace(/\[\[(?:(w|xw):)?(.+?)\]\]/g, (_,c,a)=>`<span class="bl ${c||""}"><i>${a}</i></span>`)
   .replace(/___/g, `<span class="bl"><i></i></span>`);
 
 const pic = (k, h) => `<img src="${IMG[k]}" style="height:${h}px;vertical-align:middle" alt="">`;
