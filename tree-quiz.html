@@ -80,7 +80,7 @@ ul.notes li.tip{color:var(--moss)}
 .typed input:focus{border-color:var(--moss);outline:none}
 .pad{display:grid;gap:6px;min-width:0}
 .inner{grid-template-columns:minmax(0,1fr)}
-.pad canvas{width:100%;max-width:100%;height:130px;border:1.5px dashed var(--line);border-radius:4px;background:var(--card);touch-action:none;display:block;cursor:crosshair}
+.pad canvas{width:100%;max-width:100%;height:150px;border:1.5px dashed var(--line);border-radius:4px;background:var(--card);touch-action:none;display:block;cursor:crosshair}
 .padbar{display:flex;gap:6px;align-items:center}
 .padbar .btn.ghost{padding:9px 12px}
 .padbar .stat{flex:1;min-width:0;font-size:12px;color:var(--muted)}
@@ -152,12 +152,14 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => s.replace(/\s|\(|\)/g, '').replace(/나무$/, '');
 const NUM = ['1','2','3','4'];
-let mode = 'choice', order = [], res = [], idx = 0, score = 0, wrong = [], answered = false;
+let mode = 'choice', order = [], res = [], idx = 0, score = 0, wrong = [], answered = false, autoTimer = null;
+function next() { clearTimeout(autoTimer); idx++; render(); }
 
 const li = l => `<li class="${l.startsWith('*') ? 'tip' : ''}">${esc(l.replace(/^[⦁*]\s*/, ''))}</li>`;
 $('#cmp').innerHTML = COMPARE.map(li).join('');
 
 function start(list) {
+  clearTimeout(autoTimer);
   order = shuffle(list || DATA.map((_, i) => i)); res = order.map(() => ''); idx = 0; score = 0; wrong = []; render();
 }
 function setMode(m) {
@@ -199,32 +201,52 @@ function setupPad() {
     ctx.lineWidth = e.pointerType === 'pen' && e.pressure ? 2 + e.pressure * 4 : 4;
     ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p;
     if (cur) { cur[0].push(Math.round(p[0])); cur[1].push(Math.round(p[1])); cur[2].push(Date.now() - t0); } };
-  cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
-  $('#clr').onclick = () => { fit(); inked = false; strokes = []; t0 = 0; $('#ti').value = ''; $('#pst').textContent = '칸에 손가락이나 펜으로 쓰세요'; };
-  $('#rec').onclick = async () => {
-    if (!inked) { $('#pst').textContent = '먼저 칸에 이름을 쓰세요'; return; }
-    const btn = $('#rec'); btn.disabled = true; $('#pst').textContent = '글자를 읽는 중…';
+  let timer = null, seq = 0;
+  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = false; clearTimeout(timer); timer = setTimeout(() => recognize(true), 900); };
+  cv.addEventListener('pointerdown', () => { clearTimeout(timer); seq++; }, true);
+  $('#clr').onclick = () => { clearTimeout(timer); seq++; fit(); inked = false; strokes = []; t0 = 0; $('#ti').value = ''; $('#pst').textContent = '칸에 손가락이나 펜으로 쓰세요. 쓰고 잠깐 멈추면 저절로 읽어요'; };
+  $('#rec').onclick = () => { clearTimeout(timer); recognize(false); };
+
+  // 정답 후보 사전: 인식 후보 중 나무 이름과 같은 것이 있으면 그것을 고름
+  const VOCAB = [];
+  DATA.forEach(x => [x.name, ...x.alias].forEach(n => VOCAB.push(n.replace(/\s*\(.*\)$/, ''))));
+  const pick = cands => {
+    cands = cands.map(c => String(c || '').trim()).filter(Boolean);
+    for (const c of cands) { const v = VOCAB.find(n => norm(n) === norm(c)); if (v) return v; }
+    return cands[0] || '';
+  };
+
+  async function recognize(auto) {
+    if (answered) return;
+    if (!inked) { if (!auto) $('#pst').textContent = '먼저 칸에 이름을 쓰세요'; return; }
+    const my = ++seq;
+    $('#pst').textContent = '글자를 읽는 중…';
     try {
       let t = '';
       if (!sampleFn) {
         const r = cv.getBoundingClientRect();
         const res = await fetch('https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({options: 'enable_pre_space', requests: [{writing_guide: {writing_area_width: Math.round(r.width), writing_area_height: Math.round(r.height)}, ink: strokes, language: 'ko'}]})
+          body: JSON.stringify({options: 'enable_pre_space', requests: [{writing_guide: {writing_area_width: Math.round(r.width), writing_area_height: Math.round(r.height)}, ink: strokes, language: 'ko', max_num_results: 10, max_completions: 0}]})
         });
         const data = await res.json();
         if (data[0] !== 'SUCCESS') throw {code: 'google'};
-        t = String(data[1]?.[0]?.[1]?.[0] ?? '').trim();
+        t = pick(data[1]?.[0]?.[1] || []);
       } else {
-      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-      const out = await sampleFn.json('이 이미지는 학생이 손으로 쓴 한국어 나무 이름입니다. 맞춤법을 고치거나 추측해서 바꾸지 말고, 쓰인 글자를 그대로 읽어 주세요. JSON으로만 답하세요: {"text": "읽은 글자"}', { images: blob, modelTier: 'quick' });
-      t = String(out?.text ?? '').trim();
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+        const out = await sampleFn.json('이 이미지는 학생이 손가락이나 펜으로 쓴 한국어 나무 이름입니다(획이 거칠 수 있음). 이미지에 실제로 쓰인 글자를 읽어 주세요. 쓰인 글자가 아래 목록의 이름과 같다고 볼 수 있으면 그 이름을 그대로 쓰고, 목록과 다르게 쓰였으면 쓰인 그대로 적으세요(맞춤법을 고치지 마세요).\n목록: ' + VOCAB.join(', ') + '\nJSON으로만 답하세요: {"text": "읽은 글자", "candidates": ["다른 가능성1", "다른 가능성2"]}', { images: blob, modelTier: 'quick' });
+        t = pick([out?.text, ...(Array.isArray(out?.candidates) ? out.candidates : [])]);
       }
-      $('#ti').value = t; $('#pst').textContent = t ? '맞으면 확인, 틀리면 고쳐서 확인' : '글자를 읽지 못했어요. 다시 써 보세요';
+      if (my !== seq || answered) return;   // 그사이 더 썼거나 지웠으면 이 결과는 버림
+      $('#ti').value = t;
+      const d = DATA[order[idx]];
+      if (t && d.alias.concat([d.name]).some(a => norm(a) === norm(t))) { judge(t); return; }
+      $('#pst').textContent = t ? '다르게 읽혔으면 이어 쓰거나 지우고 다시, 또는 고쳐서 확인' : '글자를 읽지 못했어요. 조금 크게 다시 써 보세요';
     } catch (e) {
-      $('#pst').textContent = e?.code === 'not_granted' ? 'Claude 사용을 허용해야 손글씨를 읽을 수 있어요' : e?.code === 'rate_limited' ? '잠시 뒤에 다시 눌러 주세요' : '읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요';
-    } finally { btn.disabled = false; }
-  };
+      if (my !== seq) return;
+      $('#pst').textContent = e?.code === 'not_granted' ? 'Claude 사용을 허용해야 손글씨를 읽을 수 있어요' : e?.code === 'rate_limited' ? '잠시 뒤에 글자 읽기를 눌러 주세요' : '읽지 못했어요. 인터넷 연결을 확인하고 글자 읽기를 눌러 주세요';
+    }
+  }
 }
 
 function dots() {
@@ -244,7 +266,7 @@ function render() {
     ans = `<div class="choices">${opts.map((o, i) => `<button class="choice" data-n="${esc(o)}"><span class="n">${NUM[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
   } else {
     const pad = mode === 'hand' ? `<div class="pad"><canvas id="pad" aria-label="손글씨 쓰는 칸"></canvas>
-      <div class="padbar"><span class="stat" id="pst">칸에 손가락이나 펜으로 쓰세요</span><button type="button" class="btn ghost" id="clr">지우기</button><button type="button" class="btn ghost" id="rec">글자 읽기</button></div></div>` : '';
+      <div class="padbar"><span class="stat" id="pst">칸에 손가락이나 펜으로 쓰세요. 쓰고 잠깐 멈추면 저절로 읽어요</span><button type="button" class="btn ghost" id="clr">지우기</button><button type="button" class="btn ghost" id="rec">지금 읽기</button></div></div>` : '';
     ans = pad + `<form class="typed" id="tf"><input id="ti" autocomplete="off" placeholder="${mode === 'hand' ? '읽은 글자가 여기 나와요' : '나무 이름을 쓰세요'}" aria-label="나무 이름"><button class="btn">확인</button></form>`;
   }
   $('#stage').innerHTML = `<div class="card">
@@ -282,7 +304,8 @@ function judge(v, btn) {
       <ul class="notes">${d.notes.map(li).join('')}</ul>
     </div>`;
   dots();
-  $('#nx').onclick = () => { idx++; render();  };
+  $('#nx').onclick = next;
+  if (mode === 'hand' && ok) { $('#nx').textContent = last ? '결과' : '정답! 곧 다음 →'; autoTimer = setTimeout(next, 1300); }
   $('#nx').focus({preventScroll: true});
 }
 function finish() {
