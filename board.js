@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-11-28-6";
+const VERSION = "2026-12-06-1";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -561,6 +561,11 @@ function paintPencil(st, g){
 }
 function paint(st, g = ctx){
   if(!st.pts || !st.pts.length) return;           /* 도형을 막 끌기 시작해 아직 점이 없을 때 */
+  const sh = shiftOf(st);                          /* 글자를 따라 옮길 만큼 (아래 '글자 따라가기') */
+  if(sh){ g.save(); g.translate(sh[0], sh[1]); paintAt(st, g); g.restore(); }
+  else paintAt(st, g);
+}
+function paintAt(st, g){
   if(st.t==="pc") return paintPencil(st, g);
   const p = st.pts;
   g.save();
@@ -578,7 +583,7 @@ function paint(st, g = ctx){
 const done = document.createElement("canvas"); done.width = ink.width; done.height = ink.height;
 const dctx = done.getContext("2d"); let doneSig = "", doneAt = null;
 function drawInk(){
-  const k = skey(), arr = INK[k] || [], sig = k + ":" + arr.length + ":" + (arr.length ? arr[arr.length-1].id : "") + ":" + (arr.length ? arr[0].id : "");
+  const k = skey(), arr = INK[k] || [], sig = k + ":" + arr.length + ":" + (arr.length ? arr[arr.length-1].id : "") + ":" + (arr.length ? arr[0].id : "") + ":" + layoutV;
   if(sig !== doneSig){
     const d = doneAt, n = arr.length;           /* 획 하나만 늘었으면 그 획만 더 그림(전부 다시 그리지 않음) */
     if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(2,0,0,2,0,0); paint(arr[n-1], dctx); }
@@ -719,6 +724,59 @@ function underline(a, e){
   const yy = best.b - (best.b - best.t)*.1 + stroke.w/2;
   return sampleLine([a[0], yy, .5], [e[0], yy, .5]);
 }
+/* 글자 따라가기: 아이패드(사파리)와 갤럭시탭(크롬)은 같은 글꼴이어도 한국어 줄바꿈 자리와 줄 높이를 조금씩 다르게 잡아서
+   같은 좌표에 그린 필기가 상대 화면에서는 글자와 어긋남. 그래서 획마다 가장 가까운 글자(몇 번째 글자 마디의 몇 번째 글자)와
+   그린 사람 화면에서의 그 글자 자리를 같이 보내고, 받는 쪽은 자기 화면의 그 글자 자리만큼 획을 옮겨 그림 */
+let layoutV = 0;                                   /* 슬라이드 글자 배치가 바뀔 때마다 올림 → 옮길 거리를 다시 잼 */
+const SHIFT = new Map();
+function bumpLayout(){ layoutV++; SHIFT.clear(); drawSoon(); }
+new MutationObserver(ms=>{ if(ms.some(m=>!(m.target===stage && m.attributeName==="style"))) bumpLayout(); })
+  .observe(stage, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["class", "style"]});
+document.fonts?.addEventListener?.("loadingdone", bumpLayout);
+const slideBox = () => { const sr = stage.getBoundingClientRect(); return {sr, sc: sr.width/1280}; };
+const nodePath = (root, n) => { const p = []; for(let x = n; x && x!==root; x = x.parentNode) p.unshift(Array.prototype.indexOf.call(x.parentNode.childNodes, x)); return p; };
+const nodeAt = (root, p) => { let x = root; for(const i of p){ if(!x) return null; x = x.childNodes[i]; } return x; };
+function charBox(n, o, rg, sb){                    /* 글자 하나의 자리(슬라이드 좌표) */
+  rg.setStart(n, o); rg.setEnd(n, o+1);
+  const rc = rg.getClientRects()[0]; if(!rc || !rc.width) return null;
+  return {l:(rc.left-sb.sr.left)/sb.sc, t:(rc.top-sb.sr.top)/sb.sc, r:(rc.right-sb.sr.left)/sb.sc, b:(rc.bottom-sb.sr.top)/sb.sc};
+}
+const boxDist = (x, y, b) => Math.hypot(Math.max(b.l-x, 0, x-b.r), Math.max(b.t-y, 0, y-b.b));
+function anchorOf(x, y){                           /* (x, y)에서 40px 안의 가장 가까운 글자. 빈 곳에 쓴 필기는 글자에 묶지 않음 */
+  const sl = slides[cur]; if(!sl) return null;
+  const sb = slideBox(), rg = document.createRange();
+  const tw = document.createTreeWalker(sl, NodeFilter.SHOW_TEXT, {acceptNode:n=>n.nodeValue.trim() ? 1 : 2});
+  let best = null, bd = 40;
+  for(let n; (n = tw.nextNode());){
+    const pe = n.parentElement; if(!pe || getComputedStyle(pe).visibility==="hidden") continue;
+    rg.selectNodeContents(n);
+    if(![...rg.getClientRects()].some(rc=>boxDist(x, y, {l:(rc.left-sb.sr.left)/sb.sc, t:(rc.top-sb.sr.top)/sb.sc, r:(rc.right-sb.sr.left)/sb.sc, b:(rc.bottom-sb.sr.top)/sb.sc}) < bd)) continue;
+    for(let o=0;o<n.length;o++){
+      if(!n.data[o].trim()) continue;
+      const b = charBox(n, o, rg, sb); if(!b) continue;
+      const d = boxDist(x, y, b) + Math.hypot(x-(b.l+b.r)/2, y-(b.t+b.b)/2)*.001;   /* 글자 안이면 0, 같으면 가운데에 가까운 쪽 */
+      if(d < bd){ bd = d; best = {n, o, b}; }
+    }
+  }
+  return best && {p:nodePath(sl, best.n), o:best.o, c:best.n.data[best.o], x:best.b.l, y:best.b.t};
+}
+function setAnchor(st){                            /* 획 가운데에서 가장 가까운 글자에 묶음 (없으면 시작점 기준 그대로) */
+  const p = st.pts; if(!p || !p.length) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for(const q of p){ if(q[0]<x0) x0 = q[0]; if(q[0]>x1) x1 = q[0]; if(q[1]<y0) y0 = q[1]; if(q[1]>y1) y1 = q[1]; }
+  const an = anchorOf((x0+x1)/2, (y0+y1)/2); if(an) st.an = an;
+}
+function shiftOf(st){                              /* 내 화면에서 그 글자가 그린 사람 화면보다 얼마나 옮겨져 있는지 */
+  const a = st.an; if(!a || st.k!==skey()) return null;
+  if(SHIFT.has(st.id)) return SHIFT.get(st.id);
+  let v = null;
+  const sl = slides[cur], n = sl && nodeAt(sl, a.p);
+  if(n && n.nodeType===3 && n.data[a.o]===a.c){
+    const b = charBox(n, a.o, document.createRange(), slideBox());
+    if(b){ const dx = b.l - a.x, dy = b.t - a.y; if(Math.abs(dx) > .5 || Math.abs(dy) > .5) v = [dx, dy]; }
+  }
+  SHIFT.set(st.id, v); return v;
+}
 function freeAngle(){                             /* 직선 도구: 꾹 누르고 있으면 자유 각도 */
   if(!stroke || stroke.shape!=="line" || stroke.free) return;
   stroke.free = true; toast("자유 각도로 그려요");
@@ -747,6 +805,7 @@ function startStroke(e){
   stroke = {t:base, c, w:SIZES[base][sel[base].s], pts:[q], k:skey(), id:ME + Date.now().toString(36), o:ME};
   if(tool==="shape"){ stroke.shape = shapeKind; stroke.x0 = q[0]; stroke.y0 = q[1]; stroke.closed = shapeKind==="tri" || shapeKind==="heart" || shapeKind==="star" || (shapeKind==="circle" && base!=="pc"); }
   if((base==="pen" || base==="pc") && tool!=="er") TEXTR = textRects();   /* 밑줄 맞추기용 글자 위치 */
+  setAnchor(stroke);                               /* 긋는 동안 상대에게 보이는 획도 글자를 따라가게 */
   holdAt = q; clearTimeout(holdT);
   if(stroke.shape==="line") holdT = setTimeout(freeAngle, 450);
   else if(tool!=="shape" && (base==="pen" || base==="pc")) holdT = setTimeout(snapStroke, 700);
@@ -792,7 +851,7 @@ const endStroke = e=>{
     delete stroke.raw;
   }
   const keep = stroke.t==="hl" || stroke.shape ? stroke.pts.length>1 : true;   /* 형광펜·도형은 클릭만 하면 버림 */
-  if(keep){ touched = true; (INK[stroke.k] ||= []).push(stroke); pushAct(stroke.k, {a:"add", st:stroke}); send({type:"add", who:ME, st:stroke}); }
+  if(keep){ setAnchor(stroke); touched = true; (INK[stroke.k] ||= []).push(stroke); pushAct(stroke.k, {a:"add", st:stroke}); send({type:"add", who:ME, st:stroke}); }
   stroke = null; drawInk();
 };
 ink.addEventListener("pointerup", endStroke);
@@ -861,9 +920,10 @@ function eraseOne(q){
   let hit = false;
   for(let j=arr.length-1;j>=0;j--){
     const st = arr[j]; if(st.t==="er") continue;
-    const R = SIZES.se[sel.se.s] + st.w/2, p = st.pts;
-    let on = p.length===1 ? Math.hypot(q[0]-p[0][0], q[1]-p[0][1]) <= R : false;
-    for(let i=1;i<p.length && !on;i++) if(segDist(q[0], q[1], p[i-1], p[i]) <= R) on = true;
+    const R = SIZES.se[sel.se.s] + st.w/2, p = st.pts, sh = shiftOf(st);
+    const qx = q[0] - (sh ? sh[0] : 0), qy = q[1] - (sh ? sh[1] : 0);   /* 글자를 따라 옮겨 그린 획은 옮긴 자리에서 지워지게 */
+    let on = p.length===1 ? Math.hypot(qx-p[0][0], qy-p[0][1]) <= R : false;
+    for(let i=1;i<p.length && !on;i++) if(segDist(qx, qy, p[i-1], p[i]) <= R) on = true;
     if(on){ seGone.push({st, i:j}); arr.splice(j,1); send({type:"del", k, id:st.id}); hit = true; }
   }
   if(hit){ touched = true; drawInk(); }
