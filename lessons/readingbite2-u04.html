@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리딩바이트2 Unit 04 요약문 완성하기</title>
+<style>
+@font-face{font-family:"Title";font-weight:100 900;font-display:swap;src:local("Cafe24SsurroundOTF"),local("카페24 써라운드 OTF"),url("https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:100 500;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:600 900;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:100 500;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF R"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:600 900;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF B"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2") format("woff2")}
+:root{
+  --ink:#2f3448; --sub:#7d8199; --line:#e3e1ea; --paper:#FFFDF6; --bg:#2a2d3d;
+  --navy:#6f7296; --brown:#6f7296; --yel:#E2D4E0; --yel2:#efe7f0; --red:#c05a7a;
+  --green:#7C7E9D; --teal:#8a8fb0; --tealbg:#e4e6ef; --purple:#4C5372; --purplebg:#ece4ee;
+  --dot:#6f7296; --pop:#f1ecf3; --cream:#f0eef5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{display:none;position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.slide.on{display:block}
+.ft{position:absolute;left:28px;bottom:14px;font-size:13px;color:#8f93aa}
+.ft b{color:#3e4560;font-weight:700}
+.pg{position:absolute;left:250px;bottom:14px;font-size:13px;color:#8f93aa;font-variant-numeric:tabular-nums}
+.bp{position:absolute;right:28px;top:20px;font:700 20px Hyemin,sans-serif;color:#3e4560}
+
+/* 표지 */
+.cover{background:#FFFDF6}
+.cover .side{position:absolute;right:0;top:0;bottom:0;width:430px;background:#7C7E9D;color:#fff;padding:64px 56px}
+.cover .side .pt{font:400 26px Title,sans-serif;color:#E2D4E0;letter-spacing:.04em}
+.cover .side .pt b{font-weight:400;font-size:64px;display:block;line-height:1;margin-top:6px}
+.cover .side h2{font:400 44px/1.25 Title,sans-serif;margin-top:28px}
+.cover .side ol{list-style:none;position:absolute;left:56px;right:56px;bottom:120px;border-top:1.5px solid rgba(255,255,255,.45)}
+.cover .side li{display:flex;justify-content:space-between;font:700 19px/1 Hyemin,sans-serif;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.cover .side li.on{color:#E2D4E0}
+.cover .main{position:absolute;left:96px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+.cover .bk{font:700 20px Hyemin,sans-serif;color:#8f93aa;letter-spacing:.02em}
+.cover .un{font:400 34px Title,sans-serif;color:#949AB1;margin-top:46px}
+.cover h1{font:400 92px/1.1 Title,sans-serif;color:#4C5372;margin-top:6px}
+.cover .rule{width:72px;height:6px;background:#E2D4E0;border-radius:3px;margin:30px 0 26px}
+.cover .rd3{display:flex;gap:10px}
+.cover .rd3 span{font:700 18px Hyemin,sans-serif;color:#4C5372;background:#E2D4E0;border-radius:999px;padding:7px 18px}
+
+/* PART 소개 */
+.intro{background:#f3eef4;padding:56px 90px}
+.intro .q3{display:grid;gap:26px;max-width:880px}
+.intro h3{display:inline-block;font:900 25px Hyemin,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:4px 26px;margin-bottom:10px}
+.intro p,.intro li{font-size:21px;line-height:1.6;color:var(--ink)}
+.intro ul{list-style:none;display:grid;gap:4px}
+.intro li{padding-left:30px;position:relative}
+.intro li::before{content:"";position:absolute;left:4px;top:10px;width:13px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.intro .types{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:6px 0 0 30px;max-width:520px}
+.intro .types b{font-size:21px;color:var(--ink)}
+.intro .types s{border-bottom:2px dotted #b9bdd0;text-decoration:none;height:0}
+.intro .types span{font:700 15px Hyemin,sans-serif;color:#fff;background:var(--brown);padding:3px 18px 3px 12px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.intro .types span em{color:var(--yel);font-style:normal}
+
+/* 본문(READING) */
+.rd{display:grid;grid-template-columns:240px 1fr;height:100%}
+.rd .side{background:var(--cream);border-right:1px solid var(--line);padding:34px 22px 0 34px;position:relative}
+.tagR{font:400 20px Title,sans-serif;color:var(--navy);background:var(--yel);border-radius:999px;padding:3px 14px;display:inline-block}
+.bigN{font:900 120px/1 Title,sans-serif;color:var(--navy);margin-top:6px}
+.bigN span{color:#fff;-webkit-text-stroke:0}
+.gichul{display:inline-block;margin-top:14px;font:700 14px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:4px 12px}
+.hash{margin-top:34px}
+.hash h4{font:900 16px Hyemin,sans-serif;color:var(--navy)}
+.hash h4 span{background:var(--yel2);padding:0 3px}
+.hash div{border-bottom:2px dashed #949AB1;height:44px;line-height:52px;font-size:17px;color:#8f93aa}
+.hash p{font:400 14px Hyemin,sans-serif;color:#6a6f8e;margin-top:8px;line-height:1.5}
+.hash .q{margin-top:12px}
+.rd .main{padding:30px 50px 40px 40px}
+.psg{font-size:24px;line-height:2;color:var(--ink);text-align:justify}
+.nm{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--dot);color:#fff;font:700 11px Hyemin,sans-serif;align-items:center;justify-content:center;vertical-align:11px;margin:0 3px 0 6px}
+.nm:first-child{margin-left:0}
+.psg.one{text-align:left;display:grid;gap:0}
+.psg.one .ps1{position:relative;padding-left:34px;line-height:1.5;padding:4px 0 5px 36px;border-bottom:1px solid #ebe8f0}
+.psg.one .ps1:last-child{border-bottom:0}
+.psg.one .ps1 .nm{position:absolute;left:0;top:calc(4px + .38em);margin:0;width:22px;height:22px;font-size:12px;vertical-align:0}
+.rd{position:relative}
+.fn{position:absolute;left:34px;bottom:48px;text-align:left!important;font-size:15px;color:#5a6080;margin-top:6px}
+
+/* 문제 */
+.qs{padding:40px 70px 40px 70px;display:grid;gap:30px;align-content:start}
+.qi{display:grid;grid-template-columns:56px 1fr;column-gap:10px}
+.qi .no{font:900 40px/1 Hyemin,sans-serif;color:var(--navy);text-align:center}
+.qi .bdg{display:block;margin:6px auto 0;width:40px;font:700 13px/1.2 Hyemin,sans-serif;color:#fff;text-align:center;padding:5px 2px;border-radius:6px 6px 14px 14px}
+.bdg.g{background:var(--green)}.bdg.r{background:var(--red)}
+.qi .tag2{display:block;font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px;width:max-content;margin:0 auto 4px}
+.qi .tx{font-size:23px;line-height:1.55;padding-top:4px}
+.qi .tx u{text-underline-offset:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;margin-top:10px;font-size:22px;font-family:Hyemin,sans-serif}
+.opts.one{grid-template-columns:1fr}
+.opts.en{font-family:Hyemin,sans-serif;font-size:23px}
+.ln{margin-top:10px;font-size:23px}
+.wd{text-align:right;font-size:22px;margin-top:4px}
+
+/* 정답 가리기 */
+.q{cursor:pointer}
+.q i{font-style:normal;visibility:hidden;color:#e0262f;font-weight:700}
+.q.open i{visibility:visible}
+.b{display:inline-block;min-width:110px;border-bottom:1.5px solid var(--navy);text-align:center;padding:0 6px;line-height:1.25}
+.b.w{min-width:520px}.b.m{min-width:260px}.b.s{min-width:70px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-left:14px;vertical-align:2px}
+.chip b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--navy);border-radius:5px;padding:2px 8px}
+.chip.open b{background:#e0262f}
+.chip i{font-size:20px}
+.ok{display:inline-flex;width:1.2em;height:1.2em;align-items:center;justify-content:center;border-radius:50%;vertical-align:-.12em;margin:0 .04em;text-indent:0}
+.slide:has(.chip.open) .ok{color:#e0262f;font-weight:900;box-shadow:0 0 0 2.5px #e0262f;background:#fff0f0}
+@media print{.ok{color:#e0262f;box-shadow:0 0 0 2.5px #e0262f}}
+
+/* 구조 이해 표 */
+.tbl{display:grid;gap:8px;margin-top:12px}
+.tbl .r{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);background:#fff;border-radius:6px;overflow:hidden}
+.tbl .h{display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:8px;line-height:1.3}
+.tbl .c{padding:12px 20px;font-size:22px;line-height:1.8}
+.c1{background:#f0e8ef;color:#4C5372}.c2{background:#e8e9f1;color:#4C5372}.c3{background:#eadcea;color:#6a5a78}.c4{background:#dfe2ec;color:#4C5372}.c5{background:#eadcea;color:#6a5a78}
+.tbl sup{font-size:12px;margin-right:1px}
+.tbl .b{min-width:96px}
+.tbl .ar{display:block;text-align:center;line-height:.6;font-size:18px}
+
+
+/* 번호별 해설 */
+.exq{display:inline-flex;margin-left:8px;vertical-align:2px}
+.exq>b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:5px;padding:2px 8px}
+.exq.open>b{background:var(--red)}
+.exq .pan{display:none;position:fixed;right:36px;top:92px;width:620px;max-height:560px;overflow:auto;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:12px 20px 14px;z-index:3;font:700 19px/1.6 Hyemin,sans-serif;color:var(--ink);text-align:left;text-indent:0;white-space:normal}
+.exq.lo .pan{top:auto;bottom:56px}
+.exq.open .pan{display:block}
+.pan .pt{display:block;font:700 16px Hyemin,sans-serif;color:var(--red);margin-bottom:4px}
+.pan .lb{display:inline-block;font:700 14px/1.5 Hyemin,sans-serif;color:#fff;background:var(--purple);border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.pan .lb.o{background:var(--teal)}
+.pan .ko{display:block;color:#5a6080;margin-top:4px}
+.pan u{text-decoration:underline dotted var(--red);text-underline-offset:4px;text-decoration-thickness:2px}
+.pan .tbl{margin-top:6px;gap:5px}
+.pan .tbl .r{grid-template-columns:120px 1fr}
+.pan .tbl .h{font-size:16px;padding:6px}
+.pan .tbl .c{font-size:17px;line-height:1.6;padding:6px 12px}
+
+
+/* Unit 02 추가 */
+.qs.tight .tbl .c{font-size:20.5px;line-height:1.6;padding:7px 18px}
+.qs.tight .tbl{gap:6px}
+.cover .rd3{flex-wrap:wrap;max-width:600px}
+.cover .rd3 span{white-space:nowrap}
+.tbl .tth{text-align:center;font-size:21px;padding:8px;border-radius:6px;background:#dfe2ec;color:#4C5372;font-weight:700}
+.bxq{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 20px;font-size:23px;line-height:1.8;background:#fff}
+.flow{display:grid;gap:8px;margin-top:12px}
+.flow .fw{text-align:center;border-radius:10px;padding:10px 16px;font-size:22px;line-height:1.7}
+.flow .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flow .fh{text-align:center;border-radius:10px 10px 0 0;padding:6px;font-size:21px}
+.flow .fc{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;font-size:22px;line-height:1.7;background:#fff;text-align:center}
+.sen .nm.in{position:static;display:inline-flex;vertical-align:.35em;margin:0 6px 0 12px}
+.bk1{display:inline-block;font-size:15px;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;vertical-align:2px}
+.bogi{margin:12px 0 0 46px;border:1.5px dashed #b9bdd0;border-radius:12px;padding:8px 20px;display:flex;justify-content:space-around;font-size:22px}
+.sb{position:absolute;left:90px;right:90px;top:80px;border-left:4px solid #7C7E9D;padding:6px 0 6px 32px}
+.sbh{display:flex;align-items:center;gap:18px;font:700 26px Hyemin,sans-serif;color:var(--ink);margin-bottom:22px}
+.sbh span{font:400 26px Title,sans-serif;color:#fff;background:#7C7E9D;border-radius:14px 14px 0 0;padding:6px 22px 4px}
+.sbh span b{font-weight:400;color:#E2D4E0}
+.sb p{font-size:23px;line-height:1.95;text-align:justify}
+
+.mt{display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:start}
+.mtr{display:grid;gap:14px;margin-top:8px}
+.mtr span{border:1.5px solid #e2d4e0;border-radius:10px;padding:10px 16px;font-size:22px;text-align:center;background:#fff}
+.flow .fc{text-align:left}
+/* Read Closely */
+.rch{position:absolute;left:0;top:24px;right:40px;height:88px}
+.rch .tab{position:absolute;left:0;top:0;z-index:2;width:262px;height:88px;background:#4C5372;border-radius:0 44px 44px 0;box-shadow:6px 0 0 var(--paper);padding:10px 0 0 48px;font:400 30px/1 Title,sans-serif;color:#fff}
+.rch .tab span{display:block;color:#E2D4E0}
+.rch .tab span+span{color:#fff;margin-top:3px;font-size:34px}
+.rch .ins{position:absolute;left:200px;right:0;top:16px;z-index:1;height:56px;background:#ece6f0;color:#3e4560;border-radius:28px;font:700 20px Hyemin,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding-right:30px;gap:2px}
+.wv{text-decoration:underline wavy var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.bx{border:1.5px solid var(--red);border-radius:7px;padding:0 4px}
+.red{color:var(--red)}
+.rc{position:absolute;left:0;right:0;top:128px;bottom:56px;display:grid;grid-template-columns:1fr 250px;column-gap:30px;padding:0 40px 0 76px}
+.rc .ss{display:flex;flex-direction:column;gap:2px}
+.sen{font:700 28px/1.45 Hyemin,sans-serif;color:var(--ink);position:relative;padding-left:4px}
+.sen .nm{position:absolute;left:-32px;top:.32em;margin:0;width:24px;height:24px;font-size:13px;background:#7C7E9D}
+.wl{height:34px;border-bottom:1.5px dashed #d8d3e3}
+.wls{position:relative}
+.wls .ko,.wls .kx{position:absolute;left:4px;right:0;top:4px;font:700 18px/34px Hyemin,sans-serif;color:var(--red)}
+.wls .ko .sl{color:#b9bdd0;margin:0 .15em}
+.wls .kx{display:none}
+.hideKo .wls .ko{visibility:hidden}
+.hideKo .wls .kx{display:block}
+.hl{background:var(--tealbg);padding:0 2px}
+.hp{background:var(--purplebg);padding:0 2px}
+.tip{font:500 16px/1.6 Hyemin,sans-serif;color:#3e4560;margin:8px 0 6px;padding:9px 16px;background:#f3eef4;border:1px solid #e2d4e0;border-radius:12px}
+.tip .lb{display:inline-block;font:700 15px Hyemin,sans-serif;color:#fff;border-radius:999px;padding:0 10px;margin-right:8px}
+.tip .lb.p{background:#4C5372}.tip .lb.t{background:#7C7E9D}
+.tip .ex{padding-left:18px;position:relative}
+.tip .ex::before{content:"";position:absolute;left:5px;top:11px;width:5px;height:5px;border-radius:50%;background:#6a6f8e}
+.tip u{text-underline-offset:4px;text-decoration-color:#8f93aa}
+.wds{background:#f3eef4;border-radius:16px;padding:14px 16px 12px;align-self:start;max-height:100%;overflow:hidden}
+.wds:empty{display:none}
+.wds h5{display:block;font:400 20px Title,sans-serif;color:#4C5372;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #E2D4E0}
+.wds ul{list-style:none;display:grid;gap:0}
+.wds li{font-size:16.5px;line-height:1.35;color:#5a6080;padding:4px 0;border-bottom:1px dashed #e2d4e0}
+.wds li:last-child{border-bottom:0}
+.wds li b{color:#2f3448;font-weight:700;margin-right:4px}
+.wds li em{font-style:italic;color:#2f3448;margin-right:3px}
+.ps{display:inline-flex;width:17px;height:17px;border:0;background:#949AB1;color:#fff!important;border-radius:50%;font-size:10.5px;align-items:center;justify-content:center;vertical-align:1px;margin-right:3px;color:#5a6080}
+
+/* Memory POP */
+.mph{position:absolute;left:0;top:30px;height:62px;width:420px;background:var(--navy);border-radius:0 14px 14px 0;font:400 38px/62px Title,sans-serif;color:#fff;padding-left:100px}
+.mph span{color:var(--yel)}
+.mph .pop{position:absolute;right:-56px;top:-14px;width:84px;height:62px;border:3px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);font-size:22px;line-height:56px;text-align:center}
+.mp{position:absolute;left:0;right:0;top:122px;bottom:40px;padding:0 90px;display:grid;gap:26px;align-content:start}
+.mq h4{display:flex;gap:14px;font:700 23px Hyemin,sans-serif;align-items:baseline}
+.mq h4 .no{font:900 32px/1 Title,sans-serif;color:var(--red)}
+.mq ol{list-style:none;padding-left:46px;display:grid;gap:12px;margin-top:14px}
+.mq li{font-size:23px;line-height:1.55}
+.mq li .ko{display:block}
+.mq li .en{display:block;padding-left:28px}
+.mq u{text-underline-offset:4px}
+.pinkbg{position:absolute;inset:0;background:var(--pop)}
+.su{position:absolute;right:120px;top:26px;background:var(--navy);color:#fff;border-radius:12px;padding:6px 18px;font:400 22px/1.15 Title,sans-serif;text-align:center}
+.su span{color:var(--yel);display:block}
+.ab{position:absolute;left:90px;right:90px;top:96px;display:grid;gap:12px}
+.ab h4{display:flex;gap:14px;align-items:center;font:700 22px Hyemin,sans-serif}
+.ab h4 .c{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;font:900 26px Hyemin,sans-serif;align-items:center;justify-content:center}
+.ab p{font-size:22px;line-height:1.95;text-indent:1em;text-align:justify}
+.ab u{text-underline-offset:5px}
+
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;width:1280px;height:720px}
+  .q i{visibility:visible}
+  .exq{display:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+.dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;vertical-align:4px;margin-right:8px}
+
+/* 워크북, 중요 문법 */
+.wbL{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;background:var(--purple);color:#fff;font:400 21px/1 Title,sans-serif;margin-right:12px}
+.wba{position:absolute;left:90px;right:90px;top:134px;display:grid;grid-auto-flow:column;column-gap:64px}
+.wr{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.3;padding:7px 0;border-bottom:1px dashed var(--line)}
+.wr .wn{font:900 17px Hyemin,sans-serif;color:var(--navy);width:26px;flex:none}
+.wr .ww{width:196px;flex:none;font-weight:700}
+.wr .ps{margin:0;flex:none}
+.wr .ps0{display:inline-block;width:17px;flex:none}
+.wr .b{flex:1;min-width:0;text-align:left;font-size:19px;line-height:1.3}
+.wbb{position:absolute;left:84px;right:84px;top:126px;display:grid;gap:12px}
+.wq{display:grid;grid-template-columns:40px 1fr;column-gap:6px}
+.wq .wn{font:900 21px/1.45 Hyemin,sans-serif;color:var(--navy)}
+.wk{font-size:21px;line-height:1.45}
+.wc{font-size:19px;line-height:1.45;color:var(--sub)}
+.wl2{display:flex;gap:8px;font-size:21px;line-height:1.45;margin-top:2px}
+.wl2 .b{flex:1;min-width:0;text-align:left}
+.wbb.six{gap:7px}.wbb.six .wk,.wbb.six .wl2{font-size:19.5px}.wbb.six .wc{font-size:17.5px}
+.gr{position:absolute;left:80px;right:80px;top:128px;display:grid}
+.gi{display:grid;grid-template-columns:240px 1fr;column-gap:20px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gi:last-child{border-bottom:0}
+.gn{grid-row:span 2;font:900 19px/1.4 Hyemin,sans-serif;color:var(--purple)}
+.gs{font-size:19.5px;line-height:1.5}
+.gs .nm{vertical-align:2px;margin-right:5px}
+.gk{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ge{font-size:16.5px;line-height:1.5;color:var(--sub);margin-top:1px}
+/* 본문 끊어 읽기 */
+/* 본문 끊어 읽기: 문장을 누르면 / 표시 */
+.ck .cs{display:none;color:var(--red);font-weight:700;margin-right:.3em}
+.ck .cs.n{margin-left:.3em}
+.ck.open .cs,.ckall .cs{display:inline}
+@media print{.ck .cs{display:inline}}
+</style>
+</head>
+<body class="hideKo">
+<div id="stage"></div>
+<div id="ui"></div>
+<script>
+/* ---------- 슬라이드 내용 ---------- */
+const FT = `<div class="ft">PART 1_<b>Unit 04</b> 요약문 완성하기</div>`;
+const nm = n => `<span class="nm">${n}</span>&#8288;`;
+const b = (ans, cls="") => `<span class="q b ${cls}"><i>${ans}</i></span>`;
+const chip = ans => `<span class="q chip"><b>정답</b><i>${ans}</i></span>`;
+const ps = c => `<span class="ps">${c}</span>`;
+const W = (w, pos, m, cf) => `<li>${cf?"<em>cf.</em>":""}<b>${w}</b>${pos?ps(pos):""}${m}</li>`;
+const lines = k => `<div class="wl"></div>`.repeat(k);
+/* 끊어 읽기 해석 (해답지 Read Closely) — 해석 버튼(K)으로 보이기/숨기기 */
+const KO = {
+  R11:["2007년에 / Katherine Kinzler와 그녀의 하버드 팀은 발견했다 / 사람들이 자신이 속한 집단을 선호하기 시작한다는 것을 / 그들이 아기일 때부터","그들은 5개월 된 아기들을 대상으로 연구했다 / 그들의 가족들이 영어만 사용하던","아기들은 두 개의 영상을 보았다","하나에서는 한 여성이 영어를 말했다 / 그리고 다른 하나에서는 한 여성이 스페인어로 말했다","그 후 두 여성 모두 화면에 나타났다 / 말 없이","그때 / 아기들은 더 관심을 가졌다 / 그리고 영어 화자를 더 오래 쳐다보았다","이는 보여 주었다 / 아기들이 더 흥미를 느꼈다는 것을 / 영어 화자에게","다른 연구에서도 / 아기들은 장난감을 더 많이 가져가는 경향이 있었다 / 사람에게서 / 자신의 언어를 말하는","이러한 결과들은 시사한다 / 우리는 선천적으로 사람을 좋아한다는 것을 / 우리와 비슷한"],
+  R12:["1889년에 / 이탈리아의 여왕 Margherita가 / 나폴리를 방문하게 되었다 / 그녀의 남편과 함께","Margherita 여왕은 들었다 / Raffaele Esposito가 굉장한 피자를 요리한다고","그래서 / 그녀는 그에게 부탁했다 / 자신을 방문하러 와 달라고","그는 / 가장 유명한 피자 요리사들 중 한 명이었다 / 나폴리에서","그녀는 그에게 명령했다 / 피자를 만들라고 / 자신과 남편을 위해","Esposito는 새로운 종류의 피자를 준비했다 / 오직 여왕을 위한","그것은 이탈리아 국기의 색들을 가지고 있었다 / 토마토(빨간색), 모짜렐라 치즈(흰색), 그리고 허브(녹색)","그는 그것을 가져갔다 / Margherita 여왕에게","여왕은 이 새로운 종류의 피자를 아주 좋아했다 / 그리고 그녀는 감사 편지를 보냈다 / 요리사에게","여왕을 기리기 위해 / Esposito는 그것을 ‘마르게리타 피자’라고 이름 지었다","그것은 빠르게 되었다 / 가장 인기 있는 피자 종류들 중 하나가 / 나폴리에서"],
+  R13:["우리 팀은 실험을 했다 / 알아보기 위해 / 더 많은 사람들을 만드는 방법을 / 돈을 기부하게","우리는 두 종류의 메시지를 보냈다 / 졸업생들에게 / 기부하기를 원하지 않았던","한 메시지는 말했다 / “당신의 선물은 학생들과 교사들에게 도움이 된다”","다른 하나는 말했다 / “기부는 당신을 행복하게 해 준다”","각각의 메시지는 효과가 있었다 / 약 6.5퍼센트의 학생들이 기부하는 것을 선택했다","다음으로 / 우리는 두 메시지를 합쳤다 / 더 효과가 있을 것을 기대하면서","하지만 그렇지 않았다","3퍼센트 미만이 돈을 냈다 / 두 메시지를 모두 읽은 뒤에","각각의 메시지가 단독일 때 효과가 있었다 / 두 개가 함께 있을 때보다 두 배 더","왜 이런 일이 일어났을까","우리가 그들에게 제시했을 때 / 두 가지 다른 이유를 / 동시에 / 그들은 느꼈다 / 우리가 너무 애쓴다고 / 그들의 마음을 바꾸려고","그 결과 / 그들은 우리를 신뢰하지 않았다 / 그리고 기부하지 않기로 결정했다","당신이 너무 밀어붙이면 / 사람들은 하지 않을 수도 있다 / 당신이 원하는 것을"]};
+let CUR = "R11";
+const koHTML = t => t.replace(/ \/\/ /g,' <span class="sl">//</span> ').replace(/ \/ /g,' <span class="sl">/</span> ');
+const sen = (n, t, k=1, kx="") => `<div class="sen">${nm(n)}${t}</div><div class="wls">${lines(k)}<span class="ko">${koHTML(KO[CUR][n-1])}</span>${kx?`<span class="kx">${kx}</span>`:""}</div>`;
+
+function rdSide(n, opt={}){
+  return `<div class="side">
+    <span class="tagR">READING</span>
+    <div class="bigN">${String(n).padStart(2,"0")}</div>
+    ${opt.gichul ? `<span class="gichul">고1 모의고사 기출 응용</span>` : ""}
+    <div class="hash"><h4>Add Your <span>Hashtags!</span></h4>
+      <div>#</div><div>#</div><div>#</div>
+      <div class="q chip" style="margin-left:0;border:0;height:auto;line-height:1.5;display:flex;flex-wrap:wrap"><b>예시</b><i style="font-size:15px">${opt.ex}</i></div>
+    </div></div>`;
+}
+function rcHead(){
+  return `<div class="rch"><div class="tab"><span>Read</span><span>Closely</span></div>
+    <div class="ins">의미 단위로 끊어 읽고(<span class="red">/</span>), <span class="wv red">주어</span>와&nbsp;<span class="bx red">동사</span>에 표시해 봅시다.</div></div>`;
+}
+const rcSlide = (sents, words, page) => `${rcHead()}
+  <div class="rc"><div class="ss">${sents}</div><div class="wds">${words?`<h5>Words</h5><ul>${words}</ul>`:""}</div></div>${FT}<div class="bp">${page}</div>`;
+
+const SS = [];
+const add = (ls, sec, html, cls="") => SS.push({m:{ls}, sec, html, cls});
+/* 워크북, 중요 문법 슬라이드 */
+const wbHead = L => `<div class="rch"><div class="tab"><span>Work</span><span>book</span></div><div class="ins"><b class="wbL">${L}</b>${L==="A"?"다음 영어의 우리말 뜻을 쓰시오.":"우리말과 의미가 같도록 주어진 말을 바르게 배열하시오."}</div></div>`;
+const n2 = i => String(i+1).padStart(2,"0");
+const wbA = (it, p) => `${wbHead("A")}<div class="wba" style="grid-template-rows:repeat(${Math.ceil(it.length/2)},auto)">${it.map((x,i)=>`<div class="wr"><span class="wn">${n2(i)}</span><span class="ww">${x[0]}</span>${x[1]?ps(x[1]):`<span class="ps0"></span>`}${b(x[2])}</div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const wbB = (it, p) => `${wbHead("B")}<div class="wbb${it.length>5?" six":""}">${it.map((x,i)=>`<div class="wq"><span class="wn">${n2(i)}</span><div><div class="wk">${x[0]}</div><div class="wc">(${x[1]})</div><div class="wl2">→ ${b(x[2])}</div></div></div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const grSlide = it => `<div class="rch"><div class="tab"><span>중요</span><span>문법</span></div></div><div class="gr">${it.map(x=>`<div class="gi"><div class="gn">${x[0]}</div><div class="gs">${x[1]}</div><div class="ge">${x[2]}</div></div>`).join("")}</div>${FT}`;
+const G = n => `<span class="nm">${n}</span>&#8288; `;
+
+/* 요약문 상자와 선택지 */
+const BL = t => `<u class="blk" style="white-space:nowrap">&ensp;${t}&ensp;</u>`;
+const smBox = t => `<div class="bxq en">${t}</div>`;
+const opt3 = (arr, ok) => `<div class="opts en" style="grid-template-columns:repeat(3,auto);justify-content:start">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+const opt2 = (arr, ok) => `<div class="opts en">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+
+/* 정답과 해설 (해답지) */
+const HS = t => `<span class="lb">해석</span>${t}`;
+const OD = t => `<span class="lb o">오답풀이</span>${t}`;
+
+const KO2 = t => `<span class="ko">${t}</span>`;
+const EX = {
+ "R11-1": `아기들이 자신과 같은 언어를 사용하는 사람에게 더 흥미와 관심을 보인다는 실험 결과를 통해, 인간은 자신과 비슷한 사람을 본능적으로 좋아한다고 설명하고 있으므로 요약문의 빈칸에는 ③ familiar(익숙한) - naturally(선천적으로)가 들어가는 것이 적절하다.${KO2(OD("① 쉬운 - 단순하게 ② 어려운 - 항상 ④ 어려운 - 선천적으로 ⑤ 익숙한 - 가끔")+"<br>"+HS("아기들은 (A) 익숙한 언어로 말하는 사람에게 더 흥미를 가지고 이것은 우리가 (B) 선천적으로 우리와 비슷한 사람을 좋아하는 이유를 설명할 수 있다."))}`,
+ "R11-2": `아기들은 자신과 같은 언어를 사용하는 사람에게 더 관심을 가지고, 그 사람을 더 오랫동안 바라보며 흥미를 보였다.${KO2(HS("Q: 아기들은 화자 중 한 명에게 어떻게 흥미를 보였는가?<br>→ 그들은 그녀를 더 <u>오랜</u> 시간 동안 쳐다보았다."))}`,
+ "R11-3": `(1) Kinzler 팀은 가정에서 영어를 사용하는 5개월 아기들을 대상으로 실험을 진행했다.<br>(2) 두 여성은 같은 영상에서 동시에 다른 언어를 말한 것이 아니라, 각각의 영상에서 자신의 언어로 이야기했다.${KO2(HS("(1) Kinzler 연구팀은 여러 연령대의 아기들을 대상으로 실험을 했다.<br>(2) 영상에서 두 여성은 동시에 다른 언어를 말했다."))}`,
+ "R11-4": `${HS("")}<div class="tbl">
+    <div class="r"><div class="h c4">대상</div><div class="c">(1) <u>영어</u>를 사용하는 가정의 생후 5개월 된 아기들</div></div>
+    <div class="r"><div class="h c4">방법</div><div class="c">아기들이 두 여성의 영상을 보았다. 한 명은 영어를 말했고 다른 한 명은 (2) <u>스페인어</u>를 말했다.</div></div>
+    <div class="r"><div class="h c4">결과</div><div class="c">아기들은 영어를 말한 여성에게 더 많은 (3) <u>관심</u>을 가졌다.</div></div>
+    <div class="r"><div class="h c1">다른 연구 결과</div><div class="c">아기들은 자신의 언어를 말하는 사람에게서 더 자주 (4) <u>장난감</u>을 가져갔다.</div></div>
+    <div class="r"><div class="h c2">결론</div><div class="c">사람들은 아기 때부터 자신이 속한 집단을 (5) <u>선호하기[좋아하기]</u> 시작한다.</div></div></div>`,
+ "R12-1": `이탈리아의 여왕 Margherita가 나폴리를 방문했을 때 피자 요리사 Raffaele Esposito는 특별히 이탈리아 국기 색깔들에서 딴 재료들로 피자를 만들었고 여왕의 이름을 따 마르게리타 피자로 불리게 되었다는 내용이므로 요약문의 빈칸에는 ④ named(명명된) - colors(색깔)가 들어가는 것이 적절하다.${KO2(OD("① 만들어진 - 냄새 ② 만들어진 - 모양 ③ 명명된 - 맛 ⑤ 만들어진 - 색깔")+"<br>"+HS("마르게리타 피자는 여왕 Margherita의 이름을 따서 (A) 명명되었으며 그것의 (B) 색깔로 이탈리아 국기를 상징한다."))}`,
+ "R12-2": `나폴리를 방문한 여왕 Margherita를 위해 만들어진 마르게리타 피자에는 그 피자를 좋아했던 여왕을 기리기 위해 그녀의 이름을 붙였다. honor Queen Margherita도 정답이다.${KO2(HS("마르게리타 피자는 <u>여왕을 기리기</u> 위해 만들어지고 명명되었다."))}`,
+ "R12-3": `(1) 피자 요리사 Esposito는 여왕의 요청으로 전통적인 피자가 아니라 새로운 종류의 피자를 만들었다.<br>(2) 여왕의 남편이 아니라 여왕 Margherita가 Esposito에게 감사 편지를 보냈다.${KO2(HS("(1) Esposito는 전통적인 종류의 피자를 요리했고, 여왕은 그것을 좋아했다.<br>(2) 여왕의 남편은 Esposito에게 고맙다고 말하기 위해 편지를 보냈다."))}`,
+ "R12-4": `${HS("")}<div class="tbl">
+    <div class="tth">마르게리타 피자</div>
+    <div class="r"><div class="h c4">요리사</div><div class="c">나폴리의 유명한 (1) <u>피자</u> 요리사, Raffaele Esposito</div></div>
+    <div class="r"><div class="h c1">탄생</div><div class="c">여왕 Margherita가 나폴리에 (2) <u>방문했을</u> 때 그녀를 위해 만들어짐</div></div>
+    <div class="r"><div class="h c2">색깔</div><div class="c">(3) <u>빨간색</u>, 흰색 그리고 (4) <u>초록색</u>, 이탈리아 국기의 색깔</div></div></div>`,
+ "R13-1": `기부를 원하지 않는 사람들에게 두 메시지를 각각 보냈을 때보다 동시에 보냈을 때 더 많은 사람들이 기부를 하지 않으려고 했다는 실험 결과에 관한 내용이므로 요약문의 빈칸에는 ④ fewer(더 적은) - at the same time(동시에)이 들어가는 것이 적절하다.${KO2(OD("① 더 많은 - 각각 다른 때에 ② 더 많은 - 동시에 ③ 더 적은 - 각각 다른 때에 ⑤ 더 적은 - 하나씩")+"<br>"+HS("실험에서, 사람들이 두 가지 이유를 (B) 동시에 보았을 때 (A) 더 적은 사람들이 기부를 했다. 왜냐하면 그들은 너무 압박을 받았다고 느꼈기 때문이다."))}`,
+ "R13-2": `기부 메시지를 하나 보냈을 때보다 두 개를 한꺼번에 보냈을 때 기부를 덜 하게 되는 결과를 얻게 되었기 때문에 윗글의 요지로 ④ ‘너무 많은 것은 너무 적은 것만큼이나 나쁘다.’가 가장 적절하다.${KO2(OD("① 연습은 완벽함을 만든다. ② 안 하는 것보다 늦더라도 하는 것이 낫다. ③ 겉모습만 보고 판단하지 마라. ⑤ 말보다 행동이 더 중요하다."))}`,
+ "R13-3": `(2) 기부 메시지를 각각 보냈을 때, 약 6.5퍼센트의 학생들이 기부했고, 두 가지 기부 메시지를 함께 보냈을 때에는 3퍼센트 미만의 학생들이 기부했다.${KO2(HS("(1) 기부할 계획이 없었던 졸업생들은 팀으로부터 메시지를 받았다.<br>(2) 두 가지 기부 메시지를 함께 읽고 난 후, 약 6.5퍼센트의 학생들이 돈을 냈다."))}`,
+ "R13-4": `${HS("")}<div class="tbl">
+    <div class="r"><div class="h c4">실험</div><div class="c">(1) <u>졸업한</u> 학생들이 돈을 기부하도록 메시지를 보내기</div></div>
+    <div class="r"><div class="h c1">메시지 1</div><div class="c">6.5퍼센트가 기부함</div></div>
+    <div class="r"><div class="h c1">메시지 2</div><div class="c">(2) <u>6.5</u>퍼센트가 기부함</div></div>
+    <div class="r"><div class="h c5">메시지 1+2</div><div class="c">(3) <u>3</u>퍼센트 미만이 기부함</div></div>
+    <div class="r"><div class="h c2">결론</div><div class="c">지나치게 밀어붙이는 것은 사람들이 메시지 속의 그들에 대한 (4) <u>신뢰</u>를 잃게 만들었고, 그래서 그들은 (5) <u>기부하지</u> 않는 것을 선택했다.</div></div></div>`,
+ "POP-1": `${HS("")}${KO2("(1) 나타나다: 보여지거나 등장하다<br>(2) 상징하다: 무엇인가를 나타내거나 대표하다<br>(3) 기부하다: 사람들을 돕기 위해 돈이나 물건을 주다<br>(4) 선호하다: 한 가지를 다른 것보다 더 좋아하다<br>(5) 기리다: 누군가에게 존경이나 좋은 감정을 보여 주다")}`,
+ "POP-2": "(1) try hard: 애쓰다<br>(2) be similar to: ~와 비슷하다<br>(3) pay attention to: ~에 관심을 가지다<br>(4) be named after: ~의 이름을 따서 명명되다",
+ "POP-3": `(1) 「명사절 접속사 that+주어+동사+목적어」 형태로 써야 한다. what 뒤에는 불완전한 절이 온다.<br>(3) 배수사 비교는 「배수사+as+형용사의 원급+as」로 표현하므로 heavier를 heavy로 고쳐야 한다.<br>(5) ‘~에게 …하라고 명령하다’는 「order+목적어+목적격 보어(to부정사)」 형태로 써야 하므로 getting을 to get으로 고쳐야 한다.${KO2(HS("(1) 열쇠를 다시 잃어버린 것은 나를 무척 짜증나게 했다.<br>(2) 사람들은 태양이 매일 동쪽에서 뜬다는 것을 알고 있다.<br>(3) 이 아기 코끼리는 저 얼룩말보다 두 배 더 무겁다.<br>(4) 아빠는 우리에게 집을 나갈 때 불을 끄라고 말씀하셨다.<br>(5) 경찰관은 오토바이 운전자에게 오토바이에서 내리라고 명령했다."))}`,
+ "POP-4": "(1) know의 목적어 자리이므로 「명사절 접속사 that+주어+동사」의 형태로 쓴다.<br>(2) ‘…보다 ~배 더 비싸다’라는 뜻이 되도록 「배수사+as expensive as+…」 형태로 쓴다.<br>(3) ‘~에게 …하라고 요청하다’는 「ask+목적어+목적격 보어(to부정사)」 형태로 쓴다.",
+ "POP-A": `문맥상 아기들은 자신과 같은 언어를 쓰는 사람들에게 더 관심을 보여 그들에게서 장난감을 더 잘 받는 경향이 있으므로 ④ less(덜)를 more(더) 등으로 바꿔야 한다.${KO2(HS("READING 11 지문해석 참조"))}`,
+ "POP-B": `④ 동사 work를 수식하는 부사가 되어야 하므로 형용사 good을 부사 well로 고쳐야 한다.${KO2(HS("READING 13 지문해석 참조"))}`
+};
+const exb = k => `<span class="q exq"><b>해설</b><span class="pan"><span class="pt">${k.split("-")[1]}번 해설</span>${EX[k]}</span></span>`;
+const gtip = (t, body, ex) => `<div class="tip"><span class="lb t">문법 TIP</span><b>${t}:</b> ${body}${ex.map(e=>`<div class="ex">${e}</div>`).join("")}</div>`;
+const rtip = (t, body) => `<div class="tip"><span class="lb p">독해 TIP</span><b>${t}:</b> ${body}</div>`;
+
+/* 표지 */
+add("U04","표지",`
+  <div class="main">
+    <div class="bk">Reading BITE GRADE 2</div>
+    <div class="un">Unit 04</div>
+    <h1>요약문<br>완성하기</h1>
+    <div class="rule"></div>
+    <div class="rd3"><span>READING 11</span><span>READING 12</span><span>READING 13</span><span>Memory POP</span></div>
+  </div>
+  <div class="side">
+    <div class="pt">PART<b>01</b></div>
+    <h2>중심 내용<br>파악하기</h2>
+    <ol><li><span>Unit 01 주제 파악하기</span><span>12</span></li><li><span>Unit 02 요지·주장 파악하기</span><span>20</span></li><li><span>Unit 03 제목 추론하기</span><span>30</span></li><li class="on"><span>Unit 04 요약문 완성하기</span><span>38</span></li></ol>
+  </div>`, "cover");
+
+/* ===== READING 11 ===== */
+add("R11","본문",`<div class="rd">${rdSide(11,{gichul:1,ex:"#own group #naturally like #similar"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">In 2007, <b class="cs">/</b>Katherine Kinzler and her team at Harvard found <b class="cs">/</b>that people start to prefer their own group <b class="cs">/</b>when they are babies.</span> ${nm(2)}<span class="q ck">They did a study with five-month-old babies <b class="cs">/</b>whose families only spoke English.</span> ${nm(3)}<span class="q ck">The babies watched two videos.</span> ${nm(4)}<span class="q ck">In one, a woman spoke English, <b class="cs">/</b>and in the other, a woman spoke Spanish.</span> ${nm(5)}<span class="q ck">Then both women appeared on the screen <b class="cs">/</b>without speaking.</span> ${nm(6)}<span class="q ck">At that point, <b class="cs">/</b>the babies paid more attention to <b class="cs">/</b>and looked longer at the English speaker.</span> ${nm(7)}<span class="q ck">This showed <b class="cs">/</b>that the babies were more interested <b class="cs">/</b>in the English speaker.</span> ${nm(8)}<span class="q ck">In another study, <b class="cs">/</b>babies were also more likely to take a toy <b class="cs">/</b>from someone <b class="cs">/</b>who spoke their language.</span> ${nm(9)}<span class="q ck">These results suggest <b class="cs">/</b>that we naturally like people <b class="cs">/</b>who are similar to us.</span></div></div></div>${FT}<div class="bp">38</div>`);
+
+add("R11","문제 1-3",`<div class="qs" style="gap:20px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">윗글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말이 순서대로 짝지어진 것은? ${chip("③")} ${exb("R11-1")}
+      ${smBox(`Babies are more interested in people who speak a(n) ${BL("(A)")} language and this may explain why we ${BL("(B)")} prefer people who are similar to us.`)}
+      ${opt3(["easy … simply","difficult … always","familiar … naturally","difficult … naturally","familiar … sometimes"],3)}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">How did the babies show their interest in one of the speakers? ${exb("R11-2")}
+      <div class="ln">→ They looked at her for a ${b("longer")} time.</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R11-3")}
+      <div class="ln">(1) Kinzler team did the experiment with babies of different ages. ${b("F","s")}</div>
+      <div class="ln">(2) In the video, two women spoke different languages at the same time. ${b("F","s")}</div></div></div>
+  </div>${FT}<div class="bp">38</div>`);
+
+add("R11","문제 4",`<div class="qs tight">
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R11-4")}
+      <div class="tbl">
+        <div class="r"><div class="h c4">Kinzler’s Study<br>Subject</div><div class="c">five-month-old babies from <sup>(1)</sup>${b("English","m")}-speaking families</div></div>
+        <div class="r"><div class="h c4">Kinzler’s Study<br>Method</div><div class="c">Babies watched videos of two women: one spoke English, the other spoke <sup>(2)</sup>${b("Spanish")}.</div></div>
+        <div class="r"><div class="h c4">Kinzler’s Study<br>Result</div><div class="c">Babies paid more <sup>(3)</sup>${b("attention","m")} to the English-speaking woman.</div></div>
+        <div class="r"><div class="h c1">Another Study<br>Result</div><div class="c">Babies took a <sup>(4)</sup>${b("toy")} more often from the person who spoke their language.</div></div>
+        <div class="r"><div class="h c2">Conclusion</div><div class="c">People start to <sup>(5)</sup>${b("prefer[like]","m")} their own group when they are babies.</div></div>
+      </div></div></div></div>${FT}<div class="bp">38</div>`);
+
+const W11 = [
+  W("prefer","동","선호하다"),W("own","형","자신의"),W("do a study","","연구하다"),
+  W("appear","동","나타나다"),W("screen","명","화면"),W("pay attention to","","~에 관심을 가지다"),W("attention","명","관심",1),W("look at","","~을 쳐다보다"),W("speaker","명","화자, 말하는 사람"),W("show","동","보여 주다"),W("be interested in","","~에 흥미를 느끼다"),
+  W("likely","형","~할 것 같은"),W("language","명","언어"),W("result","명","결과"),W("suggest","동","시사하다"),W("naturally","부","선천적으로"),W("be similar to","","~와 비슷하다")];
+
+add("R11","Read Closely 1",rcSlide(
+  sen(1,`In 2007, Katherine Kinzler and her team at Harvard found <span class="hl">that</span> people start to prefer their own group when they are babies.`,2)+
+  gtip("접속사 that이 이끄는 명사절","‘that+주어+동사’ 형태로 쓰여, ‘~ 것’으로 해석해요. 문장 안에서 명사 역할을 하여 주어, 목적어(that 생략 가능), 보어 자리에 올 수 있어요.",["I think <b>(that) spring will come soon</b>. (목적어)","The truth is <b>that the Earth is round</b>. (보어)"])+
+  sen(2,"They did a study with five-month-old babies whose families only spoke English.")+
+  sen(3,"The babies watched two videos.")+
+  sen(4,"In one, a woman spoke English, and in the other, a woman spoke Spanish."),
+  W11.slice(0,3).join(""), 39));
+
+add("R11","Read Closely 2",rcSlide(
+  sen(5,"Then both women appeared on the screen without speaking.")+
+  sen(6,"At that point, the babies paid more attention to and looked longer at the English speaker.",2)+
+  sen(7,"This showed that the babies were more interested in the English speaker."),
+  W11.slice(3,11).join(""), 39));
+
+add("R11","Read Closely 3",rcSlide(
+  sen(8,`In another study, babies were also <span class="hp">more likely to take</span> a toy from someone who spoke their language.`,2)+
+  rtip("be likely to+동사원형","‘~할 가능성이 있다’라는 의미를 나타내며, 실험 결과나 그래프에서 more/less와 함께 ‘be more likely to+동사원형’(~할 가능성이 더 높다), ‘be less likely to+동사원형’(~할 가능성이 더 낮다) 형태로 쓰여 두 대상을 비교할 때 자주 등장해요.")+
+  sen(9,`These results suggest <span class="hl">that</span> we naturally like people who are similar to us.`),
+  W11.slice(11).join(""), 39));
+
+/* R11 중요 문법, 워크북 */
+add("R11","중요 문법",grSlide([
+  ["명사절 접속사 that", `${G(1)}found <b class="gk">that people start to prefer their own group</b> &nbsp;${G(9)}suggest <b class="gk">that we naturally like people</b>`, "that 이하가 found, suggest의 목적어예요. ‘~라는 것을’"],
+  ["소유격 관계대명사 whose", `${G(2)}five-month-old babies <b class="gk">whose families</b> only spoke English`, "whose families 이하가 babies를 꾸며요. ‘가족들이 영어만 사용하던 아기들’"],
+  ["동사 두 개의 연결", `${G(6)}the babies <b class="gk">paid</b> more attention to and <b class="gk">looked</b> longer at the English speaker`, "paid와 looked가 and로 이어져 있고, 두 동사의 목적어 the English speaker를 함께 써요."],
+  ["be likely to + 동사원형", `${G(8)}babies were also <b class="gk">more likely to take</b> a toy`, "‘~할 가능성이 더 높다’라는 뜻이에요."],
+  ["주격 관계대명사 who", `${G(8)}someone <b class="gk">who spoke</b> their language &nbsp;${G(9)}people <b class="gk">who are</b> similar to us`, "who 이하가 앞의 someone, people을 꾸며요."]]));
+add("R11","워크북 A",wbA([["own", "형", "자신의"], ["speaker", "명", "화자, 말하는 사람"], ["likely", "형", "~할 것 같은"], ["naturally", "부", "선천적으로"], ["look at", "", "~을 쳐다보다"], ["screen", "명", "화면"], ["appear", "동", "나타나다"], ["do a study", "", "연구하다"], ["prefer", "동", "선호하다"], ["pay attention to", "", "~에 관심을 가지다"], ["show", "동", "보여 주다"], ["be interested in", "", "~에 흥미를 느끼다"], ["be similar to", "", "~와 비슷하다"], ["suggest", "동", "시사하다"], ["result", "명", "결과"], ["language", "명", "언어"]],12));
+add("R11","워크북 B",wbB([
+  ["그 팀은 발견했다 / 사람들이 선호하기 시작한다는 것을 / 자신이 속한 집단을", "that / start / their / people / the team / found / prefer / to / own group", "The team found that people start to prefer their own group."],
+  ["그들은 연구했다 / 아기들을 대상으로 / 그들의 가족들이 영어만 사용하던", "with / English / they / babies / families / did a study / whose / only spoke", "They did a study with babies whose families only spoke English."],
+  ["두 여성 모두 화면에 나타났다 / 말 없이", "without / the screen / both / on / appeared / speaking / women", "Both women appeared on the screen without speaking."],
+  ["아기들은 가졌다 / 더 많은 관심을 / 영어 화자에게", "the English speaker / more / to / the babies / attention / paid", "The babies paid more attention to the English speaker."],
+  ["아기들은 더 많이 하는 경향이 있었다 / 장난감을 가져가는 / 사람에게서 / 자신의 언어를 말하는", "were / a toy / more / from / who / language / someone / their / spoke / likely / the babies / take / to", "The babies were more likely to take a toy from someone who spoke their language."]],12));
+
+/* ===== READING 12 ===== */
+CUR = "R12";
+add("R12","본문",`<div class="rd">${rdSide(12,{ex:"#pizza #Naples #the Italian flag #Queen Margherita"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">In 1889, <b class="cs">/</b>the Italian queen, Margherita, <b class="cs">/</b>came to visit Naples <b class="cs">/</b>along with her husband.</span> ${nm(2)}<span class="q ck">Queen Margherita heard <b class="cs">/</b>that Raffaele Esposito cooked wonderful pizza.</span> ${nm(3)}<span class="q ck">So <b class="cs">/</b>she asked him <b class="cs">/</b>to come to visit her.</span> ${nm(4)}<span class="q ck">He was <b class="cs">/</b>one of the most famous pizza makers <b class="cs">/</b>in Naples.</span> ${nm(5)}<span class="q ck">She ordered him <b class="cs">/</b>to make a pizza <b class="cs">/</b>for her and her husband.</span> ${nm(6)}<span class="q ck">Esposito prepared a new type of pizza <b class="cs">/</b>just for the queen.</span> ${nm(7)}<span class="q ck">It had the colors of the Italian flag: <b class="cs">/</b>tomatoes (red), mozzarella cheese (white), and herbs (green).</span> ${nm(8)}<span class="q ck">He brought it <b class="cs">/</b>to Queen Margherita.</span> ${nm(9)}<span class="q ck">The queen loved this new type of pizza, <b class="cs">/</b>and she sent a thank-you letter <b class="cs">/</b>to the chef.</span> ${nm(10)}<span class="q ck">To honor the queen, <b class="cs">/</b>Esposito named it “Pizza Margherita.”</span> ${nm(11)}<span class="q ck">It quickly has become <b class="cs">/</b>one of the most popular kinds of pizzas <b class="cs">/</b>in Naples.</span></div></div></div>${FT}<div class="bp">40</div>`);
+
+add("R12","문제 1-3",`<div class="qs" style="gap:20px">
+  <div class="qi"><div class="no">1</div>
+    <div class="tx">윗글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말이 순서대로 짝지어진 것은? ${chip("④")} ${exb("R12-1")}
+      ${smBox(`Pizza Margherita was ${BL("(A)")} after Queen Margherita and symbolizes the Italian flag with its ${BL("(B)")}.`)}
+      ${opt3(["made … smells","made … shapes","named … flavors","named … colors","created … colors"],4)}</div></div>
+  <div class="qi"><div><div class="no">2</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">윗글에서 알맞은 단어를 찾아 글의 주제를 완성하시오. ${exb("R12-2")}
+      <div class="ln">Pizza Margherita was made and named to ${b("honor the queen","m")}.</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하도록 밑줄 친 부분을 바르게 고치시오. ${exb("R12-3")}
+      <div class="ln">(1) Esposito cooked a <u>traditional</u> type of pizza, and the queen loved it. ${b("new")}</div>
+      <div class="ln">(2) <u>The queen’s husband</u> sent a letter to Esposito to say thank you. ${b("The queen","m")}</div></div></div>
+  </div>${FT}<div class="bp">40</div>`);
+
+add("R12","문제 4",`<div class="qs">
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R12-4")}
+      <div class="tbl">
+        <div class="tth">Pizza Margherita</div>
+        <div class="r"><div class="h c4">Chef</div><div class="c">Raffaele Esposito, a famous <sup>(1)</sup>${b("pizza")} maker in Naples</div></div>
+        <div class="r"><div class="h c1">Birth</div><div class="c">made for Queen Margherita when she <sup>(2)</sup>${b("visited")} Naples</div></div>
+        <div class="r"><div class="h c2">Colors</div><div class="c"><sup>(3)</sup>${b("red")}, white and <sup>(4)</sup>${b("green")} — the colors of the Italian flag</div></div>
+      </div></div></div></div>${FT}<div class="bp">40</div>`);
+
+const W12 = [
+  W("Italian","형","이탈리아(사람·말)의"),W("along with","","~와 함께"),W("husband","명","남편"),W("wife","명","아내",1),W("wonderful","형","굉장한"),W("famous","형","유명한"),W("well-known","형","유명한",1),
+  W("order","동","명령하다"),W("prepare","동","준비하다"),W("type","명","유형, 종류"),W("flag","명","깃발"),W("mozzarella cheese","","모짜렐라 치즈"),W("herb","명","허브, 식용 식물"),
+  W("thank-you letter","","감사 편지"),W("chef","명","요리사"),W("cook","명","요리사",1),W("honor","동","기리다"),W("name","동","이름 짓다"),W("be named after","","~의 이름을 따서 명명되다",1),W("quickly","부","빠르게"),W("popular","형","인기 있는"),W("symbolize","동","상징하다")];
+
+add("R12","Read Closely 1",rcSlide(
+  sen(1,"In 1889, the Italian queen, Margherita, came to visit Naples along with her husband.")+
+  sen(2,"Queen Margherita heard that Raffaele Esposito cooked wonderful pizza.")+
+  sen(3,`So she <span class="hl">asked him to come</span> to visit her.`)+
+  gtip("목적격 보어로 to부정사를 가지는 동사","‘ask/order/tell+목적어+목적격 보어(to부정사)’의 형태로 ‘~에게 …하라고 요청하다/명령하다/말하다’의 뜻을 나타낼 수 있어요. 목적격 보어 자리에 오는 to부정사를 행하는 주체는 앞에 있는 목적어예요.",["He <b>asked me to help</b> him.","The police officer <b>ordered her to stop</b> her car."])+
+  sen(4,"He was one of the most famous pizza makers in Naples."),
+  W12.slice(0,7).join(""), 41));
+
+add("R12","Read Closely 2",rcSlide(
+  sen(5,"She ordered him to make a pizza for her and her husband.")+
+  sen(6,"Esposito prepared a new type of pizza just for the queen.")+
+  sen(7,"It had the colors of the Italian flag: tomatoes (red), mozzarella cheese (white), and herbs (green).",2)+
+  sen(8,"He brought it to Queen Margherita."),
+  W12.slice(7,13).join(""), 41));
+
+add("R12","Read Closely 3",rcSlide(
+  sen(9,"The queen loved this new type of pizza, and she sent a thank-you letter to the chef.",2)+
+  sen(10,"To honor the queen, Esposito named it “Pizza Margherita.”")+
+  sen(11,"It quickly has become one of the most popular kinds of pizzas in Naples."),
+  W12.slice(13).join(""), 41));
+
+/* R12 중요 문법, 워크북 */
+add("R12","중요 문법",grSlide([
+  ["명사절 접속사 that", `${G(2)}Queen Margherita heard <b class="gk">that Raffaele Esposito cooked wonderful pizza</b>.`, "that 이하가 heard의 목적어예요. ‘~라는 것을 들었다’"],
+  ["ask/order + 목적어 + to부정사", `${G(3)}she <b class="gk">asked him to come</b> to visit her &nbsp;${G(5)}She <b class="gk">ordered him to make</b> a pizza`, "‘~에게 …해 달라고 부탁하다’, ‘~에게 …하라고 명령하다’예요. to부정사의 행동은 목적어(him)가 해요."],
+  ["one of the + 최상급 + 복수명사", `${G(4)}<b class="gk">one of the most famous pizza makers</b> &nbsp;${G(11)}<b class="gk">one of the most popular kinds</b> of pizzas`, "‘가장 ~한 … 중 하나’라는 뜻이에요. 뒤에 복수명사가 와요."],
+  ["to부정사(목적), name A B", `${G(10)}<b class="gk">To honor</b> the queen, Esposito <b class="gk">named it “Pizza Margherita.”</b>`, "To honor는 ‘기리기 위해’라는 목적이에요. name A B는 ‘A를 B라고 이름 짓다’예요."],
+  ["현재완료", `${G(11)}It quickly <b class="gk">has become</b> one of the most popular kinds of pizzas`, "‘have/has + 과거분사’로 과거에 시작된 일이 지금까지 이어지는 것을 나타내요. ‘~이 되었다’"]]));
+add("R12","워크북 A",wbA([["along with", "", "~와 함께"], ["husband", "명", "남편"], ["famous", "형", "유명한"], ["order", "동", "명령하다"], ["type", "명", "유형, 종류"], ["honor", "동", "기리다"], ["be named after", "", "~의 이름을 따서 명명되다"], ["popular", "형", "인기 있는"], ["symbolize", "동", "상징하다"], ["quickly", "부", "빠르게"], ["prepare", "동", "준비하다"], ["wonderful", "형", "굉장한"], ["flag", "명", "깃발"], ["herb", "명", "허브, 식용 식물"], ["Italian", "형", "이탈리아(사람·말)의"], ["chef", "명", "요리사"]],13));
+add("R12","워크북 B",wbB([
+  ["여왕은 들었다 / 그 요리사가 요리한다고 / 굉장한 피자를", "heard / cooked / wonderful / the queen / pizza / the chef / that", "The queen heard that the chef cooked wonderful pizza."],
+  ["여왕은 그에게 부탁했다 / 와 달라고 / 자신을 방문하러", "to / asked / visit / the queen / him / to / her / come", "The queen asked him to come to visit her."],
+  ["그는 한 명이었다 / 가장 유명한 피자 요리사들 중", "of / pizza makers / one / he / famous / was / most / the", "He was one of the most famous pizza makers."],
+  ["여왕은 명령했다 / 그에게 / 피자를 만들라고", "him / make / to / the queen / ordered / a pizza", "The queen ordered him to make a pizza."],
+  ["여왕을 기리기 위해 / 그 요리사는 / 그것을 이름 지었다 / ‘마르게리타 피자’라고", "named / “Pizza Margherita” / the chef / to / the queen / honor / it", "To honor the queen, the chef named it “Pizza Margherita.”"]],13));
+
+/* ===== READING 13 ===== */
+CUR = "R13";
+add("R13","본문",`<div class="rd">${rdSide(13,{gichul:1,ex:"#donate #not trust #push too much"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">My team did an experiment <b class="cs">/</b>to see <b class="cs">/</b>how to make more people <b class="cs">/</b>donate money.</span> ${nm(2)}<span class="q ck">We sent two types of messages <b class="cs">/</b>to former students <b class="cs">/</b>who did not want to donate.</span> ${nm(3)}<span class="q ck">One message said, <b class="cs">/</b>“Your gift helps students and teachers.”</span> ${nm(4)}<span class="q ck">The other said, <b class="cs">/</b>“Giving makes you feel happy.”</span> ${nm(5)}<span class="q ck">Each message worked well <b class="cs">/</b>— about 6.5% of the students chose to donate.</span> ${nm(6)}<span class="q ck">Next, <b class="cs">/</b>we put the two messages together, <b class="cs">/</b>expecting it would work better.</span> ${nm(7)}<span class="q ck">But it didn’t.</span> ${nm(8)}<span class="q ck">Less than 3% gave money <b class="cs">/</b>after reading both messages.</span> ${nm(9)}<span class="q ck">Each message alone worked <b class="cs">/</b>twice as well as both together.</span> ${nm(10)}<span class="q ck">Why did this happen?</span> ${nm(11)}<span class="q ck">When we gave them two different reasons <b class="cs">/</b>at the same time, <b class="cs">/</b>they felt <b class="cs">/</b>we were trying too hard <b class="cs">/</b>to change their minds.</span> ${nm(12)}<span class="q ck">As a result, <b class="cs">/</b>they didn’t trust us <b class="cs">/</b>and decided not to donate.</span> ${nm(13)}<span class="q ck">If you push too much, <b class="cs">/</b>people may not do <b class="cs">/</b>what you want.</span></div></div></div>${FT}<div class="bp">42</div>`);
+
+add("R13","문제 1-2",`<div class="qs" style="gap:22px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">윗글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말이 순서대로 짝지어진 것은? ${chip("④")} ${exb("R13-1")}
+      ${smBox(`In the experiment, ${BL("(A)")} people donated when they saw two reasons ${BL("(B)")}, because they felt they were pushed too much.`)}
+      ${opt2(["more … at different times","more … at the same time","fewer … at different times","fewer … at the same time","fewer … one by one"],4)}</div></div>
+  <div class="qi"><div><div class="no">2</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">윗글의 요지로 가장 적절한 것은? ${chip("④")} ${exb("R13-2")}
+      ${opt2(["Practice makes perfect.","Better late than never.","Don’t judge a book by its cover.","Too much is as bad as too little.","Actions speak louder than words."],4)}</div></div>
+  </div>${FT}<div class="bp">42</div>`);
+
+add("R13","문제 3-4",`<div class="qs tight" style="gap:16px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R13-3")}
+      <div class="ln">(1) Graduates who didn’t plan to donate received messages from the team. ${b("T","s")}</div>
+      <div class="ln">(2) About 6.5% of the students gave money after reading both messages together. ${b("F","s")}</div></div></div>
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R13-4")}
+      <div class="tbl">
+        <div class="r"><div class="h c4">Experiment</div><div class="c">sending messages to make <sup>(1)</sup>${b("former")} students give money</div></div>
+        <div class="r"><div class="h c1">Message 1 / 2</div><div class="c">Message 1: 6.5% donated &nbsp;&nbsp; Message 2: <sup>(2)</sup>${b("6.5")}% donated</div></div>
+        <div class="r"><div class="h c5">Message 1+2</div><div class="c">less than <sup>(3)</sup>${b("3")}% donated</div></div>
+        <div class="r"><div class="h c2">Conclusion</div><div class="c">Pushing too much made people lose their <sup>(4)</sup>${b("trust")} in the message, so they chose not to <sup>(5)</sup>${b("donate")}.</div></div>
+      </div></div></div></div>${FT}<div class="bp">42</div>`);
+
+const W13 = [
+  W("experiment","명","실험"),W("donate","동","기부하다"),W("send","동","보내다"),W("former student","","졸업생"),W("graduate","명","졸업생",1),W("gift","명","선물"),W("work","동","효과가 있다"),W("choose","동","선택하다"),
+  W("expect","동","기대하다"),W("less","형","더 적은"),W("little","형","조금의",1),W("alone","부","단독으로"),
+  W("happen","동","일어나다, 발생하다"),W("different","형","다른"),W("reason","명","이유"),W("at the same time","","동시에"),W("try hard","","애쓰다"),W("mind","명","마음"),W("as a result","","결과적으로"),W("trust","동","신뢰하다 명 신뢰"),W("decide","동","결정하다"),W("push","동","밀어붙이다")];
+
+add("R13","Read Closely 1",rcSlide(
+  sen(1,"My team did an experiment to see how to make more people donate money.")+
+  sen(2,"We sent two types of messages to former students who did not want to donate.")+
+  sen(3,"One message said, “Your gift helps students and teachers.”")+
+  sen(4,"The other said, “Giving makes you feel happy.”")+
+  sen(5,"Each message worked well — about 6.5% of the students chose to donate."),
+  W13.slice(0,8).join(""), 43));
+
+add("R13","Read Closely 2",rcSlide(
+  sen(6,"Next, we put the two messages together, expecting it would work better.")+
+  sen(7,"But it didn’t.")+
+  sen(8,"Less than 3% gave money after reading both messages.")+
+  sen(9,`Each message alone worked <span class="hl">twice as well as</span> both together.`)+
+  gtip("배수사를 이용한 비교 표현","‘배수사+as+형용사/부사의 원급+as …’의 형태로, ‘…보다 몇 배 더 ~한[하게]’라는 의미를 나타내요. 형용사나 부사의 원급을 사용하지만 비교의 의미로 해석한다는 점에 유의해야 해요.",["This box is <b>twice as heavy as</b> that one.","A cheetah runs <b>four times as fast as</b> a human."]),
+  W13.slice(8,12).join(""), 43));
+
+add("R13","Read Closely 3",rcSlide(
+  sen(10,"Why did this happen?")+
+  sen(11,"When we gave them two different reasons at the same time, they felt we were trying too hard to change their minds.",2)+
+  sen(12,"As a result, they didn’t trust us and decided not to donate.")+
+  sen(13,"If you push too much, people may not do what you want."),
+  W13.slice(12).join(""), 43));
+
+/* R13 중요 문법, 워크북 */
+add("R13","중요 문법",grSlide([
+  ["to부정사(목적), how to", `${G(1)}did an experiment <b class="gk">to see how to make</b> more people donate money`, "to see는 ‘알아보기 위해’라는 목적이에요. how to + 동사원형은 ‘~하는 방법’이에요."],
+  ["사역동사 make + 목적어 + 동사원형", `${G(1)}<b class="gk">make</b> more people <b class="gk">donate</b> &nbsp;${G(4)}Giving <b class="gk">makes</b> you <b class="gk">feel</b> happy.`, "‘~가 …하게 만들다’라는 뜻이에요. 목적어 뒤에 동사원형이 와요."],
+  ["분사구문", `${G(6)}we put the two messages together, <b class="gk">expecting</b> it would work better`, "expecting은 ‘~을 기대하면서’라는 뜻으로 and we expected ~와 같아요."],
+  ["배수사 비교", `${G(9)}Each message alone worked <b class="gk">twice as well as</b> both together.`, "‘배수사 + as + 원급 + as’로 ‘…보다 몇 배 더 ~하게’라는 뜻이에요."],
+  ["decide not to, 관계대명사 what", `${G(12)}<b class="gk">decided not to donate</b> &nbsp;${G(13)}people may not do <b class="gk">what you want</b>`, "not은 to 앞에 써서 ‘~하지 않기로 결정하다’가 돼요. what은 ‘~하는 것’이라는 뜻이에요."]]));
+add("R13","워크북 A",wbA([["donate", "동", "기부하다"], ["gift", "명", "선물"], ["choose", "동", "선택하다"], ["reason", "명", "이유"], ["try hard", "", "애쓰다"], ["trust", "동", "신뢰하다"], ["mind", "명", "마음"], ["as a result", "", "결과적으로"], ["send", "동", "보내다"], ["experiment", "명", "실험"], ["expect", "동", "기대하다"], ["less", "형", "더 적은"], ["alone", "부", "단독으로"], ["happen", "동", "일어나다, 발생하다"], ["at the same time", "", "동시에"], ["decide", "동", "결정하다"]],14));
+add("R13","워크북 B",wbB([
+  ["우리는 두 메시지를 합쳤다 / 기대하면서 / 더 효과가 있을 것을", "together / would / we / expecting / put / it / better / the two messages / work", "We put the two messages together, expecting it would work better."],
+  ["3퍼센트 미만이 / 돈을 냈다 / 두 메시지를 모두 읽은 뒤에", "gave / after / both messages / less than / money / 3% / reading", "Less than 3% gave money after reading both messages."],
+  ["각각의 메시지가 단독일 때 / 효과가 있었다 / 두 배 더 / 두 개가 함께 있을 때보다", "together / twice / alone / worked / as well as / each message / both", "Each message alone worked twice as well as both together."],
+  ["그들은 결정했다 / 기부하지 않기로", "they / donate / to / decided / not", "They decided not to donate."],
+  ["너무 많이 밀어붙이면 / 사람들은 하지 않을 수도 있다 / 당신이 원하는 것을", "too much / people / what / may not / push / you / do / if / want / you", "If you push too much, people may not do what you want."]],14));
+
+/* ===== Memory POP ===== */
+const MPH = `<div class="mph"><span>M</span>emory<div class="pop">POP</div></div>`;
+
+add("POP","1",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">1</span>다음 영영풀이에 해당하는 단어를 <span class="bk1">보기</span>에서 골라 쓰시오. ${exb("POP-1")}</h4>
+    <div class="bogi"><span>appear</span><span>donate</span><span>honor</span><span>prefer</span><span>symbolize</span></div><ol>
+    <li>(1) ${b("appear")} : to be seen or to show up</li>
+    <li>(2) ${b("symbolize","m")} : to stand for or represent something</li>
+    <li>(3) ${b("donate")} : to give money or things to help people</li>
+    <li>(4) ${b("prefer")} : to like one thing more than another thing</li>
+    <li>(5) ${b("honor")} : to show respect and good feeling for someone</li></ol></div>
+  </div>${FT}<div class="bp">44</div>`);
+add("POP","2",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">2</span>우리말과 의미가 같도록 빈칸에 알맞은 표현을 쓰시오. ${exb("POP-2")}</h4><ol>
+    <li><span class="ko">(1) 주자들은 이번 경주에서 우승하려고 열심히 애쓸 것이다.</span><span class="en">→ The runners will ${b("try hard","m")} to win this race.</span></li>
+    <li><span class="ko">(2) 그 영화는 내가 전에 읽었던 이야기와 비슷하다.</span><span class="en">→ The movie is ${b("similar to","m")} a story I read before.</span></li>
+    <li><span class="ko">(3) 학생들은 사회 문제에 관심을 가질 필요가 있다.</span><span class="en">→ Students need to ${b("pay attention to","m")} social problems.</span></li>
+    <li><span class="ko">(4) 그 산은 오래 전에 위대한 왕의 이름을 따서 지어졌다.</span><span class="en">→ The mountain was ${b("named after","m")} a great king a long time ago.</span></li></ol></div>
+  </div>${FT}<div class="bp">44</div>`);
+
+add("POP","3",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">3</span>다음 문장이 어법에 맞으면 O표, 그렇지 않으면 밑줄 친 부분을 바르게 고치시오. ${exb("POP-3")}</h4><ol>
+    <li>(1) <u>What</u> I lost my keys again annoyed me a lot. ${chip("What → That")}</li>
+    <li>(2) People know <u>the sun rises</u> in the east every day. ${chip("O")}</li>
+    <li>(3) This baby elephant is twice as <u>heavier</u> as that zebra. ${chip("heavier → heavy")}</li>
+    <li>(4) Dad told us <u>to turn off</u> the lights when we leave the house. ${chip("O")}</li>
+    <li>(5) The police officer ordered the rider <u>getting off</u> the motorcycle. ${chip("getting → to get")}</li></ol></div>
+  </div>${FT}<div class="bp">44</div>`);
+add("POP","4",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">4</span>우리말과 의미가 같도록 주어진 말을 바르게 배열하시오. ${exb("POP-4")}</h4><ol>
+    <li><span class="ko">(1) 우리는 지구가 둥글다는 것을 확실히 안다. (is / round / that / the Earth)</span><span class="en">→ We know for certain ${b("that the Earth is round","m")}.</span></li>
+    <li><span class="ko">(2) 이 스마트폰은 내 것보다 세 배 비싸다. (as / expensive / mine / three times / as)</span><span class="en">→ This smartphone is ${b("three times as expensive as mine","m")}.</span></li>
+    <li><span class="ko">(3) 사서는 아이들에게 책을 제시간에 반납하라고 요청했다. (asked / return / the children / the books / to)</span><span class="en">→ The librarian ${b("asked the children to return the books","m")} on time.</span></li></ol></div>
+  </div>${FT}<div class="bp">45</div>`);
+
+add("POP","A",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">A</span>다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 <u>않은</u> 것은? ${chip("④")} ${exb("POP-A")}</h4>
+  <p>In 2007, Katherine Kinzler and her team at Harvard found that people start to prefer their ① <u>own</u> group when they are babies. They did a study with five-month-old babies whose families only spoke English. The babies watched two videos. In one, a woman spoke English, and in the other, a woman spoke Spanish. Then both women appeared on the screen ② <u>without</u> speaking. At that point, the babies paid more attention to and looked ③ <u>longer</u> at the English speaker. This showed that the babies were more interested in the English speaker. In another study, babies were also <span class="ok">④</span> <u>less</u> likely to take a toy from someone who spoke their language. These results suggest that we naturally like people who are ⑤ <u>similar</u> to us.</p></div>
+  ${FT}<div class="bp">45</div>`);
+
+add("POP","B",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">B</span>다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은? ${chip("④")} ${exb("POP-B")}</h4>
+  <p>My team did an experiment to see how to make more people donate money. We sent two types of messages to former students ① <u>who</u> did not want to donate. One message said, “Your gift helps students and teachers.” The other said, “Giving ② <u>makes</u> you feel happy.” Each message worked well — about 6.5% of the students chose to donate. Next, we put the two messages together, expecting it would work better. But it didn’t. Less than 3% gave money after ③ <u>reading</u> both messages. Each message alone worked twice as <span class="ok">④</span> <u>good</u> as both together. Why did this happen? When we gave them two different reasons at the same time, they felt we were trying ⑤ <u>too</u> hard to change their minds. As a result, they didn’t trust us and decided not to donate. If you push too much, people may not do what you want.</p></div>
+  ${FT}<div class="bp">45</div>`);
+
+/* ---------- 화면 ---------- */
+const stage = document.getElementById("stage");
+let slides = [];
+const slideHTML = x => x.raw ? x.raw : `<section class="slide ${x.cls||""}">${x.html}<div class="pg"></div></section>`;
+function render(){
+  stage.innerHTML = SS.map(slideHTML).join("");
+  slides = [...stage.querySelectorAll(".slide")];
+  slides.forEach((s,i)=>{ const p=s.querySelector(".pg"); if(p) p.textContent = `${i+1} / ${slides.length}`; });
+}
+/* 본문: 한 줄에 한 문장씩 나누고, 슬라이드에 들어가는 가장 큰 글씨로 맞춤 */
+function splitPsg(){
+  stage.querySelectorAll(".psg:not(.one)").forEach(p=>{
+    const rows = []; let row = null;
+    [...p.childNodes].forEach(nd=>{
+      if(nd.nodeType===1 && nd.classList.contains("nm")){ row = document.createElement("div"); row.className = "ps1"; rows.push(row); }
+      if(row){ if(nd.nodeType===3) nd.textContent = nd.textContent.replace(/^⁠/,""); row.appendChild(nd); }
+    });
+    rows.forEach(r=>{ r.lastChild.nodeType===3 && (r.lastChild.textContent = r.lastChild.textContent.replace(/\s+$/,"")); });
+    p.replaceChildren(...rows); p.classList.add("one");
+  });
+}
+function fitPsg(){
+  slides.forEach(sl=>{
+    const p = sl.querySelector(".psg.one"); if(!p) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const lim = 664; p.classList.add("ckall");
+    for(let f=25; f>=17; f-=.5){
+      p.style.fontSize = f+"px";
+      if(p.offsetTop + p.offsetHeight <= lim) break;
+    }
+    p.classList.remove("ckall");
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitRc(){
+  slides.forEach(sl=>{
+    const ss = sl.querySelector(".rc .ss"); if(!ss) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const top = sl.getBoundingClientRect().top, sc = sl.getBoundingClientRect().height/720;
+    for(let f=28; f>=22; f-=.5){
+      ss.querySelectorAll(".sen").forEach(e=>e.style.fontSize = f+"px");
+      const last = ss.lastElementChild.getBoundingClientRect().bottom;
+      if((last-top)/sc <= 668) break;
+    }
+    if(!was) sl.classList.remove("on");
+  });
+}
+/* 해설 창: 위쪽 문제는 아래에, 아래쪽 문제는 위에 띄움 */
+function placeEx(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const t = sl.getBoundingClientRect(), sc = t.height/720;
+    sl.querySelectorAll(".exq").forEach(q=>{ q.classList.toggle("lo", (q.getBoundingClientRect().top - t.top)/sc < 330); });
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitKo(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    sl.querySelectorAll(".wls").forEach(w=>{
+      const ko = w.querySelector(".ko"); let n = w.querySelectorAll(".wl").length;
+      while(ko.offsetHeight > n*34 + 2 && n < 4){ ko.insertAdjacentHTML("beforebegin",'<div class="wl"></div>'); n++; }
+    });
+    if(!was) sl.classList.remove("on");
+  });
+}
+stage.addEventListener("click", e=>{ const q = e.target.closest(".q"); if(!q) return; q.classList.toggle("open");
+  if(q.classList.contains("exq") && q.classList.contains("open")) q.closest(".slide").querySelectorAll(".exq.open").forEach(o=>{ if(o!==q) o.click(); }); });
+render();
+
+let cur = 0;
+function go(i){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle("on", k===cur));
+  try{ history.replaceState(null,"","#"+(cur+1)); }catch(e){}
+}
+function fit(){
+  const s = Math.min(innerWidth/1280, innerHeight/720);
+  stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+}
+function tg(c){ document.body.classList.toggle(c); }
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+addEventListener("resize", fit);
+addEventListener("keydown", e=>{
+  const k = e.key;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){ e.preventDefault(); go(cur+1); }
+  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){ e.preventDefault(); go(cur-1); }
+  else if(k==="Home") go(0);
+  else if(k==="End") go(slides.length-1);
+  else if(k==="f"||k==="F") fs();
+});
+fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+splitPsg(); fitPsg(); fitKo(); fitRc(); placeEx(); document.fonts.ready.then(()=>{ fitPsg(); fitKo(); fitRc(); placeEx(); });
+</script>
+<script src="https://s2ionn.github.io/class-tools/board.js"></script>
+<script>
+/* 아래 막대에 정답 버튼: 이 장의 정답을 한꺼번에 보이기/숨기기 (A) */
+(function addAns(){
+  const ui = document.getElementById("ui"), ko = document.getElementById("koBtn");
+  if(!ko) return setTimeout(addAns, 100);
+  ko.insertAdjacentHTML("beforebegin", `<button id="ansBtn" title="정답 보이기/숨기기 (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>정답</span></button>`);
+  const btn = document.getElementById("ansBtn");
+  const qs = () => slides[cur] ? [...slides[cur].querySelectorAll(".q:not(.exq)")] : [];
+  function sync(){ const q = qs(); btn.style.display = q.length ? "" : "none"; btn.classList.toggle("on", q.length>0 && q.every(x=>x.classList.contains("open"))); }
+  function toggle(){ const q = qs(), all = q.length && q.every(x=>x.classList.contains("open")); q.forEach(x=>{ if(x.classList.contains("open")===all) x.click(); }); sync(); }
+  btn.onclick = toggle;
+  addEventListener("keydown", e=>{ if((e.key==="a"||e.key==="A") && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle(); });
+  setInterval(sync, 300); sync();
+})();
+</script>
+</body>
+</html>
