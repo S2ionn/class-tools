@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리딩바이트2 Unit 05 내용 일치 파악하기</title>
+<style>
+@font-face{font-family:"Title";font-weight:100 900;font-display:swap;src:local("Cafe24SsurroundOTF"),local("카페24 써라운드 OTF"),url("https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:100 500;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:600 900;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:100 500;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF R"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:600 900;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF B"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2") format("woff2")}
+:root{
+  --ink:#2f3448; --sub:#7d8199; --line:#e3e1ea; --paper:#FFFDF6; --bg:#2a2d3d;
+  --navy:#6f7296; --brown:#6f7296; --yel:#E2D4E0; --yel2:#efe7f0; --red:#c05a7a;
+  --green:#7C7E9D; --teal:#8a8fb0; --tealbg:#e4e6ef; --purple:#4C5372; --purplebg:#ece4ee;
+  --dot:#6f7296; --pop:#f1ecf3; --cream:#f0eef5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{display:none;position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.slide.on{display:block}
+.ft{position:absolute;left:28px;bottom:14px;font-size:13px;color:#8f93aa}
+.ft b{color:#3e4560;font-weight:700}
+.pg{position:absolute;left:250px;bottom:14px;font-size:13px;color:#8f93aa;font-variant-numeric:tabular-nums}
+.bp{position:absolute;right:28px;top:20px;font:700 20px Hyemin,sans-serif;color:#3e4560}
+
+/* 표지 */
+.cover{background:#FFFDF6}
+.cover .side{position:absolute;right:0;top:0;bottom:0;width:430px;background:#7C7E9D;color:#fff;padding:64px 56px}
+.cover .side .pt{font:400 26px Title,sans-serif;color:#E2D4E0;letter-spacing:.04em}
+.cover .side .pt b{font-weight:400;font-size:64px;display:block;line-height:1;margin-top:6px}
+.cover .side h2{font:400 44px/1.25 Title,sans-serif;margin-top:28px}
+.cover .side ol{list-style:none;position:absolute;left:56px;right:56px;bottom:120px;border-top:1.5px solid rgba(255,255,255,.45)}
+.cover .side li{display:flex;justify-content:space-between;font:700 19px/1 Hyemin,sans-serif;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.cover .side li.on{color:#E2D4E0}
+.cover .main{position:absolute;left:96px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+.cover .bk{font:700 20px Hyemin,sans-serif;color:#8f93aa;letter-spacing:.02em}
+.cover .un{font:400 34px Title,sans-serif;color:#949AB1;margin-top:46px}
+.cover h1{font:400 92px/1.1 Title,sans-serif;color:#4C5372;margin-top:6px}
+.cover .rule{width:72px;height:6px;background:#E2D4E0;border-radius:3px;margin:30px 0 26px}
+.cover .rd3{display:flex;gap:10px}
+.cover .rd3 span{font:700 18px Hyemin,sans-serif;color:#4C5372;background:#E2D4E0;border-radius:999px;padding:7px 18px}
+
+/* PART 소개 */
+.intro{background:#f3eef4;padding:56px 90px}
+.intro .q3{display:grid;gap:26px;max-width:880px}
+.intro h3{display:inline-block;font:900 25px Hyemin,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:4px 26px;margin-bottom:10px}
+.intro p,.intro li{font-size:21px;line-height:1.6;color:var(--ink)}
+.intro ul{list-style:none;display:grid;gap:4px}
+.intro li{padding-left:30px;position:relative}
+.intro li::before{content:"";position:absolute;left:4px;top:10px;width:13px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.intro .types{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:6px 0 0 30px;max-width:520px}
+.intro .types b{font-size:21px;color:var(--ink)}
+.intro .types s{border-bottom:2px dotted #b9bdd0;text-decoration:none;height:0}
+.intro .types span{font:700 15px Hyemin,sans-serif;color:#fff;background:var(--brown);padding:3px 18px 3px 12px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.intro .types span em{color:var(--yel);font-style:normal}
+
+/* 본문(READING) */
+.rd{display:grid;grid-template-columns:240px 1fr;height:100%}
+.rd .side{background:var(--cream);border-right:1px solid var(--line);padding:34px 22px 0 34px;position:relative}
+.tagR{font:400 20px Title,sans-serif;color:var(--navy);background:var(--yel);border-radius:999px;padding:3px 14px;display:inline-block}
+.bigN{font:900 120px/1 Title,sans-serif;color:var(--navy);margin-top:6px}
+.bigN span{color:#fff;-webkit-text-stroke:0}
+.gichul{display:inline-block;margin-top:14px;font:700 14px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:4px 12px}
+.hash{margin-top:34px}
+.hash h4{font:900 16px Hyemin,sans-serif;color:var(--navy)}
+.hash h4 span{background:var(--yel2);padding:0 3px}
+.hash div{border-bottom:2px dashed #949AB1;height:44px;line-height:52px;font-size:17px;color:#8f93aa}
+.hash p{font:400 14px Hyemin,sans-serif;color:#6a6f8e;margin-top:8px;line-height:1.5}
+.hash .q{margin-top:12px}
+.rd .main{padding:30px 50px 40px 40px}
+.psg{font-size:24px;line-height:2;color:var(--ink);text-align:justify}
+.nm{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--dot);color:#fff;font:700 11px Hyemin,sans-serif;align-items:center;justify-content:center;vertical-align:11px;margin:0 3px 0 6px}
+.nm:first-child{margin-left:0}
+.psg.one{text-align:left;display:grid;gap:0}
+.psg.one .ps1{position:relative;padding-left:34px;line-height:1.5;padding:4px 0 5px 36px;border-bottom:1px solid #ebe8f0}
+.psg.one .ps1:last-child{border-bottom:0}
+.psg.one .ps1 .nm{position:absolute;left:0;top:calc(4px + .38em);margin:0;width:22px;height:22px;font-size:12px;vertical-align:0}
+.rd{position:relative}
+.fn{position:absolute;left:34px;bottom:48px;text-align:left!important;font-size:15px;color:#5a6080;margin-top:6px}
+
+/* 문제 */
+.qs{padding:40px 70px 40px 70px;display:grid;gap:30px;align-content:start}
+.qi{display:grid;grid-template-columns:56px 1fr;column-gap:10px}
+.qi .no{font:900 40px/1 Hyemin,sans-serif;color:var(--navy);text-align:center}
+.qi .bdg{display:block;margin:6px auto 0;width:40px;font:700 13px/1.2 Hyemin,sans-serif;color:#fff;text-align:center;padding:5px 2px;border-radius:6px 6px 14px 14px}
+.bdg.g{background:var(--green)}.bdg.r{background:var(--red)}
+.qi .tag2{display:block;font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px;width:max-content;margin:0 auto 4px}
+.qi .tx{font-size:23px;line-height:1.55;padding-top:4px}
+.qi .tx u{text-underline-offset:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;margin-top:10px;font-size:22px;font-family:Hyemin,sans-serif}
+.opts.one{grid-template-columns:1fr}
+.opts.en{font-family:Hyemin,sans-serif;font-size:23px}
+.ln{margin-top:10px;font-size:23px}
+.wd{text-align:right;font-size:22px;margin-top:4px}
+
+/* 정답 가리기 */
+.q{cursor:pointer}
+.q i{font-style:normal;visibility:hidden;color:#e0262f;font-weight:700}
+.q.open i{visibility:visible}
+.b{display:inline-block;min-width:110px;border-bottom:1.5px solid var(--navy);text-align:center;padding:0 6px;line-height:1.25}
+.b.w{min-width:520px}.b.m{min-width:260px}.b.s{min-width:70px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-left:14px;vertical-align:2px}
+.chip b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--navy);border-radius:5px;padding:2px 8px}
+.chip.open b{background:#e0262f}
+.chip i{font-size:20px}
+.ok{display:inline-flex;width:1.2em;height:1.2em;align-items:center;justify-content:center;border-radius:50%;vertical-align:-.12em;margin:0 .04em;text-indent:0}
+.slide:has(.chip.open) .ok{color:#e0262f;font-weight:900;box-shadow:0 0 0 2.5px #e0262f;background:#fff0f0}
+@media print{.ok{color:#e0262f;box-shadow:0 0 0 2.5px #e0262f}}
+
+/* 구조 이해 표 */
+.tbl{display:grid;gap:8px;margin-top:12px}
+.tbl .r{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);background:#fff;border-radius:6px;overflow:hidden}
+.tbl .h{display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:8px;line-height:1.3}
+.tbl .c{padding:12px 20px;font-size:22px;line-height:1.8}
+.c1{background:#f0e8ef;color:#4C5372}.c2{background:#e8e9f1;color:#4C5372}.c3{background:#eadcea;color:#6a5a78}.c4{background:#dfe2ec;color:#4C5372}.c5{background:#eadcea;color:#6a5a78}
+.tbl sup{font-size:12px;margin-right:1px}
+.tbl .b{min-width:96px}
+.tbl .ar{display:block;text-align:center;line-height:.6;font-size:18px}
+
+
+/* 번호별 해설 */
+.exq{display:inline-flex;margin-left:8px;vertical-align:2px}
+.exq>b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:5px;padding:2px 8px}
+.exq.open>b{background:var(--red)}
+.exq .pan{display:none;position:fixed;right:36px;top:92px;width:620px;max-height:560px;overflow:auto;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:12px 20px 14px;z-index:3;font:700 19px/1.6 Hyemin,sans-serif;color:var(--ink);text-align:left;text-indent:0;white-space:normal}
+.exq.lo .pan{top:auto;bottom:56px}
+.exq.open .pan{display:block}
+.pan .pt{display:block;font:700 16px Hyemin,sans-serif;color:var(--red);margin-bottom:4px}
+.pan .lb{display:inline-block;font:700 14px/1.5 Hyemin,sans-serif;color:#fff;background:var(--purple);border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.pan .lb.o{background:var(--teal)}
+.pan .ko{display:block;color:#5a6080;margin-top:4px}
+.pan u{text-decoration:underline dotted var(--red);text-underline-offset:4px;text-decoration-thickness:2px}
+.pan .tbl{margin-top:6px;gap:5px}
+.pan .tbl .r{grid-template-columns:120px 1fr}
+.pan .tbl .h{font-size:16px;padding:6px}
+.pan .tbl .c{font-size:17px;line-height:1.6;padding:6px 12px}
+
+
+/* Unit 02 추가 */
+.qs.tight .tbl .c{font-size:20.5px;line-height:1.6;padding:7px 18px}
+.qs.tight .tbl{gap:6px}
+.cover .rd3{flex-wrap:wrap;max-width:600px}
+.cover .rd3 span{white-space:nowrap}
+.tbl .tth{text-align:center;font-size:21px;padding:8px;border-radius:6px;background:#dfe2ec;color:#4C5372;font-weight:700}
+.bxq{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 20px;font-size:23px;line-height:1.8;background:#fff}
+.flow{display:grid;gap:8px;margin-top:12px}
+.flow .fw{text-align:center;border-radius:10px;padding:10px 16px;font-size:22px;line-height:1.7}
+.flow .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flow .fh{text-align:center;border-radius:10px 10px 0 0;padding:6px;font-size:21px}
+.flow .fc{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;font-size:22px;line-height:1.7;background:#fff;text-align:center}
+.sen .nm.in{position:static;display:inline-flex;vertical-align:.35em;margin:0 6px 0 12px}
+.bk1{display:inline-block;font-size:15px;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;vertical-align:2px}
+.bogi{margin:12px 0 0 46px;border:1.5px dashed #b9bdd0;border-radius:12px;padding:8px 20px;display:flex;justify-content:space-around;font-size:22px}
+.sb{position:absolute;left:90px;right:90px;top:80px;border-left:4px solid #7C7E9D;padding:6px 0 6px 32px}
+.sbh{display:flex;align-items:center;gap:18px;font:700 26px Hyemin,sans-serif;color:var(--ink);margin-bottom:22px}
+.sbh span{font:400 26px Title,sans-serif;color:#fff;background:#7C7E9D;border-radius:14px 14px 0 0;padding:6px 22px 4px}
+.sbh span b{font-weight:400;color:#E2D4E0}
+.sb p{font-size:23px;line-height:1.95;text-align:justify}
+
+.mt{display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:start}
+.mtr{display:grid;gap:14px;margin-top:8px}
+.mtr span{border:1.5px solid #e2d4e0;border-radius:10px;padding:10px 16px;font-size:22px;text-align:center;background:#fff}
+.flow .fc{text-align:left}
+/* Read Closely */
+.rch{position:absolute;left:0;top:24px;right:40px;height:88px}
+.rch .tab{position:absolute;left:0;top:0;z-index:2;width:262px;height:88px;background:#4C5372;border-radius:0 44px 44px 0;box-shadow:6px 0 0 var(--paper);padding:10px 0 0 48px;font:400 30px/1 Title,sans-serif;color:#fff}
+.rch .tab span{display:block;color:#E2D4E0}
+.rch .tab span+span{color:#fff;margin-top:3px;font-size:34px}
+.rch .ins{position:absolute;left:200px;right:0;top:16px;z-index:1;height:56px;background:#ece6f0;color:#3e4560;border-radius:28px;font:700 20px Hyemin,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding-right:30px;gap:2px}
+.wv{text-decoration:underline wavy var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.bx{border:1.5px solid var(--red);border-radius:7px;padding:0 4px}
+.red{color:var(--red)}
+.rc{position:absolute;left:0;right:0;top:128px;bottom:56px;display:grid;grid-template-columns:1fr 250px;column-gap:30px;padding:0 40px 0 76px}
+.rc .ss{display:flex;flex-direction:column;gap:2px}
+.sen{font:700 28px/1.45 Hyemin,sans-serif;color:var(--ink);position:relative;padding-left:4px}
+.sen .nm{position:absolute;left:-32px;top:.32em;margin:0;width:24px;height:24px;font-size:13px;background:#7C7E9D}
+.wl{height:34px;border-bottom:1.5px dashed #d8d3e3}
+.wls{position:relative}
+.wls .ko,.wls .kx{position:absolute;left:4px;right:0;top:4px;font:700 18px/34px Hyemin,sans-serif;color:var(--red)}
+.wls .ko .sl{color:#b9bdd0;margin:0 .15em}
+.wls .kx{display:none}
+.hideKo .wls .ko{visibility:hidden}
+.hideKo .wls .kx{display:block}
+.hl{background:var(--tealbg);padding:0 2px}
+.hp{background:var(--purplebg);padding:0 2px}
+.tip{font:500 16px/1.6 Hyemin,sans-serif;color:#3e4560;margin:8px 0 6px;padding:9px 16px;background:#f3eef4;border:1px solid #e2d4e0;border-radius:12px}
+.tip .lb{display:inline-block;font:700 15px Hyemin,sans-serif;color:#fff;border-radius:999px;padding:0 10px;margin-right:8px}
+.tip .lb.p{background:#4C5372}.tip .lb.t{background:#7C7E9D}
+.tip .ex{padding-left:18px;position:relative}
+.tip .ex::before{content:"";position:absolute;left:5px;top:11px;width:5px;height:5px;border-radius:50%;background:#6a6f8e}
+.tip u{text-underline-offset:4px;text-decoration-color:#8f93aa}
+.wds{background:#f3eef4;border-radius:16px;padding:14px 16px 12px;align-self:start;max-height:100%;overflow:hidden}
+.wds:empty{display:none}
+.wds h5{display:block;font:400 20px Title,sans-serif;color:#4C5372;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #E2D4E0}
+.wds ul{list-style:none;display:grid;gap:0}
+.wds li{font-size:16.5px;line-height:1.35;color:#5a6080;padding:4px 0;border-bottom:1px dashed #e2d4e0}
+.wds li:last-child{border-bottom:0}
+.wds li b{color:#2f3448;font-weight:700;margin-right:4px}
+.wds li em{font-style:italic;color:#2f3448;margin-right:3px}
+.ps{display:inline-flex;width:17px;height:17px;border:0;background:#949AB1;color:#fff!important;border-radius:50%;font-size:10.5px;align-items:center;justify-content:center;vertical-align:1px;margin-right:3px;color:#5a6080}
+
+/* Memory POP */
+.mph{position:absolute;left:0;top:30px;height:62px;width:420px;background:var(--navy);border-radius:0 14px 14px 0;font:400 38px/62px Title,sans-serif;color:#fff;padding-left:100px}
+.mph span{color:var(--yel)}
+.mph .pop{position:absolute;right:-56px;top:-14px;width:84px;height:62px;border:3px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);font-size:22px;line-height:56px;text-align:center}
+.mp{position:absolute;left:0;right:0;top:122px;bottom:40px;padding:0 90px;display:grid;gap:26px;align-content:start}
+.mq h4{display:flex;gap:14px;font:700 23px Hyemin,sans-serif;align-items:baseline}
+.mq h4 .no{font:900 32px/1 Title,sans-serif;color:var(--red)}
+.mq ol{list-style:none;padding-left:46px;display:grid;gap:12px;margin-top:14px}
+.mq li{font-size:23px;line-height:1.55}
+.mq li .ko{display:block}
+.mq li .en{display:block;padding-left:28px}
+.mq u{text-underline-offset:4px}
+.pinkbg{position:absolute;inset:0;background:var(--pop)}
+.su{position:absolute;right:120px;top:26px;background:var(--navy);color:#fff;border-radius:12px;padding:6px 18px;font:400 22px/1.15 Title,sans-serif;text-align:center}
+.su span{color:var(--yel);display:block}
+.ab{position:absolute;left:90px;right:90px;top:96px;display:grid;gap:12px}
+.ab h4{display:flex;gap:14px;align-items:center;font:700 22px Hyemin,sans-serif}
+.ab h4 .c{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;font:900 26px Hyemin,sans-serif;align-items:center;justify-content:center}
+.ab p{font-size:22px;line-height:1.95;text-indent:1em;text-align:justify}
+.ab u{text-underline-offset:5px}
+
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;width:1280px;height:720px}
+  .q i{visibility:visible}
+  .exq{display:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+.dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;vertical-align:4px;margin-right:8px}
+
+/* 워크북, 중요 문법 */
+.wbL{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;background:var(--purple);color:#fff;font:400 21px/1 Title,sans-serif;margin-right:12px}
+.wba{position:absolute;left:90px;right:90px;top:134px;display:grid;grid-auto-flow:column;column-gap:64px}
+.wr{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.3;padding:7px 0;border-bottom:1px dashed var(--line)}
+.wr .wn{font:900 17px Hyemin,sans-serif;color:var(--navy);width:26px;flex:none}
+.wr .ww{width:196px;flex:none;font-weight:700}
+.wr .ps{margin:0;flex:none}
+.wr .ps0{display:inline-block;width:17px;flex:none}
+.wr .b{flex:1;min-width:0;text-align:left;font-size:19px;line-height:1.3}
+.wbb{position:absolute;left:84px;right:84px;top:126px;display:grid;gap:12px}
+.wq{display:grid;grid-template-columns:40px 1fr;column-gap:6px}
+.wq .wn{font:900 21px/1.45 Hyemin,sans-serif;color:var(--navy)}
+.wk{font-size:21px;line-height:1.45}
+.wc{font-size:19px;line-height:1.45;color:var(--sub)}
+.wl2{display:flex;gap:8px;font-size:21px;line-height:1.45;margin-top:2px}
+.wl2 .b{flex:1;min-width:0;text-align:left}
+.wbb.six{gap:7px}.wbb.six .wk,.wbb.six .wl2{font-size:19.5px}.wbb.six .wc{font-size:17.5px}
+.gr{position:absolute;left:80px;right:80px;top:128px;display:grid}
+.gi{display:grid;grid-template-columns:240px 1fr;column-gap:20px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gi:last-child{border-bottom:0}
+.gn{grid-row:span 2;font:900 19px/1.4 Hyemin,sans-serif;color:var(--purple)}
+.gs{font-size:19.5px;line-height:1.5}
+.gs .nm{vertical-align:2px;margin-right:5px}
+.gk{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ge{font-size:16.5px;line-height:1.5;color:var(--sub);margin-top:1px}
+/* 본문 끊어 읽기 */
+/* 본문 끊어 읽기: 문장을 누르면 / 표시 */
+.ck .cs{display:none;color:var(--red);font-weight:700;margin-right:.3em}
+.ck .cs.n{margin-left:.3em}
+.ck.open .cs,.ckall .cs{display:inline}
+@media print{.ck .cs{display:inline}}
+</style>
+</head>
+<body class="hideKo">
+<div id="stage"></div>
+<div id="ui"></div>
+<script>
+/* ---------- 슬라이드 내용 ---------- */
+const FT = `<div class="ft">PART 2_<b>Unit 05</b> 내용 일치 파악하기</div>`;
+const nm = n => `<span class="nm">${n}</span>&#8288;`;
+const b = (ans, cls="") => `<span class="q b ${cls}"><i>${ans}</i></span>`;
+const chip = ans => `<span class="q chip"><b>정답</b><i>${ans}</i></span>`;
+const ps = c => `<span class="ps">${c}</span>`;
+const W = (w, pos, m, cf) => `<li>${cf?"<em>cf.</em>":""}<b>${w}</b>${pos?ps(pos):""}${m}</li>`;
+const lines = k => `<div class="wl"></div>`.repeat(k);
+/* 끊어 읽기 해석 (해답지 Read Closely) — 해석 버튼(K)으로 보이기/숨기기 */
+const KO = {
+  R14:["Duke Kahanamoku는 태어났다 / 1890년에 하와이 호놀룰루에서","그는 뛰어난 수영선수이자 서퍼였다 / 어릴 때부터","수영선수로서 / 그는 1912년 스톡홀름 올림픽에 출전했다 / 그리고 금메달을 땄다 / 100미터 자유형에서","그는 메달을 따냈다 / 1920년과 1924년 올림픽에서 / 마찬가지로","그의 수영 스타일은 매우 부드럽고 빨라서 / 많은 사람들이 그를 불렀다 / ‘인간 물고기’라고","Kahanamoku는 또한 공을 들였다 / 서핑을 대중화하기 위해서","그는 ‘Waikiki Beach Boys’ 중 한 명이었다 / 관광객들에게 가르쳤던 / 서핑하는 방법을 / 하와이에서","1914년에 / 그는 심지어 다른 나라로 떠났다 / 서핑을 보여 주기 위해서 / 새로운 사람들에게","그 덕분에 / 전 세계의 많은 사람들이 / 서핑에 관심을 가지게 되었다","Kahanamoku는 지금 불린다 / ‘현대 서핑의 아버지’라고","오늘날 / 그의 동상이 서 있다 / 와이키키 해변에 / 그리고 하와이 사람들은 / 여전히 그를 존경한다"],
+  R15:["스페인과의 전쟁 중에 / 미국은 전함을 보냈다 / 샌프란시스코에서 쿠바로","그 전함은 항해했다 / 남미를 돌아 내내","이 여정은 13,000마일이었다","전쟁 이후 / 미 의회는 운하를 건설하기로 결정했다 / 전함이 빨리 항해할 수 있도록 / 태평양에서 대서양으로","그러나 / 그것은 어려운 일이었다","날씨가 너무 덥고 습했다 / 그래서 많은 노동자들이 고생했고 죽었다","그들은 또한 수 마일의 운하를 파야 했다 / 정글을 뚫고","산사태는 자주 구덩이를 메웠다 / 노동자들에 의해 파인 / 그리고 그들은 치워야 했다 / 엄청난 양의 흙을","마침내 / 10년 후에 / 그것은 1914년에 완공되었다","43,000명이 넘는 사람들이 / 파나마 운하 작업을 했다","그것은 약 52마일 길이였다","분명히 / 파나마 운하는 예시이다 / 대단한 공학 기술의"],
+  R16:["1867년에 태어난 / 오하이오 주의 신시내티에서 / Charles Henry Turner는 초기 개척자였다 / 곤충 행동 분야의","그가 어렸을 때 / 그는 자주 읽었다 / 곤충의 습성과 행동에 관해 / 그리고 이 내용에 매료되었다","연구를 계속하면서 / Turner는 박사 학위를 받았다 / 동물학에서","그는 최초의 아프리카계 미국인이었다 / 그렇게 한","그러나 / 인종 차별로 인해 / 그는 교직이나 연구직을 얻을 수 없었다 / 어떤 주요 대학에서도","그는 세인트루이스로 옮겼다 / 그리고 생물학을 가르쳤다 / 고등학교에서","연구에 집중하며 / Turner는 처음으로 발견했다 / 곤충이 학습할 수 있다는 것을","그는 발견했다 / 곤충이 행동을 바꿀 수 있다는 것을 / 이전의 경험을 바탕으로","1923년에 / 그는 심장병으로 사망했다 / 시카고에서","자신의 33년 경력 동안 / Turner는 70편이 넘는 논문을 발표했다","그의 마지막 논문은 발표되었다 / 그의 사망 다음 해에"]};
+let CUR = "R14";
+const koHTML = t => t.replace(/ \/\/ /g,' <span class="sl">//</span> ').replace(/ \/ /g,' <span class="sl">/</span> ');
+const sen = (n, t, k=1, kx="") => `<div class="sen">${nm(n)}${t}</div><div class="wls">${lines(k)}<span class="ko">${koHTML(KO[CUR][n-1])}</span>${kx?`<span class="kx">${kx}</span>`:""}</div>`;
+
+function rdSide(n, opt={}){
+  return `<div class="side">
+    <span class="tagR">READING</span>
+    <div class="bigN">${String(n).padStart(2,"0")}</div>
+    ${opt.gichul ? `<span class="gichul">고1 모의고사 기출 응용</span>` : ""}
+    <div class="hash"><h4>Add Your <span>Hashtags!</span></h4>
+      <div>#</div><div>#</div><div>#</div>
+      <div class="q chip" style="margin-left:0;border:0;height:auto;line-height:1.5;display:flex;flex-wrap:wrap"><b>예시</b><i style="font-size:15px">${opt.ex}</i></div>
+    </div></div>`;
+}
+function rcHead(){
+  return `<div class="rch"><div class="tab"><span>Read</span><span>Closely</span></div>
+    <div class="ins">의미 단위로 끊어 읽고(<span class="red">/</span>), <span class="wv red">주어</span>와&nbsp;<span class="bx red">동사</span>에 표시해 봅시다.</div></div>`;
+}
+const rcSlide = (sents, words, page) => `${rcHead()}
+  <div class="rc"><div class="ss">${sents}</div><div class="wds">${words?`<h5>Words</h5><ul>${words}</ul>`:""}</div></div>${FT}<div class="bp">${page}</div>`;
+
+const SS = [];
+const add = (ls, sec, html, cls="") => SS.push({m:{ls}, sec, html, cls});
+/* 워크북, 중요 문법 슬라이드 */
+const wbHead = L => `<div class="rch"><div class="tab"><span>Work</span><span>book</span></div><div class="ins"><b class="wbL">${L}</b>${L==="A"?"다음 영어의 우리말 뜻을 쓰시오.":"우리말과 의미가 같도록 주어진 말을 바르게 배열하시오."}</div></div>`;
+const n2 = i => String(i+1).padStart(2,"0");
+const wbA = (it, p) => `${wbHead("A")}<div class="wba" style="grid-template-rows:repeat(${Math.ceil(it.length/2)},auto)">${it.map((x,i)=>`<div class="wr"><span class="wn">${n2(i)}</span><span class="ww">${x[0]}</span>${x[1]?ps(x[1]):`<span class="ps0"></span>`}${b(x[2])}</div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const wbB = (it, p) => `${wbHead("B")}<div class="wbb${it.length>5?" six":""}">${it.map((x,i)=>`<div class="wq"><span class="wn">${n2(i)}</span><div><div class="wk">${x[0]}</div><div class="wc">(${x[1]})</div><div class="wl2">→ ${b(x[2])}</div></div></div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const grSlide = it => `<div class="rch"><div class="tab"><span>중요</span><span>문법</span></div></div><div class="gr">${it.map(x=>`<div class="gi"><div class="gn">${x[0]}</div><div class="gs">${x[1]}</div><div class="ge">${x[2]}</div></div>`).join("")}</div>${FT}`;
+const G = n => `<span class="nm">${n}</span>&#8288; `;
+
+/* 정답과 해설 (해답지) */
+const HS = t => `<span class="lb">해석</span>${t}`;
+const OD = t => `<span class="lb o">오답풀이</span>${t}`;
+
+const KO2 = t => `<span class="ko">${t}</span>`;
+/* 내용 일치 선택지 (한 줄에 하나) */
+const optK = (arr, ok) => `<div class="opts one">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+const EX = {
+ "R14-1": `그의 수영 스타일은 매우 부드럽고 빨라서 사람들이 ‘인간 물고기’라고 불렀다고 했으므로 ④가 글의 내용과 일치하지 않는다.`,
+ "R14-2": `Duke Kahanamoku는 올림픽 수영 종목의 메달리스트이자 많은 사람들에게 서핑을 가르치고 세계적으로 알린 인물로, 현대 서핑의 아버지라고 불리고 있다.${KO2(HS("Duke Kahanamoku: 올림픽 수영 메달리스트 그리고 현대 서핑의 아버지"))}`,
+ "R14-3": `(1) Kahanamoku는 출전한 세 번의 올림픽에서 모두 메달을 획득했다.<br>(2) 오늘날 Kahanamoku의 동상은 와이키키 해변에 세워져 있고, 하와이 사람들은 여전히 그를 존경하고 있다.${KO2(HS("(1) Kahanamoku는 그가 출전했던 어떤 올림픽에서도 메달을 획득하지 못했다.<br>(2) Kahanamoku의 동상은 더 이상 해변에 없다."))}`,
+ "R14-4": `${HS("")}<div class="tbl">
+    <div class="r"><div class="h c4">어린 시절</div><div class="c">• 1890년 하와이 호놀룰루에서 태어남<br>• 뛰어난 (1) <u>수영선수</u>이자 서퍼</div></div>
+    <div class="r"><div class="h c1">올림픽</div><div class="c">1912년부터 1924년까지 (2) <u>메달</u>을 땄다</div></div>
+    <div class="r"><div class="h c2">서핑</div><div class="c">• ‘Waikiki Beach Boys’ 중 한 명으로서 (3) <u>서핑</u>을 가르쳤다<br>• (4) <u>1914</u>년에 전 세계에 서핑을 가르치기 위해 다녔다</div></div>
+    <div class="r"><div class="h c5">오늘날</div><div class="c">여전히 하와이 사람들에게 (5) <u>존경받고</u> 있음</div></div></div>`,
+ "R15-1": `파나마 운하는 여러 어려움을 겪은 끝에 10년 만인 1914년에 완공되었으므로 ④가 글의 내용과 일치하지 않는다.`,
+ "R15-2": `미국은 전쟁 후 태평양에서 대서양으로 전함을 빨리 항해하기 위해 운하를 만들었으며, 건설 과정에서 어려운 일들이 많았지만 1914년에 52마일 길이로 완공하였다는 파나마 운하 건설의 역사에 관한 내용이다.${KO2(HS("파나마 운하 건설의 역사"))}`,
+ "R15-3": `(1) 스페인과 미국의 전쟁 중에, 스페인의 전함이 아니라 미국의 전함이 남미를 돌아 내내 항해했다.${KO2(HS("(1) 전쟁 동안 스페인 전함은 남미를 돌아 내내 항해했다.<br>(2) 43,000명이 넘는 노동자들이 파나마 운하를 건설하는 것을 도왔다."))}`,
+ "R15-4": `${HS("")}<div class="tbl">
+    <div class="r"><div class="h c4">목적</div><div class="c">태평양에서 대서양으로 빠르게 (1) <u>항해하기</u> 위해서</div></div>
+    <div class="r"><div class="h c1">어려움</div><div class="c">• 덥고 (2) <u>습한</u> 날씨<br>• (3) <u>정글</u>을 뚫고 땅을 파고 산사태로부터 온 흙을 치우는 것</div></div>
+    <div class="r"><div class="h c2">완공</div><div class="c">(4) <u>10</u>년 뒤, 1914년에</div></div>
+    <div class="r"><div class="h c5">중요성</div><div class="c">(5) <u>대단한 공학 기술</u>의 예시</div></div></div>`,
+ "R16-1": `Turner의 마지막 논문은 그가 1923년에 사망한 뒤 다음 해에 발표되었다.`,
+ "R16-2": `Charles Henry Turner는 어릴 때부터 곤충의 습성과 행동에 관심이 많아 동물학으로 박사 학위를 받았고, 인종 차별로 고등학교 교사로 일하면서도 곤충 연구에 몰두하여 곤충이 학습할 수 있고 이전 경험으로 행동을 바꿀 수 있다는 사실을 처음으로 발견하였다.${KO2(HS("곤충 행동 분야에 있어서 Charles Henry Turner의 업적"))}`,
+ "R16-3": `Turner는 동물학으로 박사 학위를 받은 뒤, 세인트루이스로 옮겨 고등학교에서 학생들에게 생물학을 가르쳤다.${KO2(HS("세인트루이스로 옮긴 후에, Turner는 고등학교 학생들에게 동물학 수업을 했다."))}`,
+ "R16-4": `${HS("")}<div class="tbl">
+    <div class="r"><div class="h c4">어린 시절<br>&amp; 교육</div><div class="c">• (1) <u>곤충</u> 습성과 행동에 매료됨<br>• 동물학으로 (2) <u>박사 학위</u>를 받은 첫 아프리카계 미국인</div></div>
+    <div class="r"><div class="h c1">어려움</div><div class="c">• (4) <u>인종 차별</u> 때문에 교직이나 (3) <u>연구직</u>도 가질 수 없었다<br>• 세인트루이스에 있는 고등학교에서 (5) <u>생물학</u>을 가르쳤다</div></div>
+    <div class="r"><div class="h c2">발견</div><div class="c">• 곤충이 (6) <u>학습할</u> 수 있다는 것을 처음으로 발견했다<br>• 곤충이 이전의 (7) <u>경험</u>을 기반으로 행동을 바꿀 수 있다는 것을 발견했다</div></div></div>`,
+ "POP-1": `${HS("")}${KO2("(1) 아침 비가 내린 후 공기가 축축하게 느껴졌다.<br>(2) 자원봉사자들은 도움이 필요한 가정을 위해 음식 상자를 채운다.<br>(3) 많은 사람들이 소방관들의 용기에 대해 그들을 존경한다.<br>(4) 내 집의 이전 주인은 많은 꽃을 심었다.<br>(5) 그녀는 새로운 것을 시도해 보기 위해 자신의 케이크 레시피를 바꾸기로 결정했다.")}`,
+ "POP-2": `(1) focus on: ~에 집중하다<br>(2) based on: ~을 바탕으로<br>(3) be unable to: ~할 수 없다<br>(4) thanks to: ~ 덕분에${KO2(HS("(1) 성공하기 위해서, 여러분이 지금 하고 있는 것에 집중하라.<br>(2) 그들은 나이를 기준으로 네 그룹으로 나뉘었다.<br>(3) 그 배는 폭풍 때문에 항해할 수 없을 것처럼 보인다.<br>(4) 요즘에는 인터넷 덕분에 뉴스가 매우 빠르게 퍼진다."))}`,
+ "POP-3": `(1) taught의 간접목적어 자리이므로 목적격 him이 적절하다.<br>(2) 주절과 주어(visitors)가 같고, 주어와 동사가 능동 관계이므로 현재분사 standing이 적절하다.<br>(3) 주절과 주어(the waiter)가 같고, 주어와 동사가 능동 관계이므로 현재분사 answering이 적절하다.<br>(4) ‘중요한 정보를 기억하기 위해’라는 뜻이 되도록 목적을 나타내는 so that이 적절하다.<br>(5) 목적을 나타내는 so that 뒤에는 주어와 동사를 포함한 완전한 절이 오므로 she can avoid가 적절하다.${KO2(HS("(1) 그의 친구는 그에게 간단한 마술 속임수를 가르쳐 주었다.<br>(2) 큰 동상 옆에 서서, 방문객들은 보통 사진을 찍는다.<br>(3) 웨이터는 우리의 질문에 대답하면서, 테이블 옆에 서 있었다.<br>(4) 우리는 중요한 정보를 기억할 수 있도록 기록했다.<br>(5) 그 운전자는 교통 체증을 피할 수 있도록 지도를 확인한다."))}`,
+ "POP-4": "(1) ‘~에게 …를 가르치다’는 「teach+간접목적어+직접목적어」로 쓴다. 직접목적어 자리에는 명사구 「how to+동사원형」(~하는 방법)을 쓴다.<br>(2) 목적을 나타낼 때는 「so that+주어+동사」 형태로 쓴다.<br>(3) 주절의 주어(the clerk)와 같고, 주어와 동사가 능동 관계이므로 현재분사 typing을 이용한 분사구문으로 쓴다.",
+ "POP-A": `문맥상 Turner는 동물학으로 박사 학위를 받은 최초의 아프리카계 미국인이었지만, 인종 차별로 인해 어떠한 주요 대학에서도 교수직이나 연구직을 얻지 못했다는 내용이 되어야 하므로 ④ able(~할 수 있는)을 unable(~할 수 없는) 등으로 바꿔야 한다.${KO2(HS("READING 16 지문해석 참조"))}`,
+ "POP-B": `목적을 나타내는 so that 뒤에는 주어와 동사를 포함한 절이 이어져야 하므로 동사 show 앞에는 사용할 수 없다. 따라서 so that을 to로 고쳐 ‘보여 주기 위해서(to show)’라는 의미가 되도록 해야 한다.${KO2(HS("READING 14 지문해석 참조"))}`
+};
+const exb = k => `<span class="q exq"><b>해설</b><span class="pan"><span class="pt">${k.split("-")[1]}번 해설</span>${EX[k]}</span></span>`;
+const gtip = (t, body, ex) => `<div class="tip"><span class="lb t">문법 TIP</span><b>${t}:</b> ${body}${ex.map(e=>`<div class="ex">${e}</div>`).join("")}</div>`;
+const rtip = (t, body) => `<div class="tip"><span class="lb p">독해 TIP</span><b>${t}:</b> ${body}</div>`;
+const cs = `<b class="cs">/</b>`;
+
+/* 표지 */
+add("U05","표지",`
+  <div class="main">
+    <div class="bk">Reading BITE GRADE 2</div>
+    <div class="un">Unit 05</div>
+    <h1>내용 일치<br>파악하기</h1>
+    <div class="rule"></div>
+    <div class="rd3"><span>READING 14</span><span>READING 15</span><span>READING 16</span><span>Memory POP</span></div>
+  </div>
+  <div class="side">
+    <div class="pt">PART<b>02</b></div>
+    <h2>세부 내용<br>파악하기</h2>
+    <ol><li class="on"><span>Unit 05 내용 일치 파악하기</span><span>48</span></li><li><span>Unit 06 안내문·도표 파악하기</span><span>56</span></li></ol>
+  </div>`, "cover");
+
+/* ===== READING 14 ===== */
+add("R14","본문",`<div class="rd">${rdSide(14,{ex:"#Hawaii #swimming #father of surfing"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">Duke Kahanamoku was born ${cs}in 1890 in Honolulu, Hawaii.</span> ${nm(2)}<span class="q ck">He was a good swimmer and surfer ${cs}from a young age.</span> ${nm(3)}<span class="q ck">As a swimmer, ${cs}he went to the Olympics in Stockholm in 1912 ${cs}and won a gold medal ${cs}in the 100-meter freestyle.</span> ${nm(4)}<span class="q ck">He won medals ${cs}in the 1920 and 1924 Olympics ${cs}as well.</span> ${nm(5)}<span class="q ck">His swimming style was so smooth and fast ${cs}that many people called him ${cs}a “human fish.”</span> ${nm(6)}<span class="q ck">Kahanamoku also worked hard ${cs}to make surfing popular.</span> ${nm(7)}<span class="q ck">He was one of the “Waikiki Beach Boys” ${cs}who taught visitors ${cs}how to surf ${cs}in Hawaii.</span> ${nm(8)}<span class="q ck">In 1914, ${cs}he even traveled to other countries ${cs}to show surfing ${cs}to new people.</span> ${nm(9)}<span class="q ck">Thanks to him, ${cs}many people around the world ${cs}became interested in surfing.</span> ${nm(10)}<span class="q ck">Kahanamoku is now called ${cs}the “father of modern surfing.”</span> ${nm(11)}<span class="q ck">Today, ${cs}a statue of him stands ${cs}on Waikiki Beach, ${cs}and people in Hawaii still respect him.</span></div><div class="fn">*freestyle: (수영·스키 등의) 자유형</div></div></div>${FT}<div class="bp">48</div>`);
+
+add("R14","문제 1-3",`<div class="qs" style="gap:18px">
+  <div class="qi"><div class="no">1</div>
+    <div class="tx">Duke Kahanamoku에 관한 윗글의 내용과 일치하지 <u>않는</u> 것은? ${chip("④")} ${exb("R14-1")}
+      ${optK(["1890년에 하와이에서 태어났다.","어릴 때부터 수영과 서핑에 뛰어났다.","1912년 스톡홀름 올림픽에서 자유형 100미터에 출전했다.","매우 힘차고 안정적인 수영 스타일로 ‘인간 물고기’라고 불렸다.","서핑을 소개하기 위해 다른 나라를 방문했다."],4)}</div></div>
+  <div class="qi"><div><div class="no">2</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">윗글에서 알맞은 단어를 찾아 글의 제목을 완성하시오. ${exb("R14-2")}
+      <div class="ln">Duke Kahanamoku: An Olympic ${b("Swimming","m")} Medalist and the Father of ${b("Modern","m")} ${b("Surfing","m")}</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R14-3")}
+      <div class="ln">(1) Kahanamoku didn’t win a medal in any of the Olympics he took part in. ${b("F","s")}</div>
+      <div class="ln">(2) Kahanamoku’s statue isn’t on the beach anymore. ${b("F","s")}</div></div></div>
+  </div>${FT}<div class="bp">48</div>`);
+
+add("R14","문제 4",`<div class="qs tight">
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">Duke Kahanamoku에 대해 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R14-4")}
+      <div class="tbl">
+        <div class="r"><div class="h c4">Early Life</div><div class="c">• born in 1890, Honolulu, Hawaii<br>• a good <sup>(1)</sup>${b("swimmer","m")} and surfer</div></div>
+        <div class="r"><div class="h c1">Olympics</div><div class="c">won <sup>(2)</sup>${b("medals","m")} from 1912 to 1924</div></div>
+        <div class="r"><div class="h c2">Surfing</div><div class="c">• taught <sup>(3)</sup>${b("surfing","m")} as one of the “Waikiki Beach Boys”<br>• traveled in <sup>(4)</sup>${b("1914")} to teach surfing worldwide</div></div>
+        <div class="r"><div class="h c5">Today</div><div class="c">still <sup>(5)</sup>${b("respected","m")} by people in Hawaii</div></div>
+      </div></div></div></div>${FT}<div class="bp">48</div>`);
+
+const W14 = [
+  W("be born","","태어나다"),W("win a medal","","메달을 따다"),W("freestyle","명","자유형"),W("as well","","또한, 역시"),
+  W("smooth","형","부드러운"),W("fast","형","빠른"),W("work hard","","공을 들이다"),W("popular","형","대중적인"),W("beach","명","해변"),W("even","부","심지어"),W("travel","동","가다, 여행하다"),W("country","명","국가"),W("show","동","보여 주다"),
+  W("thanks to","","~ 덕분에"),W("around the world","","전 세계에 있는"),W("modern","형","현대의"),W("statue","명","동상"),W("stand","동","서다"),W("still","부","여전히"),W("respect","동","존경하다")];
+
+add("R14","Read Closely 1",rcSlide(
+  sen(1,`Duke Kahanamoku was <span class="hp">born in 1890 in Honolulu, Hawaii</span>.`)+
+  rtip("내용 일치 여부 순서대로 대조하기","문제의 ①(born in 1890 in Honolulu, Hawaii)부터 ⑤까지 선택지가 글 속 어느 부분에 해당하는지 차례대로 확인하며 읽어요. 선택지는 글의 전개 순서에 따라 제시되어 있어요.")+
+  sen(2,"He was a good swimmer and surfer from a young age.")+
+  sen(3,"As a swimmer, he went to the Olympics in Stockholm in 1912 and won a gold medal in the 100-meter freestyle.",2)+
+  sen(4,"He won medals in the 1920 and 1924 Olympics as well."),
+  W14.slice(0,4).join(""), 49));
+
+add("R14","Read Closely 2",rcSlide(
+  sen(5,"His swimming style was so smooth and fast that many people called him a “human fish.”")+
+  sen(6,"Kahanamoku also worked hard to make surfing popular.")+
+  sen(7,`He was one of the “Waikiki Beach Boys” who <span class="hl">taught visitors how to surf</span> in Hawaii.`)+
+  gtip("두 개의 목적어를 가지는 동사 teach","teach는 ‘동사+간접목적어(사람)+직접목적어(사물)’ 형태로 쓰이며, ‘~에게 …을 가르치다’라는 의미를 나타내요. 직접목적어 자리에는 명사(구)뿐만 아니라 명사절 등도 올 수 있어요.",["She <b>taught</b> students grammar rules.","My dad <b>taught</b> me that honesty is important."])+
+  sen(8,"In 1914, he even traveled to other countries to show surfing to new people."),
+  W14.slice(4,13).join(""), 49));
+
+add("R14","Read Closely 3",rcSlide(
+  sen(9,"Thanks to him, many people around the world became interested in surfing.")+
+  sen(10,"Kahanamoku is now called the “father of modern surfing.”")+
+  sen(11,"Today, a statue of him stands on Waikiki Beach, and people in Hawaii still respect him.",2),
+  W14.slice(13).join(""), 49));
+
+add("R14","중요 문법",grSlide([
+  ["so ~ that …", `${G(5)}His swimming style was <b class="gk">so</b> smooth and fast <b class="gk">that</b> many people called him a “human fish.”`, "‘너무 ~해서 …하다’라는 뜻이에요."],
+  ["call A B", `${G(5)}many people <b class="gk">called him a “human fish.”</b>`, "‘A를 B라고 부르다’라는 뜻이에요."],
+  ["one of the + 복수명사", `${G(7)}He was <b class="gk">one of the “Waikiki Beach Boys”</b>`, "‘~ 중에 하나’라는 뜻이에요."],
+  ["주격 관계대명사 who", `${G(7)}the “Waikiki Beach Boys” <b class="gk">who taught visitors how to surf in Hawaii</b>`, "who 이하가 앞의 the “Waikiki Beach Boys”를 꾸며요."],
+  ["teach + 간접목적어 + how to + 동사원형", `${G(7)}<b class="gk">taught visitors how to surf</b>`, "‘~에게 …하는 방법을 가르치다’. how to + 동사원형은 ‘~하는 방법’이에요."]]));
+add("R14","워크북 A",wbA([["even", "부", "심지어"], ["country", "명", "국가"], ["fast", "형", "빠른"], ["as well", "", "또한, 역시"], ["be born", "", "태어나다"], ["win a medal", "", "메달을 따다"], ["freestyle", "명", "자유형"], ["modern", "형", "현대의"], ["statue", "명", "동상"], ["stand", "동", "서다"], ["still", "부", "여전히"], ["respect", "동", "존경하다"], ["travel", "동", "가다, 여행하다"], ["around the world", "", "전 세계에 있는"], ["popular", "형", "대중적인"], ["smooth", "형", "부드러운"]],15));
+add("R14","워크북 B",wbB([
+  ["그의 수영은 / 매우 부드럽고 빨라서 / 사람들은 불렀다 / 그를 / ‘인간 물고기’라고", "was / that / his swimming / him / people / a “human fish” / smooth and fast / called / so", "His swimming was so smooth and fast that people called him a “human fish.”"],
+  ["그는 가르쳤다 / 관광객들에게 / 서핑하는 방법을 / 하와이에서", "visitors / in Hawaii / he / to / how / taught / surf", "He taught visitors how to surf in Hawaii."],
+  ["그는 떠났다 / 다른 나라로 / 서핑을 보여 주기 위해서 / 새로운 사람들에게", "traveled / to / he / countries / to / surfing / people / to / new / other / show", "He traveled to other countries to show surfing to new people."],
+  ["그 덕분에 / 전 세계의 많은 사람들이 / 관심을 가지게 되었다 / 서핑에", "around / him / the world / in / became / many people / surfing / interested / thanks to", "Thanks to him, many people around the world became interested in surfing."],
+  ["그는 불린다 / ‘현대 서핑의 아버지’라고", "called / “father of modern surfing” / he / the / is", "He is called the “father of modern surfing.”"]],15));
+
+/* ===== READING 15 ===== */
+CUR = "R15";
+add("R15","본문",`<div class="rd">${rdSide(15,{ex:"#canal #quickly sail #a difficult task #great engineering"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">During the war with Spain, ${cs}the United States sent a battleship ${cs}from San Francisco to Cuba.</span> ${nm(2)}<span class="q ck">The ship sailed ${cs}all the way around South America.</span> ${nm(3)}<span class="q ck">This trip was 13,000 miles.</span> ${nm(4)}<span class="q ck">After the war, ${cs}the U.S. Congress decided to build a canal ${cs}so that battleships could quickly sail ${cs}from the Pacific Ocean to the Atlantic Ocean.</span> ${nm(5)}<span class="q ck">However, ${cs}it was a difficult task.</span> ${nm(6)}<span class="q ck">The weather was too hot and damp, ${cs}so many workers suffered and died.</span> ${nm(7)}<span class="q ck">They also had to dig miles of canal ${cs}through the jungle.</span> ${nm(8)}<span class="q ck">Landslides often filled the holes ${cs}dug by the workers, ${cs}and they had to carry away ${cs}huge amounts of earth.</span> ${nm(9)}<span class="q ck">Finally, ${cs}after 10 years, ${cs}it was finished in 1914.</span> ${nm(10)}<span class="q ck">More than 43,000 people ${cs}worked on the Panama Canal.</span> ${nm(11)}<span class="q ck">It was about 52 miles long.</span> ${nm(12)}<span class="q ck">Certainly ${cs}the Panama Canal is an example ${cs}of great engineering.</span></div></div></div>${FT}<div class="bp">50</div>`);
+
+add("R15","문제 1-3",`<div class="qs" style="gap:18px">
+  <div class="qi"><div class="no">1</div>
+    <div class="tx">파나마 운하에 관한 윗글의 내용과 일치하지 <u>않는</u> 것은? ${chip("④")} ${exb("R15-1")}
+      ${optK(["스페인과 전쟁 후에 미국은 운하를 건설하기로 결정했다.","덥고 습한 기후 때문에 운하를 건설하던 노동자들이 어려움을 겪었다.","노동자들은 정글을 뚫으며 운하를 파기도 했다.","20년간의 공사 끝에 1914년에 완공되었다.","약 52마일 길이이다."],4)}</div></div>
+  <div class="qi"><div><div class="no">2</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">주어진 단어를 바르게 배열하여 윗글의 제목을 완성하시오. ${exb("R15-2")}
+      <div class="ln">(of / the Panama Canal / Building / History / the)</div>
+      <div class="ln">→ ${b("The History of Building the Panama Canal","m")}</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R15-3")}
+      <div class="ln">(1) During the war, a Spanish battleship sailed all the way around South America. ${b("F","s")}</div>
+      <div class="ln">(2) Over 43,000 workers helped build the Panama Canal. ${b("T","s")}</div></div></div>
+  </div>${FT}<div class="bp">50</div>`);
+
+add("R15","문제 4",`<div class="qs tight">
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">Panama Canal에 대해 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R15-4")}
+      <div class="tbl">
+        <div class="r"><div class="h c4">Purpose</div><div class="c">to quickly <sup>(1)</sup>${b("sail")} from the Pacific Ocean to the Atlantic Ocean</div></div>
+        <div class="r"><div class="h c1">Difficulties</div><div class="c">• hot and <sup>(2)</sup>${b("damp")} weather<br>• digging through <sup>(3)</sup>${b("jungle","m")} and removing earth from landslides</div></div>
+        <div class="r"><div class="h c2">Finished</div><div class="c">after <sup>(4)</sup>${b("10")} years, in 1914</div></div>
+        <div class="r"><div class="h c5">Importance</div><div class="c">an example of <sup>(5)</sup>${b("great engineering","m")}</div></div>
+      </div></div></div></div>${FT}<div class="bp">50</div>`);
+
+const W15 = [
+  W("battleship","명","전함"),W("ship","명","선박"),W("sail","동","항해하다"),W("all the way","","내내"),W("Congress","명","의회"),W("decide","동","결정하다"),W("canal","명","운하"),W("the Pacific Ocean","","태평양"),W("the Atlantic Ocean","","대서양"),
+  W("task","명","일, 임무"),W("damp","형","습한"),W("humid","형","습한",1),W("suffer","동","고생하다"),W("dig","동","파다 (dig–dug–dug)"),W("jungle","명","정글"),W("landslide","명","산사태"),W("fill","동","채우다"),W("empty","동","비우다",1),W("hole","명","구멍"),W("huge amounts of","","엄청난 양의"),W("earth","명","흙"),W("soil","명","흙",1),
+  W("finally","부","마침내"),W("at last","","마침내",1),W("certainly","부","분명히"),W("example","명","예, 예시"),W("engineering","명","공학 기술")];
+
+add("R15","Read Closely 1",rcSlide(
+  sen(1,"During the war with Spain, the United States sent a battleship from San Francisco to Cuba.",2)+
+  sen(2,"The ship sailed all the way around South America.")+
+  sen(3,"This trip was 13,000 miles.")+
+  sen(4,`After the war, the U.S. Congress decided to build a canal <span class="hl">so that</span> battleships could quickly sail from the Pacific Ocean to the Atlantic Ocean.`,2)+
+  gtip("so that ~","‘~하도록, ~하기 위해서’라는 목적의 의미를 나타내며, 뒤에는 주어와 동사를 포함한 절이 와요.",["He waved his hand <b>so that</b> I could see him.","I go jogging every morning <b>so that</b> I can stay healthy."]),
+  W15.slice(0,9).join(""), 51));
+
+add("R15","Read Closely 2",rcSlide(
+  sen(5,"However, it was a difficult task.")+
+  sen(6,"The weather was too hot and damp, so many workers suffered and died.")+
+  sen(7,"They also had to dig miles of canal through the jungle.")+
+  sen(8,"Landslides often filled the holes dug by the workers, and they had to carry away huge amounts of earth.",2),
+  W15.slice(9,22).join(""), 51));
+
+add("R15","Read Closely 3",rcSlide(
+  sen(9,"Finally, after 10 years, it was finished in 1914.")+
+  sen(10,"More than 43,000 people worked on the Panama Canal.")+
+  sen(11,"It was about 52 miles long.")+
+  sen(12,"Certainly the Panama Canal is an example of great engineering.",2),
+  W15.slice(22).join(""), 51));
+
+add("R15","중요 문법",grSlide([
+  ["during + 명사구", `${G(1)}<b class="gk">During the war with Spain</b>, the United States sent a battleship`, "during 뒤에는 명사구가 와요. cf. while + 절(주어+동사)"],
+  ["from A to B", `${G(1)}a battleship <b class="gk">from San Francisco to Cuba</b>`, "‘A에서 B로’라는 뜻이에요."],
+  ["to부정사를 목적어로 취하는 동사", `${G(4)}the U.S. Congress <b class="gk">decided to build</b> a canal`, "decide는 to부정사를 목적어로 써요."],
+  ["so that + 주어 + 동사", `${G(4)}a canal <b class="gk">so that battleships could quickly sail</b> from the Pacific Ocean to the Atlantic Ocean`, "‘~하기 위해서’라는 목적을 나타내요."]]));
+add("R15","워크북 A",wbA([["canal", "명", "운하"], ["landslide", "명", "산사태"], ["finally", "부", "마침내"], ["certainly", "부", "분명히"], ["engineering", "명", "공학 기술"], ["damp", "형", "습한"], ["task", "명", "일, 임무"], ["all the way", "", "내내"], ["Congress", "명", "의회"], ["battleship", "명", "전함"], ["sail", "동", "항해하다"], ["suffer", "동", "고생하다"], ["dig", "동", "파다"], ["fill", "동", "채우다"], ["hole", "명", "구멍"], ["huge amount of", "", "엄청난 양의"], ["earth", "명", "흙"], ["example", "명", "예, 예시"]],16));
+add("R15","워크북 B",wbB([
+  ["그 전함은 항해했다 / 내내 / 남미를 돌아", "sailed / around / all the way / South America / the ship", "The ship sailed all the way around South America."],
+  ["의회는 결정했다 / 운하를 건설하기로 / 전함이 빨리 항해할 수 있도록", "so that / a canal / battleships / decided / quickly sail / the Congress / could / to build", "The Congress decided to build a canal so that battleships could quickly sail."],
+  ["날씨가 너무 덥고 습했다 / 그래서 많은 노동자들이 고생했다", "too / was / suffered / hot and damp / many workers / so / the weather", "The weather was too hot and damp, so many workers suffered."],
+  ["산사태는 구덩이를 메웠다 / 노동자들에 의해 파인", "filled / dug / landslides / by / the holes / the workers", "Landslides filled the holes dug by the workers."],
+  ["10년 후에 / 그것은 완공되었다 / 1914년에", "10 years / it / finished / after / in 1914 / was", "After 10 years, it was finished in 1914."]],16));
+
+/* ===== READING 16 ===== */
+CUR = "R16";
+add("R16","본문",`<div class="rd">${rdSide(16,{gichul:1,ex:"#insect #capable of learning #alter behavior"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">Born in 1867 ${cs}in Cincinnati, Ohio, ${cs}Charles Henry Turner was an early pioneer ${cs}in the field of insect behavior.</span> ${nm(2)}<span class="q ck">When he was young, ${cs}he often read ${cs}about the habits and behavior of insects ${cs}and became fascinated with this content.</span> ${nm(3)}<span class="q ck">Continuing his study, ${cs}Turner earned a doctorate ${cs}in zoology.</span> ${nm(4)}<span class="q ck">He was the first African American ${cs}to do so.</span> ${nm(5)}<span class="q ck">However, ${cs}because of racism, ${cs}he was unable to get a teaching or research position ${cs}at any major universities.</span> ${nm(6)}<span class="q ck">He moved to St. Louis ${cs}and taught biology ${cs}at a high school.</span> ${nm(7)}<span class="q ck">Focusing on research, ${cs}Turner first discovered ${cs}that insects are capable of learning.</span> ${nm(8)}<span class="q ck">He found ${cs}that insects can alter behavior ${cs}based on previous experience.</span> ${nm(9)}<span class="q ck">In 1923, ${cs}he died of cardiac disease ${cs}in Chicago.</span> ${nm(10)}<span class="q ck">During his 33-year career, ${cs}Turner published more than 70 papers.</span> ${nm(11)}<span class="q ck">His last paper was published ${cs}the year after his death.</span></div><div class="fn">*cardiac: 심장의</div></div></div>${FT}<div class="bp">52</div>`);
+
+add("R16","문제 1-3",`<div class="qs" style="gap:18px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">Charles Henry Turner에 관한 윗글의 내용과 일치하지 <u>않는</u> 것은? ${chip("⑤")} ${exb("R16-1")}
+      ${optK(["곤충의 습성과 행동에 관한 책을 자주 읽었다.","아프리카계 미국인 최초로 동물학 박사 학위를 받았다.","고등학교에서 생물학을 가르쳤다.","곤충이 학습할 수 있다는 것을 최초로 알아냈다.","마지막 논문은 사망한 해에 발표되었다."],5)}</div></div>
+  <div class="qi"><div><div class="no">2</div><span class="bdg g">주제<br>파악</span></div>
+    <div class="tx">윗글에서 알맞은 단어를 찾아 글의 주제를 완성하시오. ${exb("R16-2")}
+      <div class="ln">Charles Henry Turner’s work in the field of ${b("insect","m")} ${b("behavior","m")}</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하도록 <u>틀린</u> 부분을 바르게 고치시오. ${exb("R16-3")}
+      <div class="ln">After moving to St. Louis, Turner gave zoology lessons to high school students.</div>
+      <div class="ln">${b("zoology","m")} → ${b("biology","m")}</div></div></div>
+  </div>${FT}<div class="bp">52</div>`);
+
+add("R16","문제 4",`<div class="qs tight">
+  <div class="qi"><div><div class="no">4</div><span class="bdg r">구조<br>이해</span></div>
+    <div class="tx">Charles Henry Turner에 대해 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R16-4")}
+      <div class="tbl">
+        <div class="r"><div class="h c4">Early Life<br>&amp; Education</div><div class="c">• fascinated with <sup>(1)</sup>${b("insect","m")} habits and behavior<br>• first African American with a <sup>(2)</sup>${b("doctorate","m")} in zoology</div></div>
+        <div class="r"><div class="h c1">Difficulties</div><div class="c">• unable to get a teaching or <sup>(3)</sup>${b("research","m")} position because of <sup>(4)</sup>${b("racism","m")}<br>• taught <sup>(5)</sup>${b("biology","m")} at a high school in St. Louis</div></div>
+        <div class="r"><div class="h c2">Discovery</div><div class="c">• first discovered insects are capable of <sup>(6)</sup>${b("learning","m")}<br>• found insects can change behavior based on previous <sup>(7)</sup>${b("experience","m")}</div></div>
+      </div></div></div></div>${FT}<div class="bp">52</div>`);
+
+const W16 = [
+  W("pioneer","명","개척자"),W("field","명","분야"),W("insect","명","곤충"),W("behavior","명","행동"),W("habit","명","습관"),W("fascinate","동","매혹시키다"),W("content","명","내용(물)"),W("continue","동","계속하다"),W("earn","동","얻다, 벌다"),W("doctorate","명","박사 학위"),W("zoology","명","동물학"),
+  W("racism","명","인종 차별(주의)"),W("be unable to","","~할 수 없다"),W("research","명","연구, 조사"),W("position","명","직무, 직, 위치"),W("major","형","주요한"),W("university","명","대학교"),W("biology","명","생물학"),W("focus on","","~에 집중하다"),W("discover","동","발견하다"),W("discovery","명","발견",1),W("be capable of","","~할 수 있다"),W("capable","형","할 수 있는"),
+  W("alter","동","변경하다"),W("based on","","~을 바탕으로"),W("previous","형","이전의"),W("experience","명","경험"),W("die of","","~로 죽다"),W("disease","명","질병"),W("publish","동","출판하다"),W("paper","명","논문")];
+
+add("R16","Read Closely 1",rcSlide(
+  sen(1,"Born in 1867 in Cincinnati, Ohio, Charles Henry Turner was an early pioneer in the field of insect behavior.",2)+
+  sen(2,"When he was young, he often read about the habits and behavior of insects and became fascinated with this content.",2)+
+  sen(3,`<span class="hl">Continuing</span> his study, Turner earned a doctorate in zoology.`)+
+  gtip("현재분사구문","분사구문이란 부사절의 접속사와 주어를 생략하고 분사를 사용하여 간결하게 줄인 표현을 말해요. 주어와 동사의 관계가 능동이면 현재분사(-ing)를 사용하며, 시간(~하면서), 이유(~때문에), 조건(~한다면) 등의 의미를 나타내요.",["As he saw me, he ran away. → <b>Seeing</b> me","As I ate breakfast, I watched the news. → <b>Eating</b> breakfast"]),
+  W16.slice(0,11).join(""), 53));
+
+add("R16","Read Closely 2",rcSlide(
+  sen(4,"He was the first African American to do so.")+
+  sen(5,"However, because of racism, he was unable to get a teaching or research position at any major universities.",2)+
+  sen(6,"He moved to St. Louis and taught biology at a high school.")+
+  sen(7,`<span class="hl">Focusing</span> on research, Turner first discovered that insects are capable of learning.`,2),
+  W16.slice(11,23).join(""), 53));
+
+add("R16","Read Closely 3",rcSlide(
+  sen(8,"He found that insects can alter behavior based on previous experience.")+
+  sen(9,"In 1923, he died of cardiac disease in Chicago.")+
+  sen(10,"During his 33-year career, Turner published more than 70 papers.")+
+  sen(11,"His last paper was published the year after his death."),
+  W16.slice(23).join(""), 53));
+
+add("R16","중요 문법",grSlide([
+  ["과거분사구문", `${G(1)}<b class="gk">(Being) Born in 1867 in Cincinnati, Ohio</b>, Charles Henry Turner was an early pioneer`, "앞에 Being이 생략된 과거분사구문이에요."],
+  ["in the field of", `${G(1)}an early pioneer <b class="gk">in the field of</b> insect behavior`, "‘~의 분야에서’라는 뜻이에요."],
+  ["현재분사구문", `${G(3)}<b class="gk">Continuing his study</b>, Turner earned &nbsp;${G(7)}<b class="gk">Focusing on research</b>, Turner first discovered`, "Focusing on research = As he focused on research. 주어와 동사가 능동 관계예요."],
+  ["명사절 접속사 that", `${G(7)}first discovered <b class="gk">that insects are capable of learning</b>`, "that 이하가 discovered의 목적어예요. are capable of learning = can learn"]]));
+add("R16","워크북 A",wbA([["pioneer", "명", "개척자"], ["zoology", "명", "동물학"], ["be unable to", "", "~할 수 없다"], ["discover", "동", "발견하다"], ["capable", "형", "할 수 있는"], ["based on", "", "~을 바탕으로"], ["previous", "형", "이전의"], ["paper", "명", "논문"], ["field", "명", "분야"], ["content", "명", "내용(물)"], ["racism", "명", "인종 차별(주의)"], ["major", "형", "주요한"], ["alter", "동", "변경하다"], ["experience", "명", "경험"], ["disease", "명", "질병"], ["publish", "동", "출판하다"], ["insect", "명", "곤충"], ["earn", "동", "얻다, 벌다"]],17));
+add("R16","워크북 B",wbB([
+  ["그는 읽었다 / 곤충의 습성에 관해 / 그리고 매료되었다 / 이 내용에", "and / he / became / the habits of insects / about / this content / read / fascinated with", "He read about the habits of insects and became fascinated with this content."],
+  ["연구를 계속하면서 / 그는 받았다 / 박사 학위를", "his study / a doctorate / he / continuing / earned", "Continuing his study, he earned a doctorate."],
+  ["인종 차별로 인해 / 그는 얻을 수 없었다 / 연구직을", "he / racism / a research position / get / because of / was unable to", "Because of racism, he was unable to get a research position."],
+  ["그는 발견했다 / 곤충이 할 수 있다는 것을 / 학습을", "capable of / discovered / insects / that / he / are / learning", "He discovered that insects are capable of learning."],
+  ["그의 마지막 논문은 발표되었다 / 그의 사망 다음 해에", "was / the year / published / after / his last paper / his death", "His last paper was published the year after his death."]],17));
+
+/* ===== Memory POP ===== */
+const MPH = `<div class="mph"><span>M</span>emory<div class="pop">POP</div></div>`;
+
+add("POP","1",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">1</span>괄호 안에서 문맥상 적절한 단어를 고르시오. ${exb("POP-1")}</h4><ol>
+    <li>(1) The air felt [dry / damp] after the morning rain. ${chip("damp")}</li>
+    <li>(2) Volunteers [empty / fill] the food boxes for families in need. ${chip("fill")}</li>
+    <li>(3) Many people [ignore / respect] firefighters for their bravery. ${chip("respect")}</li>
+    <li>(4) The [previous / next] owner of my house planted many flowers. ${chip("previous")}</li>
+    <li>(5) She decided to [alter / keep] her cake recipe to try something new. ${chip("alter")}</li></ol></div>
+  </div>${FT}<div class="bp">54</div>`);
+add("POP","2",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">2</span>문맥에 맞게 빈칸에 들어갈 표현을 연결하시오. ${exb("POP-2")}</h4>
+    <div class="bogi"><span>① based on</span><span>② focus on</span><span>③ thanks to</span><span>④ be unable to</span></div><ol>
+    <li>(1) To succeed, ____ what you are doing now. ${chip("②")}</li>
+    <li>(2) They were divided into four groups ____ age. ${chip("①")}</li>
+    <li>(3) The boat seems to ____ sail because of the storm. ${chip("④")}</li>
+    <li>(4) These days, news spreads very fast, ____ the Internet. ${chip("③")}</li></ol></div>
+  </div>${FT}<div class="bp">54</div>`);
+add("POP","3",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">3</span>괄호 안에서 어법상 적절한 것을 고르시오. ${exb("POP-3")}</h4><ol>
+    <li>(1) His friend taught [him / to him] a simple magic trick. ${chip("him")}</li>
+    <li>(2) [Stand / Standing] beside the big statue, visitors usually take photos. ${chip("Standing")}</li>
+    <li>(3) The waiter stood by our table, [answering / answered] our questions. ${chip("answering")}</li>
+    <li>(4) We take notes [so / such] that we can remember important information. ${chip("so")}</li>
+    <li>(5) The driver checks the map so that [to avoid / she can avoid] traffic jams. ${chip("she can avoid")}</li></ol></div>
+  </div>${FT}<div class="bp">54</div>`);
+add("POP","4",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">4</span>우리말과 의미가 같도록 주어진 말을 바르게 배열하시오. ${exb("POP-4")}</h4><ol>
+    <li><span class="ko">(1) 삼촌은 나에게 체스를 두는 방법을 가르쳐주었다. (play / taught / me / chess / to / how)</span><span class="en">→ My uncle ${b("taught me how to play chess","m")}.</span></li>
+    <li><span class="ko">(2) 요리의 맛을 더 좋게 하려고 요리사는 신선한 허브를 사용한다. (so / her dishes / better / that / taste)</span><span class="en">→ The chef uses fresh herbs ${b("so that her dishes taste better","m")}.</span></li>
+    <li><span class="ko">(3) 점원이 우리의 정보를 요청했고, 그것을 빠르게 컴퓨터에 입력했다. (the / into / typing / computer / it)</span><span class="en">→ The clerk asked for our information, quickly ${b("typing it into the computer","m")}.</span></li></ol></div>
+  </div>${FT}<div class="bp">55</div>`);
+
+add("POP","A",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">A</span>다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 <u>않은</u> 것은? ${chip("④")} ${exb("POP-A")}</h4>
+  <p>Born in 1867 in Cincinnati, Ohio, Charles Henry Turner was an early ① <u>pioneer</u> in the field of insect behavior. When he was young, he often read about the habits and behavior of insects and became ② <u>fascinated</u> with this content. ③ <u>Continuing</u> his study, Turner earned a doctorate in zoology. He was the first African American to do so. However, because of racism, he was <span class="ok">④</span> <u>able</u> to get a teaching or research position at any major universities. He moved to St. Louis and taught biology at a high school. Focusing on research, Turner first discovered that insects are capable of learning. He found that insects can ⑤ <u>alter</u> behavior based on previous experience. In 1923, he died of cardiac disease in Chicago. During his 33-year career, Turner published more than 70 papers. His last paper was published the year after his death.</p></div>
+  ${FT}<div class="bp">55</div>`);
+
+add("POP","B",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">B</span>다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은? ${chip("④")} ${exb("POP-B")}</h4>
+  <p>Duke Kahanamoku was born in 1890 in Honolulu, Hawaii. He was a good swimmer and surfer from a young age. As a swimmer, he went to the Olympics in Stockholm in 1912 and ① <u>won</u> a gold medal in the 100-meter freestyle. He won medals in the 1920 and 1924 Olympics as well. His swimming style was so smooth and fast ② <u>that</u> many people called him a “human fish.” Kahanamoku also worked hard to make surfing ③ <u>popular</u>. He was one of the “Waikiki Beach Boys” who taught visitors how to surf in Hawaii. In 1914, he even traveled to other countries <span class="ok">④</span> <u>so that</u> show surfing to new people. Thanks to him, many people around the world became interested in surfing. Kahanamoku is now called the “father of modern surfing.” Today, a statue of him ⑤ <u>stands</u> on Waikiki Beach, and people in Hawaii still respect him.</p></div>
+  ${FT}<div class="bp">55</div>`);
+
+/* ---------- 화면 ---------- */
+const stage = document.getElementById("stage");
+let slides = [];
+const slideHTML = x => x.raw ? x.raw : `<section class="slide ${x.cls||""}">${x.html}<div class="pg"></div></section>`;
+function render(){
+  stage.innerHTML = SS.map(slideHTML).join("");
+  slides = [...stage.querySelectorAll(".slide")];
+  slides.forEach((s,i)=>{ const p=s.querySelector(".pg"); if(p) p.textContent = `${i+1} / ${slides.length}`; });
+}
+/* 본문: 한 줄에 한 문장씩 나누고, 슬라이드에 들어가는 가장 큰 글씨로 맞춤 */
+function splitPsg(){
+  stage.querySelectorAll(".psg:not(.one)").forEach(p=>{
+    const rows = []; let row = null;
+    [...p.childNodes].forEach(nd=>{
+      if(nd.nodeType===1 && nd.classList.contains("nm")){ row = document.createElement("div"); row.className = "ps1"; rows.push(row); }
+      if(row){ if(nd.nodeType===3) nd.textContent = nd.textContent.replace(/^⁠/,""); row.appendChild(nd); }
+    });
+    rows.forEach(r=>{ r.lastChild.nodeType===3 && (r.lastChild.textContent = r.lastChild.textContent.replace(/\s+$/,"")); });
+    p.replaceChildren(...rows); p.classList.add("one");
+  });
+}
+function fitPsg(){
+  slides.forEach(sl=>{
+    const p = sl.querySelector(".psg.one"); if(!p) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const lim = 664; p.classList.add("ckall");
+    for(let f=25; f>=17; f-=.5){
+      p.style.fontSize = f+"px";
+      if(p.offsetTop + p.offsetHeight <= lim) break;
+    }
+    p.classList.remove("ckall");
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitRc(){
+  slides.forEach(sl=>{
+    const ss = sl.querySelector(".rc .ss"); if(!ss) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const top = sl.getBoundingClientRect().top, sc = sl.getBoundingClientRect().height/720;
+    for(let f=28; f>=22; f-=.5){
+      ss.querySelectorAll(".sen").forEach(e=>e.style.fontSize = f+"px");
+      const last = ss.lastElementChild.getBoundingClientRect().bottom;
+      if((last-top)/sc <= 668) break;
+    }
+    if(!was) sl.classList.remove("on");
+  });
+}
+/* 해설 창: 위쪽 문제는 아래에, 아래쪽 문제는 위에 띄움 */
+function placeEx(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const t = sl.getBoundingClientRect(), sc = t.height/720;
+    sl.querySelectorAll(".exq").forEach(q=>{ q.classList.toggle("lo", (q.getBoundingClientRect().top - t.top)/sc < 330); });
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitKo(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    sl.querySelectorAll(".wls").forEach(w=>{
+      const ko = w.querySelector(".ko"); let n = w.querySelectorAll(".wl").length;
+      while(ko.offsetHeight > n*34 + 2 && n < 4){ ko.insertAdjacentHTML("beforebegin",'<div class="wl"></div>'); n++; }
+    });
+    if(!was) sl.classList.remove("on");
+  });
+}
+stage.addEventListener("click", e=>{ const q = e.target.closest(".q"); if(!q) return; q.classList.toggle("open");
+  if(q.classList.contains("exq") && q.classList.contains("open")) q.closest(".slide").querySelectorAll(".exq.open").forEach(o=>{ if(o!==q) o.click(); }); });
+render();
+
+let cur = 0;
+function go(i){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle("on", k===cur));
+  try{ history.replaceState(null,"","#"+(cur+1)); }catch(e){}
+}
+function fit(){
+  const s = Math.min(innerWidth/1280, innerHeight/720);
+  stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+}
+function tg(c){ document.body.classList.toggle(c); }
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+addEventListener("resize", fit);
+addEventListener("keydown", e=>{
+  const k = e.key;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){ e.preventDefault(); go(cur+1); }
+  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){ e.preventDefault(); go(cur-1); }
+  else if(k==="Home") go(0);
+  else if(k==="End") go(slides.length-1);
+  else if(k==="f"||k==="F") fs();
+});
+fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+splitPsg(); fitPsg(); fitKo(); fitRc(); placeEx(); document.fonts.ready.then(()=>{ fitPsg(); fitKo(); fitRc(); placeEx(); });
+</script>
+<script src="https://s2ionn.github.io/class-tools/board.js"></script>
+<script>
+/* 아래 막대에 정답 버튼: 이 장의 정답을 한꺼번에 보이기/숨기기 (A) */
+(function addAns(){
+  const ui = document.getElementById("ui"), ko = document.getElementById("koBtn");
+  if(!ko) return setTimeout(addAns, 100);
+  ko.insertAdjacentHTML("beforebegin", `<button id="ansBtn" title="정답 보이기/숨기기 (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>정답</span></button>`);
+  const btn = document.getElementById("ansBtn");
+  const qs = () => slides[cur] ? [...slides[cur].querySelectorAll(".q:not(.exq)")] : [];
+  function sync(){ const q = qs(); btn.style.display = q.length ? "" : "none"; btn.classList.toggle("on", q.length>0 && q.every(x=>x.classList.contains("open"))); }
+  function toggle(){ const q = qs(), all = q.length && q.every(x=>x.classList.contains("open")); q.forEach(x=>{ if(x.classList.contains("open")===all) x.click(); }); sync(); }
+  btn.onclick = toggle;
+  addEventListener("keydown", e=>{ if((e.key==="a"||e.key==="A") && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle(); });
+  setInterval(sync, 300); sync();
+})();
+</script>
+</body>
+</html>
