@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리딩바이트2 Unit 06 안내문·도표 파악하기</title>
+<style>
+@font-face{font-family:"Title";font-weight:100 900;font-display:swap;src:local("Cafe24SsurroundOTF"),local("카페24 써라운드 OTF"),url("https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:100 500;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:600 900;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:100 500;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF R"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:600 900;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF B"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2") format("woff2")}
+:root{
+  --ink:#2f3448; --sub:#7d8199; --line:#e3e1ea; --paper:#FFFDF6; --bg:#2a2d3d;
+  --navy:#6f7296; --brown:#6f7296; --yel:#E2D4E0; --yel2:#efe7f0; --red:#c05a7a;
+  --green:#7C7E9D; --teal:#8a8fb0; --tealbg:#e4e6ef; --purple:#4C5372; --purplebg:#ece4ee;
+  --dot:#6f7296; --pop:#f1ecf3; --cream:#f0eef5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{display:none;position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.slide.on{display:block}
+.ft{position:absolute;left:28px;bottom:14px;font-size:13px;color:#8f93aa}
+.ft b{color:#3e4560;font-weight:700}
+.pg{position:absolute;left:250px;bottom:14px;font-size:13px;color:#8f93aa;font-variant-numeric:tabular-nums}
+.bp{position:absolute;right:28px;top:20px;font:700 20px Hyemin,sans-serif;color:#3e4560}
+
+/* 표지 */
+.cover{background:#FFFDF6}
+.cover .side{position:absolute;right:0;top:0;bottom:0;width:430px;background:#7C7E9D;color:#fff;padding:64px 56px}
+.cover .side .pt{font:400 26px Title,sans-serif;color:#E2D4E0;letter-spacing:.04em}
+.cover .side .pt b{font-weight:400;font-size:64px;display:block;line-height:1;margin-top:6px}
+.cover .side h2{font:400 44px/1.25 Title,sans-serif;margin-top:28px}
+.cover .side ol{list-style:none;position:absolute;left:56px;right:56px;bottom:120px;border-top:1.5px solid rgba(255,255,255,.45)}
+.cover .side li{display:flex;justify-content:space-between;font:700 19px/1 Hyemin,sans-serif;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.cover .side li.on{color:#E2D4E0}
+.cover .main{position:absolute;left:96px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+.cover .bk{font:700 20px Hyemin,sans-serif;color:#8f93aa;letter-spacing:.02em}
+.cover .un{font:400 34px Title,sans-serif;color:#949AB1;margin-top:46px}
+.cover h1{font:400 92px/1.1 Title,sans-serif;color:#4C5372;margin-top:6px}
+.cover .rule{width:72px;height:6px;background:#E2D4E0;border-radius:3px;margin:30px 0 26px}
+.cover .rd3{display:flex;gap:10px}
+.cover .rd3 span{font:700 18px Hyemin,sans-serif;color:#4C5372;background:#E2D4E0;border-radius:999px;padding:7px 18px}
+
+/* PART 소개 */
+.intro{background:#f3eef4;padding:56px 90px}
+.intro .q3{display:grid;gap:26px;max-width:880px}
+.intro h3{display:inline-block;font:900 25px Hyemin,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:4px 26px;margin-bottom:10px}
+.intro p,.intro li{font-size:21px;line-height:1.6;color:var(--ink)}
+.intro ul{list-style:none;display:grid;gap:4px}
+.intro li{padding-left:30px;position:relative}
+.intro li::before{content:"";position:absolute;left:4px;top:10px;width:13px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.intro .types{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:6px 0 0 30px;max-width:520px}
+.intro .types b{font-size:21px;color:var(--ink)}
+.intro .types s{border-bottom:2px dotted #b9bdd0;text-decoration:none;height:0}
+.intro .types span{font:700 15px Hyemin,sans-serif;color:#fff;background:var(--brown);padding:3px 18px 3px 12px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.intro .types span em{color:var(--yel);font-style:normal}
+
+/* 본문(READING) */
+.rd{display:grid;grid-template-columns:240px 1fr;height:100%}
+.rd .side{background:var(--cream);border-right:1px solid var(--line);padding:34px 22px 0 34px;position:relative}
+.tagR{font:400 20px Title,sans-serif;color:var(--navy);background:var(--yel);border-radius:999px;padding:3px 14px;display:inline-block}
+.bigN{font:900 120px/1 Title,sans-serif;color:var(--navy);margin-top:6px}
+.bigN span{color:#fff;-webkit-text-stroke:0}
+.gichul{display:inline-block;margin-top:14px;font:700 14px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:4px 12px}
+.hash{margin-top:34px}
+.hash h4{font:900 16px Hyemin,sans-serif;color:var(--navy)}
+.hash h4 span{background:var(--yel2);padding:0 3px}
+.hash div{border-bottom:2px dashed #949AB1;height:44px;line-height:52px;font-size:17px;color:#8f93aa}
+.hash p{font:400 14px Hyemin,sans-serif;color:#6a6f8e;margin-top:8px;line-height:1.5}
+.hash .q{margin-top:12px}
+.rd .main{padding:30px 50px 40px 40px}
+.psg{font-size:24px;line-height:2;color:var(--ink);text-align:justify}
+.nm{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--dot);color:#fff;font:700 11px Hyemin,sans-serif;align-items:center;justify-content:center;vertical-align:11px;margin:0 3px 0 6px}
+.nm:first-child{margin-left:0}
+.psg.one{text-align:left;display:grid;gap:0}
+.psg.one .ps1{position:relative;padding-left:34px;line-height:1.5;padding:4px 0 5px 36px;border-bottom:1px solid #ebe8f0}
+.psg.one .ps1:last-child{border-bottom:0}
+.psg.one .ps1 .nm{position:absolute;left:0;top:calc(4px + .38em);margin:0;width:22px;height:22px;font-size:12px;vertical-align:0}
+.rd{position:relative}
+.fn{position:absolute;left:34px;bottom:48px;text-align:left!important;font-size:15px;color:#5a6080;margin-top:6px}
+
+/* 문제 */
+.qs{padding:40px 70px 40px 70px;display:grid;gap:30px;align-content:start}
+.qi{display:grid;grid-template-columns:56px 1fr;column-gap:10px}
+.qi .no{font:900 40px/1 Hyemin,sans-serif;color:var(--navy);text-align:center}
+.qi .bdg{display:block;margin:6px auto 0;width:40px;font:700 13px/1.2 Hyemin,sans-serif;color:#fff;text-align:center;padding:5px 2px;border-radius:6px 6px 14px 14px}
+.bdg.g{background:var(--green)}.bdg.r{background:var(--red)}
+.qi .tag2{display:block;font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px;width:max-content;margin:0 auto 4px}
+.qi .tx{font-size:23px;line-height:1.55;padding-top:4px}
+.qi .tx u{text-underline-offset:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;margin-top:10px;font-size:22px;font-family:Hyemin,sans-serif}
+.opts.one{grid-template-columns:1fr}
+.opts.en{font-family:Hyemin,sans-serif;font-size:23px}
+.ln{margin-top:10px;font-size:23px}
+.wd{text-align:right;font-size:22px;margin-top:4px}
+
+/* 정답 가리기 */
+.q{cursor:pointer}
+.q i{font-style:normal;visibility:hidden;color:#e0262f;font-weight:700}
+.q.open i{visibility:visible}
+.b{display:inline-block;min-width:110px;border-bottom:1.5px solid var(--navy);text-align:center;padding:0 6px;line-height:1.25}
+.b.w{min-width:520px}.b.m{min-width:260px}.b.s{min-width:70px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-left:14px;vertical-align:2px}
+.chip b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--navy);border-radius:5px;padding:2px 8px}
+.chip.open b{background:#e0262f}
+.chip i{font-size:20px}
+.ok{display:inline-flex;width:1.2em;height:1.2em;align-items:center;justify-content:center;border-radius:50%;vertical-align:-.12em;margin:0 .04em;text-indent:0}
+.slide:has(.chip.open) .ok{color:#e0262f;font-weight:900;box-shadow:0 0 0 2.5px #e0262f;background:#fff0f0}
+@media print{.ok{color:#e0262f;box-shadow:0 0 0 2.5px #e0262f}}
+
+/* 구조 이해 표 */
+.tbl{display:grid;gap:8px;margin-top:12px}
+.tbl .r{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);background:#fff;border-radius:6px;overflow:hidden}
+.tbl .h{display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:8px;line-height:1.3}
+.tbl .c{padding:12px 20px;font-size:22px;line-height:1.8}
+.c1{background:#f0e8ef;color:#4C5372}.c2{background:#e8e9f1;color:#4C5372}.c3{background:#eadcea;color:#6a5a78}.c4{background:#dfe2ec;color:#4C5372}.c5{background:#eadcea;color:#6a5a78}
+.tbl sup{font-size:12px;margin-right:1px}
+.tbl .b{min-width:96px}
+.tbl .ar{display:block;text-align:center;line-height:.6;font-size:18px}
+
+
+/* 번호별 해설 */
+.exq{display:inline-flex;margin-left:8px;vertical-align:2px}
+.exq>b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:5px;padding:2px 8px}
+.exq.open>b{background:var(--red)}
+.exq .pan{display:none;position:fixed;right:36px;top:92px;width:620px;max-height:560px;overflow:auto;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:12px 20px 14px;z-index:3;font:700 19px/1.6 Hyemin,sans-serif;color:var(--ink);text-align:left;text-indent:0;white-space:normal}
+.exq.lo .pan{top:auto;bottom:56px}
+.exq.open .pan{display:block}
+.pan .pt{display:block;font:700 16px Hyemin,sans-serif;color:var(--red);margin-bottom:4px}
+.pan .lb{display:inline-block;font:700 14px/1.5 Hyemin,sans-serif;color:#fff;background:var(--purple);border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.pan .lb.o{background:var(--teal)}
+.pan .ko{display:block;color:#5a6080;margin-top:4px}
+.pan u{text-decoration:underline dotted var(--red);text-underline-offset:4px;text-decoration-thickness:2px}
+.pan .tbl{margin-top:6px;gap:5px}
+.pan .tbl .r{grid-template-columns:120px 1fr}
+.pan .tbl .h{font-size:16px;padding:6px}
+.pan .tbl .c{font-size:17px;line-height:1.6;padding:6px 12px}
+
+
+/* Unit 02 추가 */
+.qs.tight .tbl .c{font-size:20.5px;line-height:1.6;padding:7px 18px}
+.qs.tight .tbl{gap:6px}
+.cover .rd3{flex-wrap:wrap;max-width:600px}
+.cover .rd3 span{white-space:nowrap}
+.tbl .tth{text-align:center;font-size:21px;padding:8px;border-radius:6px;background:#dfe2ec;color:#4C5372;font-weight:700}
+.bxq{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 20px;font-size:23px;line-height:1.8;background:#fff}
+.flow{display:grid;gap:8px;margin-top:12px}
+.flow .fw{text-align:center;border-radius:10px;padding:10px 16px;font-size:22px;line-height:1.7}
+.flow .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flow .fh{text-align:center;border-radius:10px 10px 0 0;padding:6px;font-size:21px}
+.flow .fc{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;font-size:22px;line-height:1.7;background:#fff;text-align:center}
+.sen .nm.in{position:static;display:inline-flex;vertical-align:.35em;margin:0 6px 0 12px}
+.bk1{display:inline-block;font-size:15px;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;vertical-align:2px}
+.bogi{margin:12px 0 0 46px;border:1.5px dashed #b9bdd0;border-radius:12px;padding:8px 20px;display:flex;justify-content:space-around;font-size:22px}
+.sb{position:absolute;left:90px;right:90px;top:80px;border-left:4px solid #7C7E9D;padding:6px 0 6px 32px}
+.sbh{display:flex;align-items:center;gap:18px;font:700 26px Hyemin,sans-serif;color:var(--ink);margin-bottom:22px}
+.sbh span{font:400 26px Title,sans-serif;color:#fff;background:#7C7E9D;border-radius:14px 14px 0 0;padding:6px 22px 4px}
+.sbh span b{font-weight:400;color:#E2D4E0}
+.sb p{font-size:23px;line-height:1.95;text-align:justify}
+
+.mt{display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:start}
+.mtr{display:grid;gap:14px;margin-top:8px}
+.mtr span{border:1.5px solid #e2d4e0;border-radius:10px;padding:10px 16px;font-size:22px;text-align:center;background:#fff}
+.flow .fc{text-align:left}
+/* Read Closely */
+.rch{position:absolute;left:0;top:24px;right:40px;height:88px}
+.rch .tab{position:absolute;left:0;top:0;z-index:2;width:262px;height:88px;background:#4C5372;border-radius:0 44px 44px 0;box-shadow:6px 0 0 var(--paper);padding:10px 0 0 48px;font:400 30px/1 Title,sans-serif;color:#fff}
+.rch .tab span{display:block;color:#E2D4E0}
+.rch .tab span+span{color:#fff;margin-top:3px;font-size:34px}
+.rch .ins{position:absolute;left:200px;right:0;top:16px;z-index:1;height:56px;background:#ece6f0;color:#3e4560;border-radius:28px;font:700 20px Hyemin,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding-right:30px;gap:2px}
+.wv{text-decoration:underline wavy var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.bx{border:1.5px solid var(--red);border-radius:7px;padding:0 4px}
+.red{color:var(--red)}
+.rc{position:absolute;left:0;right:0;top:128px;bottom:56px;display:grid;grid-template-columns:1fr 250px;column-gap:30px;padding:0 40px 0 76px}
+.rc .ss{display:flex;flex-direction:column;gap:2px}
+.sen{font:700 28px/1.45 Hyemin,sans-serif;color:var(--ink);position:relative;padding-left:4px}
+.sen .nm{position:absolute;left:-32px;top:.32em;margin:0;width:24px;height:24px;font-size:13px;background:#7C7E9D}
+.wl{height:34px;border-bottom:1.5px dashed #d8d3e3}
+.wls{position:relative}
+.wls .ko,.wls .kx{position:absolute;left:4px;right:0;top:4px;font:700 18px/34px Hyemin,sans-serif;color:var(--red)}
+.wls .ko .sl{color:#b9bdd0;margin:0 .15em}
+.wls .kx{display:none}
+.hideKo .wls .ko{visibility:hidden}
+.hideKo .wls .kx{display:block}
+.hl{background:var(--tealbg);padding:0 2px}
+.hp{background:var(--purplebg);padding:0 2px}
+.tip{font:500 16px/1.6 Hyemin,sans-serif;color:#3e4560;margin:8px 0 6px;padding:9px 16px;background:#f3eef4;border:1px solid #e2d4e0;border-radius:12px}
+.tip .lb{display:inline-block;font:700 15px Hyemin,sans-serif;color:#fff;border-radius:999px;padding:0 10px;margin-right:8px}
+.tip .lb.p{background:#4C5372}.tip .lb.t{background:#7C7E9D}
+.tip .ex{padding-left:18px;position:relative}
+.tip .ex::before{content:"";position:absolute;left:5px;top:11px;width:5px;height:5px;border-radius:50%;background:#6a6f8e}
+.tip u{text-underline-offset:4px;text-decoration-color:#8f93aa}
+.wds{background:#f3eef4;border-radius:16px;padding:14px 16px 12px;align-self:start;max-height:100%;overflow:hidden}
+.wds:empty{display:none}
+.wds h5{display:block;font:400 20px Title,sans-serif;color:#4C5372;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #E2D4E0}
+.wds ul{list-style:none;display:grid;gap:0}
+.wds li{font-size:16.5px;line-height:1.35;color:#5a6080;padding:4px 0;border-bottom:1px dashed #e2d4e0}
+.wds li:last-child{border-bottom:0}
+.wds li b{color:#2f3448;font-weight:700;margin-right:4px}
+.wds li em{font-style:italic;color:#2f3448;margin-right:3px}
+.ps{display:inline-flex;width:17px;height:17px;border:0;background:#949AB1;color:#fff!important;border-radius:50%;font-size:10.5px;align-items:center;justify-content:center;vertical-align:1px;margin-right:3px;color:#5a6080}
+
+/* Memory POP */
+.mph{position:absolute;left:0;top:30px;height:62px;width:420px;background:var(--navy);border-radius:0 14px 14px 0;font:400 38px/62px Title,sans-serif;color:#fff;padding-left:100px}
+.mph span{color:var(--yel)}
+.mph .pop{position:absolute;right:-56px;top:-14px;width:84px;height:62px;border:3px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);font-size:22px;line-height:56px;text-align:center}
+.mp{position:absolute;left:0;right:0;top:122px;bottom:40px;padding:0 90px;display:grid;gap:26px;align-content:start}
+.mq h4{display:flex;gap:14px;font:700 23px Hyemin,sans-serif;align-items:baseline}
+.mq h4 .no{font:900 32px/1 Title,sans-serif;color:var(--red)}
+.mq ol{list-style:none;padding-left:46px;display:grid;gap:12px;margin-top:14px}
+.mq li{font-size:23px;line-height:1.55}
+.mq li .ko{display:block}
+.mq li .en{display:block;padding-left:28px}
+.mq u{text-underline-offset:4px}
+.pinkbg{position:absolute;inset:0;background:var(--pop)}
+.su{position:absolute;right:120px;top:26px;background:var(--navy);color:#fff;border-radius:12px;padding:6px 18px;font:400 22px/1.15 Title,sans-serif;text-align:center}
+.su span{color:var(--yel);display:block}
+.ab{position:absolute;left:90px;right:90px;top:96px;display:grid;gap:12px}
+.ab h4{display:flex;gap:14px;align-items:center;font:700 22px Hyemin,sans-serif}
+.ab h4 .c{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;font:900 26px Hyemin,sans-serif;align-items:center;justify-content:center}
+.ab p{font-size:22px;line-height:1.95;text-indent:1em;text-align:justify}
+.ab u{text-underline-offset:5px}
+
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;width:1280px;height:720px}
+  .q i{visibility:visible}
+  .exq{display:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+.dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;vertical-align:4px;margin-right:8px}
+
+/* 워크북, 중요 문법 */
+.wbL{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;background:var(--purple);color:#fff;font:400 21px/1 Title,sans-serif;margin-right:12px}
+.wba{position:absolute;left:90px;right:90px;top:134px;display:grid;grid-auto-flow:column;column-gap:64px}
+.wr{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.3;padding:7px 0;border-bottom:1px dashed var(--line)}
+.wr .wn{font:900 17px Hyemin,sans-serif;color:var(--navy);width:26px;flex:none}
+.wr .ww{width:196px;flex:none;font-weight:700}
+.wr .ps{margin:0;flex:none}
+.wr .ps0{display:inline-block;width:17px;flex:none}
+.wr .b{flex:1;min-width:0;text-align:left;font-size:19px;line-height:1.3}
+.wbb{position:absolute;left:84px;right:84px;top:126px;display:grid;gap:12px}
+.wq{display:grid;grid-template-columns:40px 1fr;column-gap:6px}
+.wq .wn{font:900 21px/1.45 Hyemin,sans-serif;color:var(--navy)}
+.wk{font-size:21px;line-height:1.45}
+.wc{font-size:19px;line-height:1.45;color:var(--sub)}
+.wl2{display:flex;gap:8px;font-size:21px;line-height:1.45;margin-top:2px}
+.wl2 .b{flex:1;min-width:0;text-align:left}
+.wbb.six{gap:7px}.wbb.six .wk,.wbb.six .wl2{font-size:19.5px}.wbb.six .wc{font-size:17.5px}
+.gr{position:absolute;left:80px;right:80px;top:128px;display:grid}
+.gi{display:grid;grid-template-columns:240px 1fr;column-gap:20px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gi:last-child{border-bottom:0}
+.gn{grid-row:span 2;font:900 19px/1.4 Hyemin,sans-serif;color:var(--purple)}
+.gs{font-size:19.5px;line-height:1.5}
+.gs .nm{vertical-align:2px;margin-right:5px}
+.gk{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ge{font-size:16.5px;line-height:1.5;color:var(--sub);margin-top:1px}
+/* 본문 끊어 읽기 */
+/* 본문 끊어 읽기: 문장을 누르면 / 표시 */
+.ck .cs{display:none;color:var(--red);font-weight:700;margin-right:.3em}
+.ck .cs.n{margin-left:.3em}
+.ck.open .cs,.ckall .cs{display:inline}
+@media print{.ck .cs{display:inline}}
+/* Unit 06: 안내문, 도표 */
+.ntt{font:700 26px Hyemin,sans-serif;color:var(--navy);text-align:center;margin:-6px 0 6px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.nh{display:inline-block;font:700 .8em Hyemin,sans-serif;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;margin-right:8px;vertical-align:.08em;line-height:1.45}
+.psg .nm.in{display:inline-flex;margin:0 4px 0 8px}
+.rd .main.gx{padding-top:22px}
+.chart{margin:0 0 8px;font-family:Hyemin,sans-serif}
+.chart .xct{font-weight:700;font-size:18px;color:var(--ink);text-align:center;margin-bottom:4px}
+.c19 .xhb{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;width:600px;margin:0 auto;font-size:15px}
+.c19 .xlab{text-align:right;color:var(--ink);line-height:19px}
+.c19 .xbw{display:flex;align-items:center;gap:8px;border-left:1.5px solid #666;height:19px}
+.c19 .xbar{height:13px;background:#a9b8ee}
+.c19 .v{color:var(--ink)}
+.c20 .xlg{display:flex;justify-content:center;gap:18px;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.c20 .xlg i{display:inline-block;width:16px;height:11px;border:1px solid #7c86b5;margin-right:5px;vertical-align:-1px}
+.c20 .f{background:#c4cdf3}.c20 .n{background:#f6c6bf}.c20 .g{background:#d4e8c6}
+.c20 .xsb{display:grid;grid-template-columns:80px 600px;column-gap:10px;row-gap:6px;justify-content:center;font-size:15px}
+.c20 .xlab{text-align:right;line-height:23px;color:var(--ink)}
+.c20 .xstk{position:relative;display:flex;height:23px;border:1px solid #7c86b5}
+.c20 .xstk>span{display:flex;align-items:center;justify-content:center;color:var(--ink);border-right:1px solid #7c86b5}
+.c20 .xstk>span:last-of-type{border-right:0}
+.c20 .xstk .xsm{position:absolute;top:100%;transform:translateX(-50%);font-size:12px;border:0!important;background:none;line-height:14px}
+.c20 .xax{position:relative;height:30px;font-size:13px;color:#555;margin-top:6px}
+.c20 .xax span{position:absolute;top:0;transform:translateX(-50%)}
+.c20 .xax .xpc{left:auto!important;right:0;top:15px;transform:none}
+.opts.o3{grid-template-columns:repeat(3,1fr)}
+.nbox{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:8px 22px;margin-top:6px}
+.nbox .nt{font-weight:700;text-align:center;margin-bottom:2px}
+.nbox p{margin:0 0 2px}
+.pg{left:292px}
+.nbox p{text-indent:0!important}
+</style>
+</head>
+<body class="hideKo">
+<div id="stage"></div>
+<div id="ui"></div>
+<script>
+/* ---------- 슬라이드 내용 ---------- */
+const FT = `<div class="ft">PART 2_<b>Unit 06</b> 안내문·도표 파악하기</div>`;
+const nm = n => `<span class="nm">${n}</span>&#8288;`;
+const b = (ans, cls="") => `<span class="q b ${cls}"><i>${ans}</i></span>`;
+const chip = ans => `<span class="q chip"><b>정답</b><i>${ans}</i></span>`;
+const ps = c => `<span class="ps">${c}</span>`;
+const W = (w, pos, m, cf) => `<li>${cf?"<em>cf.</em>":""}<b>${w}</b>${pos?ps(pos):""}${m}</li>`;
+const lines = k => `<div class="wl"></div>`.repeat(k);
+/* 끊어 읽기 해석 (해답지 Read Closely) — 해석 버튼(K)으로 보이기/숨기기 */
+const KO = {
+  R17:["여러분은 신발을 가지고 있나요 / 더 이상 신지 않는","그것들을 기증하세요 / 아프리카의 아이들을 위해","신발을 재판매한 수익금은 / 쓰일 것입니다 / 아프리카에 학교를 세우기 위해","무엇을: 모든 종류의 신발 / 운동화, 샌들, 부츠 등과 같은","어디에: 수거함에 / 1층에 있는 / 본관의","언제: 오전 8시부터 오후 4시 사이에 / 이번 학기 내내","신발은 수거될 것입니다 / 화요일에 격주로","어떻게: 여러분이 기증하는 신발은 / 있어야 합니다 / 비닐봉지 안에","더 많은 정보를 원하면 / 413-367-1391로 전화해 주세요","감사합니다 / 참여해 주셔서"],
+  R18:["1993년에 설립되어 / 공룡 박물관은 발전해 왔습니다 / 공룡과 선사 시대의 생활을 보여 주는 가장 큰 전시관으로 / 캐나다에서","시간: 오전 9시~오후 5시 (월요일~금요일) / 오전 9시~오후 3시 (토요일과 일요일)","입장료: 성인 4달러 / 학생과 어린이 2달러","프로그램: 공룡 알을 색칠해 보세요","매일 오전 10시에 / 아이들은 공룡 알을 색칠할 수 있습니다 / 집에 가져갈","공룡 퀴즈: 주말 동안 오후 2시에 / 우리 공룡 퀴즈의 우승자 한 명은 / 진짜 화석을 받을 것입니다 / 상품으로","가이드가 동행하는 관람: 관람은 운영됩니다 / 매일 오전 11시와 오후 1시에","관람은 무료입니다 / 그리고 예약이 필요하지 않습니다 // 그냥 오세요","그냥 오세요","공지 사항: 음식과 반려동물은 금지됩니다 / 박물관에서","손을 대거나 올라가지 마십시오 / 전시품에"],
+  R19:["그래프는 보여 준다 / 얼마나 자주 미국 사람들이 / 패스트푸드를 먹었는지 / 2023년에","50퍼센트가 넘는 사람들은 / 패스트푸드를 먹었다 / 일주일에 한 번 혹은 그 이상","가장 흔한 응답은 ‘일주일에 여러 번’이었다 / 36퍼센트의 사람들에 의해 선택되었다","두 번째로 가장 흔한 응답은 ‘한 달에 여러 번’이었다 / 18퍼센트의 사람들에 의해 응답되었다","사람들의 비율은 / 두 달에 한 번 패스트푸드를 먹었던 / 그 사람들의 그것(비율)보다 더 많았다 / 그것을 매일 먹었던","10퍼센트 미만의 사람들은 말했다 / 그들은 거의 혹은 전혀 패스트푸드를 먹지 않았다고"],
+  R20:["위의 그래프는 보여 준다 / 전력의 양을 / 화석 연료, 원자력 에너지, 그리고 친환경 에너지로부터 생산된 / 네 국가에서 / 2024년에","호주에서 / 화석 연료는 생산했다 / 거의 두 배만큼 많은 전력을 / 친환경 에너지보다","미국은 가졌다 / 원자력 에너지 사용에 있어 더 높은 비율을 / 다른 세 국가 중 어느 국가보다도","미국은 또한 더 높은 비율을 가졌다 / 화석 연료와 친환경 에너지를 사용하는 것에서 / 영국보다","영국에서 / 원자력 에너지로부터의 전력 비율은 / 3분의 1 미만이었다 / 친환경 에너지로부터의 비율의","브라질에서 / 친환경 에너지 사용의 비율은 / 2퍼센트포인트 더 높았다 / 합계 비율보다 / 호주와 영국의"]};
+let CUR = "R17";
+const koHTML = t => t.replace(/ \/\/ /g,' <span class="sl">//</span> ').replace(/ \/ /g,' <span class="sl">/</span> ');
+const sen = (n, t, k=1, kx="") => `<div class="sen">${nm(n)}${t}</div><div class="wls">${lines(k)}<span class="ko">${koHTML(KO[CUR][n-1])}</span>${kx?`<span class="kx">${kx}</span>`:""}</div>`;
+
+function rdSide(n, opt={}){
+  return `<div class="side">
+    <span class="tagR">READING</span>
+    <div class="bigN">${String(n).padStart(2,"0")}</div>
+    ${opt.gichul ? `<span class="gichul">고1 모의고사 기출 응용</span>` : ""}
+    <div class="hash"><h4>Add Your <span>Hashtags!</span></h4>
+      <div>#</div><div>#</div><div>#</div>
+      <div class="q chip" style="margin-left:0;border:0;height:auto;line-height:1.5;display:flex;flex-wrap:wrap"><b>예시</b><i style="font-size:15px">${opt.ex}</i></div>
+    </div></div>`;
+}
+function rcHead(){
+  return `<div class="rch"><div class="tab"><span>Read</span><span>Closely</span></div>
+    <div class="ins">의미 단위로 끊어 읽고(<span class="red">/</span>), <span class="wv red">주어</span>와&nbsp;<span class="bx red">동사</span>에 표시해 봅시다.</div></div>`;
+}
+const rcSlide = (sents, words, page) => `${rcHead()}
+  <div class="rc"><div class="ss">${sents}</div><div class="wds">${words?`<h5>Words</h5><ul>${words}</ul>`:""}</div></div>${FT}<div class="bp">${page}</div>`;
+
+const SS = [];
+const add = (ls, sec, html, cls="") => SS.push({m:{ls}, sec, html, cls});
+/* 워크북, 중요 문법 슬라이드 */
+const wbHead = L => `<div class="rch"><div class="tab"><span>Work</span><span>book</span></div><div class="ins"><b class="wbL">${L}</b>${L==="A"?"다음 영어의 우리말 뜻을 쓰시오.":"우리말과 의미가 같도록 주어진 말을 바르게 배열하시오."}</div></div>`;
+const n2 = i => String(i+1).padStart(2,"0");
+const wbA = (it, p) => `${wbHead("A")}<div class="wba" style="grid-template-rows:repeat(${Math.ceil(it.length/2)},auto)">${it.map((x,i)=>`<div class="wr"><span class="wn">${n2(i)}</span><span class="ww">${x[0]}</span>${x[1]?ps(x[1]):`<span class="ps0"></span>`}${b(x[2])}</div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const wbB = (it, p) => `${wbHead("B")}<div class="wbb${it.length>5?" six":""}">${it.map((x,i)=>`<div class="wq"><span class="wn">${n2(i)}</span><div><div class="wk">${x[0]}</div><div class="wc">(${x[1]})</div><div class="wl2">→ ${b(x[2])}</div></div></div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const grSlide = it => `<div class="rch"><div class="tab"><span>중요</span><span>문법</span></div></div><div class="gr">${it.map(x=>`<div class="gi"><div class="gn">${x[0]}</div><div class="gs">${x[1]}</div><div class="ge">${x[2]}</div></div>`).join("")}</div>${FT}`;
+const G = n => `<span class="nm">${n}</span>&#8288; `;
+
+/* 정답과 해설 (해답지) */
+const HS = t => `<span class="lb">해석</span>${t}`;
+const OD = t => `<span class="lb o">오답풀이</span>${t}`;
+
+const KO2 = t => `<span class="ko">${t}</span>`;
+/* 내용 일치 선택지 (한 줄에 하나) */
+const optK = (arr, ok) => `<div class="opts one">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+
+const EX = {
+ "R17-1": `격주로 화요일에 신발을 수거해간다고 했으므로, ④가 안내문의 내용과 일치하지 않는다.`,
+ "R17-2": `안내문에는 모든 종류의 신발을 기부할 수 있으며, 기부 가능 시간이 오전 8시부터 오후 4시이고, 문의 전화번호가 포함되어 있으나, 판매 장소와 기부자 혜택에 관한 정보는 언급되지 않았다.`,
+ "R17-3": `기부할 신발을 오전 8시와 오후 4시에만 가져다 둘 수 있는 것이 아니라, 오전 8시부터 오후 4시 사이 언제든지 가능하므로 at을 between으로 고쳐야 한다.${KO2(HS("사람들은 오전 8시와 오후 4시에 기부 물품을 가지고 본관에 올 수 있다."))}`,
+ "R17-4": `(2) 기부 행사는 이번 주에만 열리는 것이 아니라 이번 학기 내내 열린다고 했다.${KO2(HS("(1) 기부된 신발은 다시 판매될 것이다.<br>(2) 기부 행사는 이번 주에만 개최될 것이다."))}`,
+ "R18-1": `공룡 퀴즈의 우승자 한 명은 진짜 화석을 상품으로 받는다고 했으므로 ③이 안내문의 내용과 일치한다.<br>${OD("① 공룡 박물관은 휴관일이 없다. ② 어린이의 입장료는 2달러이다. ④ 가이드 동행 관람은 예약 없이 방문하면 된다. ⑤ 박물관 내에는 반려동물 입장이 금지되어 있다.")}`,
+ "R18-2": `박물관은 1993년에 설립되었고, 음식물 반입이 금지이며, 가이드 동행 관람이 무료라는 내용은 있지만, 편의 시설이나 주차 관련 정보는 언급되지 않았다.`,
+ "R18-3": `공룡 박물관 프로그램 중 하나로 아이들은 공룡 알을 색칠해 집에 가져갈 수 있다.${KO2(HS("매일 오전 10시에 아이들은 공룡 알을 색칠해 집으로 가져갈 기회를 가진다."))}`,
+ "R18-4": `(1) 가이드 동행 관람은 매일 오전 11시부터 오후 1시까지가 아니라 매일 오전 11시와 오후 1시에 각각 운영되고 있다.${KO2(HS("(1) 가이드 동행 관람은 매일 오전 11시부터 오후 1시까지 두 시간 동안 진행된다.<br>(2) 전시품을 만지거나 올라가는 것은 허용되지 않는다."))}`,
+ "R19-1": `두 달에 한 번 패스트푸드를 먹었던 사람들의 비율은 8%이고, 매일 먹었던 사람들의 비율은 13%로 매일 먹었던 사람의 비율이 더 높으므로 ④는 도표의 내용과 일치하지 않는다.`,
+ "R19-2": `‘일주일에 한 번’이라고 응답한 사람들은 16%이고, ‘한 달에 여러 번’이라고 응답한 사람들은 18%이므로 ‘일주일에 한 번’이라고 말한 응답이 2% 더 낮다.${KO2(HS("‘일주일에 한 번’이라고 응답했던 사람들의 비율은 ‘한 달에 여러 번’이라고 응답했던 사람들과 비교해서 얼마나 낮았는가?<br>→ 2퍼센트포인트 더 낮았다."))}`,
+ "R19-3": `(1) 가장 적게 나온 응답은 ‘전혀 먹지 않았음’이지만, 응답자는 5분의 1(20%)이 아니라 4%에 불과하다.<br>(2) 두 달에 한 번 패스트푸드를 먹은 사람들의 비율은 8%이고, 거의 먹지 않은 사람들은 5%, 전혀 먹지 않은 사람들은 4%로 총 9%이다.${KO2(HS("(1) 가장 적게 나온 응답은 ‘전혀 먹지 않았음’이고, 5분의 1의 사람들에 의해 선택되었다.<br>(2) 두 달에 한 번 패스트푸드를 먹은 사람들의 비율은, 그것을 거의 먹지 않거나 전혀 먹지 않은 사람들의 비율보다 더 낮았다."))}`,
+ "R19-4": `일주일에 여러 번 먹은 사람들의 비율은 36%로, 전혀 먹지 않은 사람들의 비율인 4%보다 다섯 배가 아니라 아홉 배가 높았으므로 five를 nine으로 고쳐야 한다.${KO2(HS("일주일에 여러 번 패스트푸드를 먹은 사람들의 비율은 그것을 전혀 먹지 않은 사람들의 비율보다 다섯 배 더 높았다."))}`,
+ "R20-1": `미국에서 생산한 전력량은 화석 연료 58%, 친환경 에너지 24%로 합계 82%였고, 영국은 화석 연료 34%, 친환경 에너지 51%로 합계 85%였다. 따라서 영국이 미국보다 화석 연료와 친환경 에너지로 생산한 전력량이 더 많으므로 ③은 도표의 내용과 일치하지 않는다.`,
+ "R20-2": `(2) 네 국가 중 원자력 에너지로부터의 전력 사용 비율이 가장 낮은 국가는 호주로 원자력 에너지로 전력을 생산하지 않았다.${KO2(HS("(1) 호주에서는 오직 화석 연료와 친환경 에너지로만 전력이 생산되었다.<br>(2) 브라질은 네 국가 중 원자력 에너지로부터의 전력 사용 비율이 가장 낮았다."))}`,
+ "R20-3": `(1) 화석 연료로부터의 전력 사용량을 보면 영국은 34%, 미국은 58%이므로, 영국은 미국보다 낮은 전력 사용 비율을 보였다.<br>(2) 영국의 전력 사용량은 원자력 에너지 15%, 친환경 에너지 51%로, 친환경 에너지 비율은 원자력 에너지 비율의 세 배보다 더 높았다.${KO2(HS("(1) 영국은 미국보다 화석 연료로부터의 전력 사용 비율이 더 낮았다.<br>(2) 영국에서 친환경 에너지로부터의 전력 사용 비율은 원자력 에너지로부터의 비율의 세 배가 넘었다."))}`,
+ "R20-4": `화석 연료로 전력을 생산한 비율을 보면 미국은 58%, 영국은 34%, 브라질은 10%다. 영국과 브라질의 합계 비율은 44%이고 미국의 비율은 58%이므로 미국의 비율이 14% 더 높았다.${KO2(HS("미국의 화석 연료로부터의 전력 사용 비율은 영국과 브라질의 전체 합계 비율과 비교해서 얼마만큼 더 높았는가?<br>→ 그것은 14퍼센트포인트 더 높았다."))}`,
+ "POP-1": `${HS("")}${KO2("(1) 아이들은 동물원에 무료로 입장을 한다.<br>(2) 학교는 새로운 도서관을 설립할 계획이다.<br>(3) 악수는 인사하는 흔한 방법이다.<br>(4) 적은 양의 설탕이 차에 더해졌다.<br>(5) 가게는 큰 이익을 내는 데 성공했다.")}`,
+ "POP-2": `(1) show up: 나타나다<br>(2) both A and B: A와 B 둘 다<br>(3) between A and B: A와 B 사이에<br>(4) pick up: 줍다, 수거하다`,
+ "POP-3": `(2) 주어 The room은 청소가 ‘되어지는’ 것이므로 능동태 cleaning을 수동태 cleaned로 고쳐야 한다.<br>(3) 목적격 관계대명사 that이 생략된 문장으로 관계대명사절 내에서는 선행사를 가리키는 it이 삭제되어야 한다.<br>(5) 그녀가 다른 어떤 학생들보다도 더 키가 크다는 최상급을 표현하기 위해서는 「비교급+than any of the other+복수명사」를 써야 하므로 student를 students로 고쳐야 한다.${KO2(HS("(1) 나는 네가 입고 있는 그 드레스가 마음에 든다.<br>(2) 그 방은 정기적으로 청소되어야 한다.<br>(3) 그녀가 빌렸던 책은 책상 위에 있다.<br>(4) 내가 어제 봤던 남자는 모자를 쓰고 있었다.<br>(5) 그녀는 그녀 반의 다른 어떤 학생들보다도 더 키가 크다."))}`,
+ "POP-4": "(1) 선행사 the homework는 끝내야 하는 대상이므로 조동사 must 뒤에 수동태 be finished를 쓴다.<br>(2) 주어가 The percentage of ~이므로 현재진행형의 be동사는 단수 동사 is를 쓴다.<br>(3) 선행사 the story 뒤에 「목적격 관계대명사 that[which]+주어+동사」 형태의 목적격 관계대명사절을 쓰고, 지난주에 했던 말이므로 동사는 과거형 told를 쓴다.",
+ "POP-A": `문맥상 기부된 신발을 재판매하여 얻은 수익이 아프리카에 학교를 짓는 데에 사용되어질 것이라는 의미가 되어야 하므로 ② get used to(~에 익숙해지다)를 be used to(~을 하기 위해 사용되다) 등으로 바꿀 수 있다.${KO2(HS("READING 17 지문해석 참조"))}`,
+ "POP-B": `앞에 나온 fast food를 가리키는 대명사 자리로, fast food는 불가산 명사이므로 대명사 them을 it으로 고쳐야 한다.${KO2(HS("READING 19 지문해석 참조"))}`
+};
+const exb = k => `<span class="q exq"><b>해설</b><span class="pan"><span class="pt">${k.split("-")[1]}번 해설</span>${EX[k]}</span></span>`;
+const gtip = (t, body, ex) => `<div class="tip"><span class="lb t">문법 TIP</span><b>${t}:</b> ${body}${ex.map(e=>`<div class="ex">${e}</div>`).join("")}</div>`;
+const rtip = (t, body) => `<div class="tip"><span class="lb p">독해 TIP</span><b>${t}:</b> ${body}</div>`;
+const cs = `<b class="cs">/</b>`;
+
+
+/* 언급되지 않은 것 두 개 고르기 (3열) */
+const opt3 = (arr, ok) => `<div class="opts o3">${arr.map((x,i)=>`<div>${ok.includes(i+1)?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+/* 도표 */
+const CH19 = [["Daily",13],["A few times a week",36],["Once a week",16],["A few times a month",18],["Once every two months",8],["Rarely",5],["Never",4]];
+const chart19 = `<div class="chart c19"><div class="xct">How Often People in the U.S. Ate Fast Food in 2023</div>
+  <div class="xhb">${CH19.map(([l,v])=>`<span class="xlab">${l}</span><span class="xbw"><span class="xbar" style="width:${v*8.5}px"></span><span class="v">${v}%</span></span>`).join("")}</div></div>`;
+const CH20 = [["Australia",65,0,35],["U.S.",58,18,24],["U.K.",34,15,51],["Brazil",10,2,88]];
+const chart20 = `<div class="chart c20"><div class="xct">Electricity Production from Fossil Fuels, Nuclear Energy, and Green Energy, 2024</div>
+  <div class="xlg"><span><i class="f"></i>Fossil Fuel</span><span><i class="n"></i>Nuclear Energy</span><span><i class="g"></i>Green Energy</span></div>
+  <div class="xsb">${CH20.map(([l,f,n,g])=>`<span class="xlab">${l}</span><span class="xstk"><span class="f" style="width:${f}%">${f}%</span>${n?`<span class="n" style="width:${n}%">${n>=5?n+"%":""}</span>`:""}<span class="g" style="width:${g}%">${g}%</span>${n&&n<5?`<span class="xsm" style="left:${f+n/2}%">${n}%</span>`:""}</span>`).join("")}
+  <span></span><span class="xax">${[0,20,40,60,80,100].map(t=>`<span style="left:${t}%">${t}</span>`).join("")}<span class="xpc">(Percentage)</span></span></div></div>`;
+
+/* 표지 */
+add("U06","표지",`
+  <div class="main">
+    <div class="bk">Reading BITE GRADE 2</div>
+    <div class="un">Unit 06</div>
+    <h1>안내문·도표<br>파악하기</h1>
+    <div class="rule"></div>
+    <div class="rd3"><span>READING 17</span><span>READING 18</span><span>READING 19</span><span>READING 20</span><span>Memory POP</span></div>
+  </div>
+  <div class="side">
+    <div class="pt">PART<b>02</b></div>
+    <h2>세부 내용<br>파악하기</h2>
+    <ol><li><span>Unit 05 내용 일치 파악하기</span><span>48</span></li><li class="on"><span>Unit 06 안내문·도표 파악하기</span><span>56</span></li></ol>
+  </div>`, "cover");
+
+/* ===== READING 17 ===== */
+CUR = "R17";
+add("R17","본문",`<div class="rd">${rdSide(17,{gichul:1,ex:"#donate #shoes #build schools in Africa"})}
+  <div class="main"><div class="ntt">Shoes for Schools</div><div class="psg">${nm(1)}<span class="q ck">Do you have any shoes ${cs}that you don’t wear any longer?</span> ${nm(2)}<span class="q ck">Donate them ${cs}for children in Africa.</span> ${nm(3)}<span class="q ck">The profits from reselling the shoes ${cs}will be used ${cs}to build schools in Africa.</span> ${nm(4)}<span class="q ck"><b class="nh">WHAT</b> All types of shoes ${cs}such as sneakers, sandals, boots, etc.</span> ${nm(5)}<span class="q ck"><b class="nh">WHERE</b> In the collection box ${cs}on the first floor ${cs}of the main building</span> ${nm(6)}<span class="q ck"><b class="nh">WHEN</b> Between 8:00 a.m. and 4:00 p.m. ${cs}throughout this semester</span> ${nm(7)}<span class="q ck">Shoes will be picked up ${cs}on Tuesdays every two weeks.</span> ${nm(8)}<span class="q ck"><b class="nh">HOW</b> The shoes you donate ${cs}need to be ${cs}in a plastic bag.</span> ${nm(9)}<span class="q ck">For more information, ${cs}please call 413-367-1391.</span> ${nm(10)}<span class="q ck">Thank you ${cs}for your participation.</span></div></div></div>${FT}<div class="bp">56</div>`);
+
+add("R17","문제 1-2",`<div class="qs" style="gap:26px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">Shoes for Schools에 관한 안내문의 내용과 일치하지 <u>않는</u> 것은? ${chip("④")} ${exb("R17-1")}
+      ${optK(["수익금은 아프리카에 학교를 짓는 데 쓰인다.","모든 종류의 신발을 기증할 수 있다.","신발 수거함은 본관 1층에 있다.","매주 화요일에 신발을 수거한다.","기증하는 신발은 비닐봉지에 담겨 있어야 한다."],4)}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">Shoes for Schools에 관해 안내문에서 언급되지 <u>않은</u> 것을 <u>두 개</u> 고르면? ${chip("②, ③")} ${exb("R17-2")}
+      ${opt3(["기부 품목","판매 장소","기부자 혜택","기부 가능 시간","문의 연락처"],[2,3])}</div></div>
+  </div>${FT}<div class="bp">56</div>`);
+
+add("R17","문제 3-4",`<div class="qs" style="gap:34px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">안내문의 내용과 일치하도록 <u>틀린</u> 부분을 고치시오. ${exb("R17-3")}
+      <div class="ln">People can come to the main building with their donation items at 8 a.m. and 4 p.m.</div>
+      <div class="ln">${b("at","m")} → ${b("between","m")}</div></div></div>
+  <div class="qi"><div class="no">4</div>
+    <div class="tx">안내문의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R17-4")}
+      <div class="ln">(1) Shoes that are donated will be sold again. ${b("T","s")}</div>
+      <div class="ln">(2) The donation event will be held only this week. ${b("F","s")}</div></div></div>
+  </div>${FT}<div class="bp">56</div>`);
+
+const W17 = [
+  W("donate","동","기부하다"),W("profit","명","이익"),W("resell","동","재판매하다"),
+  W("such as","","~와 같은"),W("sneakers","명","운동화"),W("sandals","명","샌들"),W("boots","명","부츠"),W("collection","명","모금, 수집"),W("collect","동","모으다, 수집하다",1),W("main building","","본관"),W("between A and B","","A와 B 사이에"),W("throughout","전","~ 내내"),W("semester","명","학기"),W("pick up","","~을 수거하다"),W("every two weeks","","격주로"),
+  W("plastic bag","","비닐봉지"),W("information","명","정보"),W("participation","명","참여, 참가"),W("participate","동","참가하다",1)];
+
+add("R17","Read Closely 1",rcSlide(
+  sen(1,`Do you have any shoes <span class="hl">that</span> you don’t wear any longer?`)+
+  gtip("목적격 관계대명사","관계대명사절에서 목적어 역할을 하며, 선행사가 사람일 때는 who(m)/that, 사물이나 동물일 때는 which/that을 써요. 목적격 관계대명사는 생략할 수 있어요.",["He is the smartest boy <b>who(m)[that]</b> I know.","This is the book <b>which[that]</b> I want to read."])+
+  sen(2,"Donate them for children in Africa.")+
+  sen(3,"The profits from reselling the shoes will be used to build schools in Africa."),
+  W17.slice(0,3).join(""), 57));
+
+add("R17","Read Closely 2",rcSlide(
+  sen(4,`<span class="hp">WHAT</span>: All types of shoes such as sneakers, sandals, boots, etc.`)+
+  rtip("실용문 내용 일치 여부 대조하기","대개 모임·행사의 주제, 시간, 장소, 요금 등의 항목이 있어요. 선택지를 먼저 읽고 해당하는 항목을 찾아 순차적으로 대조하며 읽어요.")+
+  sen(5,"WHERE: In the collection box on the first floor of the main building")+
+  sen(6,"WHEN: Between 8:00 a.m. and 4:00 p.m. throughout this semester")+
+  sen(7,"Shoes will be picked up on Tuesdays every two weeks."),
+  W17.slice(3,15).join(""), 57));
+
+add("R17","Read Closely 3",rcSlide(
+  sen(8,"HOW: The shoes you donate need to be in a plastic bag.")+
+  sen(9,"For more information, please call 413-367-1391.")+
+  sen(10,"Thank you for your participation."),
+  W17.slice(15).join(""), 57));
+
+add("R17","중요 문법",grSlide([
+  ["목적격 관계대명사 that", `${G(1)}any shoes <b class="gk">that you don’t wear any longer</b>`, "that 이하가 앞의 any shoes를 꾸며요."],
+  ["전치사구의 수식", `${G(3)}The profits <b class="gk">from reselling the shoes</b> will be used`, "from reselling the shoes가 주어 The profits를 꾸며요."],
+  ["조동사 + be + 과거분사", `${G(3)}will <b class="gk">be used</b> to build schools &nbsp;${G(7)}Shoes will <b class="gk">be picked up</b>`, "‘~될 것이다’라는 뜻이에요. to build는 ‘~하기 위해서’라는 목적을 나타내요."],
+  ["every + 기수 + 복수명사", `${G(7)}on Tuesdays <b class="gk">every two weeks</b>`, "‘~마다 한 번씩’이라는 뜻이에요."],
+  ["목적격 관계대명사의 생략", `${G(8)}<b class="gk">The shoes (which[that]) you donate</b> need to be in a plastic bag.`, "The shoes가 주어, need가 동사예요."]]));
+
+add("R17","워크북 A",wbA([["profit","명","이익"],["such as","","~와 같은"],["resell","동","재판매하다"],["sandals","명","샌들"],["boots","명","부츠"],["collection","명","모금, 수집"],["throughout","전","~ 내내"],["every two weeks","","격주로"],["participate","동","참가하다"],["semester","명","학기"],["pick up","","~을 수거하다"],["plastic bag","","비닐봉지"],["information","명","정보"],["main building","","본관"],["between A and B","","A와 B 사이에"],["donate","동","기부하다"]],18));
+add("R17","워크북 B",wbB([
+  ["여러분은 신발을 가지고 있나요 / 더 이상 신지 않는","that / you / any longer / don’t wear / have / do / any shoes / you","Do you have any shoes that you don’t wear any longer?"],
+  ["그것들을 기증하세요 / 아이들을 위해 / 아프리카의","them / Africa / for / in / donate / children","Donate them for children in Africa."],
+  ["수익금은 / 신발을 재판매한 / 쓰일 것입니다 / 학교를 세우기 위해","will / from / the shoes / the profits / reselling / to / schools / be used / build","The profits from reselling the shoes will be used to build schools."],
+  ["신발은 수거될 것입니다 / 화요일에 / 격주로","every / shoes / two / on / weeks / will / Tuesdays / be picked up","Shoes will be picked up on Tuesdays every two weeks."],
+  ["신발은 / 여러분이 기증하는 / 있어야 합니다 / 비닐봉지 안에","you / need to / in / the shoes / donate / be / a plastic bag","The shoes you donate need to be in a plastic bag."]],18));
+
+/* ===== READING 18 ===== */
+CUR = "R18";
+add("R18","본문",`<div class="rd">${rdSide(18,{gichul:1,ex:"#dinosaur museum #programs #notice"})}
+  <div class="main"><div class="ntt">Dinosaur Museum</div><div class="psg">${nm(1)}<span class="q ck">Established in 1993, ${cs}the Dinosaur Museum has developed ${cs}into the largest display of dinosaur and prehistoric life ${cs}in Canada.</span> ${nm(2)}<span class="q ck"><b class="nh">Hours</b> 9 a.m. – 5 p.m. (Mon. – Fri.) ${cs}9 a.m. – 3 p.m. (Sat. &amp; Sun.)</span> ${nm(3)}<span class="q ck"><b class="nh">Admission</b> $4 for adults, ${cs}$2 for students &amp; children</span> ${nm(4)}<span class="q ck"><b class="nh">Programs</b> Paint a Dinosaur Egg!</span> ${nm(5)}<span class="q ck">At 10 a.m. every day, ${cs}kids can paint a dinosaur egg ${cs}to take home.</span> ${nm(6)}<span class="q ck"><b class="nh">Dinosaur Quiz</b> At 2 p.m. during the weekend, ${cs}one winner of our dinosaur quiz ${cs}will be given a real fossil ${cs}as a prize.</span> ${nm(7)}<span class="q ck"><b class="nh">Guided Tours</b> The tours run ${cs}at 11 a.m. and 1 p.m. every day.</span> ${nm(8)}<span class="q ck">The tours are free ${cs}and require no bookings. <span class="nm in">9</span>Just show up!</span> ${nm(10)}<span class="q ck"><b class="nh">Notice</b> Food and pets are prohibited ${cs}in the museum.</span> ${nm(11)}<span class="q ck">Please do not touch or climb ${cs}on the exhibits.</span></div></div></div>${FT}<div class="bp">58</div>`);
+
+add("R18","문제 1-2",`<div class="qs" style="gap:26px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">Dinosaur Museum에 관한 안내문의 내용과 일치하는 것은? ${chip("③")} ${exb("R18-1")}
+      ${optK(["일요일은 휴관일이다.","어린이의 입장은 무료이다.","퀴즈 우승자는 진짜 화석을 받는다.","가이드 동행 관람은 예약이 필요하다.","반려동물을 데리고 입장할 수 있다."],3)}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">Dinosaur Museum에 관해 안내문에서 언급되지 <u>않은</u> 것을 <u>두 개</u> 고르면? ${chip("②, ④")} ${exb("R18-2")}
+      ${opt3(["설립 연도","편의 시설","가이드 동행 관람 비용","주차 정보","음식물 반입 여부"],[2,4])}</div></div>
+  </div>${FT}<div class="bp">58</div>`);
+
+add("R18","문제 3-4",`<div class="qs" style="gap:34px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">안내문의 내용과 일치하도록 빈칸에 알맞은 단어를 안내문에서 찾아 쓰시오. ${exb("R18-3")}
+      <div class="ln" style="line-height:1.9">Every day at 10 a.m., children have the chance to ${b("paint")} ${b("a")} ${b("dinosaur")} ${b("egg")} and take it home.</div></div></div>
+  <div class="qi"><div class="no">4</div>
+    <div class="tx">안내문의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R18-4")}
+      <div class="ln">(1) The guided tour lasts for two hours, from 11 a.m. to 1 p.m. every day. ${b("F","s")}</div>
+      <div class="ln">(2) Touching or climbing on the exhibits is not allowed. ${b("T","s")}</div></div></div>
+  </div>${FT}<div class="bp">58</div>`);
+
+const W18 = [
+  W("dinosaur","명","공룡"),W("establish","동","설립하다"),W("found","동","설립하다",1),W("develop","동","발전하다"),W("display","명","전시, 진열"),W("prehistoric","형","선사 시대의"),W("pre-(~전의)+historic","","",1),W("admission","명","입장, 입장료"),W("adult","명","어른"),
+  W("winner","명","우승자"),W("real","형","진짜의"),W("fossil","명","화석"),W("prize","명","상"),W("award","명","상",1),W("guide","동","안내하다"),W("run","동","운영하다"),
+  W("require","동","필요하다, 요구하다"),W("need","동","필요로 하다",1),W("booking","명","예약"),W("reservation","명","예약",1),W("show up","","나타나다"),W("notice","명","공지 사항, 주목"),W("prohibit","동","금지하다"),W("allow","동","허락하다",1),W("exhibit","명","전시품 <span class=\"ps\">동</span>전시하다"),W("exhibition","명","전시",1)];
+
+add("R18","Read Closely 1",rcSlide(
+  sen(1,"Established in 1993, the Dinosaur Museum has developed into the largest display of dinosaur and prehistoric life in Canada.",2)+
+  sen(2,"Hours: 9 a.m. – 5 p.m. (Mon. – Fri.) 9 a.m. – 3 p.m. (Sat. &amp; Sun.)")+
+  sen(3,"Admission: $4 for adults, $2 for students &amp; children")+
+  sen(4,"Programs: Paint a Dinosaur Egg!"),
+  W18.slice(0,9).join(""), 59));
+
+add("R18","Read Closely 2",rcSlide(
+  sen(5,"At 10 a.m. every day, kids can paint a dinosaur egg to take home.")+
+  sen(6,`Dinosaur Quiz: At 2 p.m. during the weekend, one winner of our dinosaur quiz <span class="hl">will be given</span> a real fossil as a prize.`,2)+
+  gtip("조동사가 있는 수동태","‘조동사+be+과거분사’의 형태로 ‘~받다, 당하다’의 수동태 뜻에 조동사 뜻을 더해 해석해요.",["My book <b>will be published</b> in September.","This box <b>can be used</b> as a table outdoors."])+
+  sen(7,"Guided Tours: The tours run at 11 a.m. and 1 p.m. every day."),
+  W18.slice(9,16).join(""), 59));
+
+add("R18","Read Closely 3",rcSlide(
+  sen(8,`The tours are free and require no bookings. <span class="nm in">9</span>Just show up!`)+
+  sen(10,"Notice: Food and pets are prohibited in the museum.")+
+  sen(11,"Please do not touch or climb on the exhibits."),
+  W18.slice(16).join(""), 59));
+
+add("R18","중요 문법",grSlide([
+  ["분사구문", `${G(1)}<b class="gk">Established in 1993</b>, the Dinosaur Museum has developed`, "= The Dinosaur Museum was established in 1993, and ~"],
+  ["현재완료(계속)", `${G(1)}the Dinosaur Museum <b class="gk">has developed</b> into the largest display`, "1993년부터 지금까지 발전해 왔다는 뜻이에요."],
+  ["during + 기간 명사", `${G(6)}At 2 p.m. <b class="gk">during the weekend</b>`, "‘~ 동안’이라는 뜻이에요."],
+  ["조동사 + be + 과거분사", `${G(6)}one winner of our dinosaur quiz <b class="gk">will be given</b> a real fossil`, "‘~될 것이다’라는 뜻이에요."],
+  ["전치사 as", `${G(6)}a real fossil <b class="gk">as a prize</b>`, "‘~로서’라는 뜻이에요."]]));
+
+add("R18","워크북 A",wbA([["dinosaur","명","공룡"],["establish","동","설립하다"],["develop","동","발전하다"],["prehistoric","형","선사 시대의"],["adult","명","어른"],["fossil","명","화석"],["require","동","필요하다, 요구하다"],["booking","명","예약"],["show up","","나타나다"],["notice","명","공지 사항, 주목"],["admission","명","입장, 입장료"],["real","형","진짜의"],["run","동","운영하다"],["guide","동","안내하다"],["winner","명","우승자"],["prohibit","동","금지하다"],["allow","동","허락하다"],["exhibit","명","전시품"],["prize","명","상"],["display","명","전시, 진열"]],19));
+add("R18","워크북 B",wbB([
+  ["1993년에 설립되어 / 박물관은 발전해 왔습니다 / 가장 큰 전시관으로 / 공룡의","in 1993 / has developed / the Museum / of dinosaur / into / established / the largest display","Established in 1993, the Museum has developed into the largest display of dinosaur."],
+  ["아이들은 색칠할 수 있습니다 / 공룡 알을 / 집에 가져갈","a dinosaur egg / home / take / kids / paint / to / can","Kids can paint a dinosaur egg to take home."],
+  ["우승자는 받을 것입니다 / 진짜 화석을 / 상품으로","a winner / a real fossil / be given / as / will / a prize","A winner will be given a real fossil as a prize."],
+  ["음식과 반려동물은 금지됩니다 / 박물관에서","and / food / prohibited / the museum / are / in / pets","Food and pets are prohibited in the museum."],
+  ["손을 대거나 올라가지 마십시오 / 전시품에","touch / on / or / please / do not / climb / the exhibits","Please do not touch or climb on the exhibits."]],19));
+
+/* ===== READING 19 ===== */
+CUR = "R19";
+add("R19","본문",`<div class="rd">${rdSide(19,{gichul:1,ex:"#how often #ate fast food #in the U.S."})}
+  <div class="main gx">${chart19}<div class="psg">${nm(1)}<span class="q ck">The graph shows ${cs}how often people in the U.S. ${cs}ate fast food ${cs}in 2023.</span> ${nm(2)}<span class="q ck">① More than 50 percent of people ${cs}ate fast food ${cs}once a week or more.</span> ${nm(3)}<span class="q ck">② The most common response was “a few times a week,” ${cs}chosen by 36 percent of people.</span> ${nm(4)}<span class="q ck">③ The second most common response was “a few times a month,” ${cs}given by 18 percent of people.</span> ${nm(5)}<span class="q ck">④ The percentage of people ${cs}who ate fast food once every two months ${cs}was more than that of those ${cs}who ate it every day.</span> ${nm(6)}<span class="q ck">⑤ Less than 10 percent of people said ${cs}they rarely or never ate fast food.</span></div></div></div>${FT}<div class="bp">60</div>`);
+
+add("R19","문제 1-4",`<div class="qs" style="gap:22px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">윗글의 ①~⑤ 중, 도표의 내용과 일치하지 <u>않는</u> 것은? ${chip("④")} ${exb("R19-1")}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">How much lower was the percentage of people who responded “once a week” compared to those who responded “a few times a month”? ${exb("R19-2")}
+      <div class="ln">→ It was ${b("two")} percentage points lower.</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">도표의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R19-3")}
+      <div class="ln">(1) The least common answer was “never,” chosen by about one fifth of people. ${b("F","s")}</div>
+      <div class="ln">(2) The percentage of people who ate fast food once every two months was lower than that of those who rarely or never ate it. ${b("T","s")}</div></div></div>
+  <div class="qi"><div class="no">4</div>
+    <div class="tx">도표의 내용과 일치하도록 <u>틀린</u> 부분을 바르게 고치시오. ${exb("R19-4")}
+      <div class="ln">The percentage of people who ate fast food a few times a week was five times higher than that of those who never ate it.</div>
+      <div class="ln">${b("five","m")} → ${b("nine","m")}</div></div></div>
+  </div>${FT}<div class="bp">60</div>`);
+
+const W19 = [
+  W("often","부","자주, 종종"),W("once a week","","일주일에 한 번"),W("common","형","흔한"),W("response","명","응답"),W("a few times","","여러 번"),W("choose","동","선택하다 (choose-chose-chosen)"),
+  W("second","형","두 번째의"),W("every two months","","두 달마다"),W("rarely","부","좀처럼 ~하지 않는"),W("never","부","전혀, 결코 ~ 않다")];
+
+add("R19","Read Closely 1",rcSlide(
+  sen(1,"The graph shows how often people in the U.S. ate fast food in 2023.")+
+  sen(2,`<span class="hp">More than</span> 50 percent of people ate fast food once a week or more.`)+
+  rtip("도표 문제에 자주 등장하는 표현","도표 문제에서는 비교급(more than, less than), 최상급(the most ~), 비율(~ percent of, the rate of), 배수사(twice, three times) 등의 표현이 자주 나오므로 잘 익혀 두어야 해요.")+
+  sen(3,"The most common response was “a few times a week,” chosen by 36 percent of people.",2)+
+  sen(4,"The second most common response was “a few times a month,” given by 18 percent of people.",2),
+  W19.slice(0,6).join(""), 61));
+
+add("R19","Read Closely 2",rcSlide(
+  sen(5,`<span class="hl">The percentage of people</span> who ate fast food once every two months <span class="hl">was</span> more than that of those who ate it every day.`,2)+
+  gtip("the percentage of+명사+단수동사","주어로 쓰인 percentage of ~ 앞에 the가 있을 경우, 일반적으로 단수 취급하여 단수동사를 써요.",["<b>The percentage of</b> houses with red doors <b>is</b> about 10%.","In the past, <b>the percentage of</b> students who walked to school <b>was</b> high."])+
+  sen(6,"Less than 10 percent of people said they rarely or never ate fast food."),
+  W19.slice(6).join(""), 61));
+
+add("R19","중요 문법",grSlide([
+  ["과거분사의 수식", `${G(3)}“a few times a week,” <b class="gk">chosen by 36 percent of people</b>`, "‘~에 의해 선택된’이라는 뜻으로 앞의 응답을 설명해요."],
+  ["the percentage of + 단수동사", `${G(5)}<b class="gk">The percentage of people</b> who ate fast food once every two months <b class="gk">was</b> more`, "주어는 The percentage이므로 단수동사 was를 써요."],
+  ["that of those who ~", `${G(5)}more than <b class="gk">that of those who ate it every day</b>`, "that은 the percentage, those는 people, it은 fast food를 가리켜요."],
+  ["less than", `${G(6)}<b class="gk">Less than</b> 10 percent of people`, "‘~보다 더 적은’이라는 뜻이에요. (cf. more than: ~보다 더 많은)"],
+  ["접속사 that의 생략", `${G(6)}said <b class="gk">(that) they rarely or never ate fast food</b>`, "said의 목적어인 명사절이에요."]]));
+
+add("R19","워크북 A",wbA([["often","부","자주, 종종"],["once a week","","일주일에 한 번"],["common","형","흔한"],["response","명","응답"],["choose","동","선택하다"],["second","형","두 번째의"],["rarely","부","좀처럼 ~하지 않는"],["every two months","","두 달마다"],["a few times","","여러 번"],["never","부","전혀, 결코 ~ 않다"]],20));
+add("R19","워크북 B",wbB([
+  ["그래프는 보여 준다 / 얼마나 자주 사람들이 / 패스트푸드를 먹었는지","the graph / fast food / how / people / shows / often / ate","The graph shows how often people ate fast food."],
+  ["50퍼센트가 넘는 사람들은 / 패스트푸드를 먹었다 / 일주일에 한 번 혹은 그 이상","50 percent of people / or / ate fast food / more / once / more than / a week","More than 50 percent of people ate fast food once a week or more."],
+  ["두 번째로 가장 흔한 응답은 / 응답 되었다 / 18퍼센트의 사람들에 의해","was / 18 percent of people / response / most common / by / the second / given","The second most common response was given by 18 percent of people."],
+  ["사람들의 비율은 / 두 달에 한 번 패스트푸드를 먹었던 / 그 사람들의 그것(비율)보다 더 많았다 / 그것을 매일 먹었던","who ate fast food / was more than that of those / once every two months / who ate it / the percentage of people / every day","The percentage of people who ate fast food once every two months was more than that of those who ate it every day."],
+  ["10퍼센트 미만의 사람들은 말했다 / 그들은 거의 혹은 전혀 / 패스트푸드를 먹지 않았다고","10 percent of people / said / rarely / never / fast food / less than / ate / they / or","Less than 10 percent of people said they rarely or never ate fast food."]],20));
+
+/* ===== READING 20 ===== */
+CUR = "R20";
+add("R20","본문",`<div class="rd">${rdSide(20,{gichul:1,ex:"#electricity #fossil fuels #nuclear energy #green energy"})}
+  <div class="main gx">${chart20}<div class="psg">${nm(1)}<span class="q ck">The graph above shows ${cs}the amount of electricity ${cs}produced from fossil fuels, nuclear energy, and green energy ${cs}in four countries ${cs}in 2024.</span> ${nm(2)}<span class="q ck">① In Australia, ${cs}fossil fuels produced ${cs}almost twice as much electricity ${cs}as green energy.</span> ${nm(3)}<span class="q ck">② The U.S. had ${cs}a higher rate of nuclear energy use ${cs}than any of the other three countries.</span> ${nm(4)}<span class="q ck">③ The U.S. also had a higher rate ${cs}of using fossil fuels and green energy ${cs}than the U.K.</span> ${nm(5)}<span class="q ck">④ In the U.K., ${cs}the rate of electricity from nuclear power ${cs}was less than one-third ${cs}of the rate from green energy.</span> ${nm(6)}<span class="q ck">⑤ In Brazil, ${cs}the rate of green energy use ${cs}was two percentage points higher ${cs}than the total rate ${cs}from both Australia and the U.K.</span></div><div class="fn">*fossil fuel: 화석 연료 &nbsp;**nuclear: 핵의</div></div></div>${FT}<div class="bp">62</div>`);
+
+add("R20","문제 1-4",`<div class="qs" style="gap:22px">
+  <div class="qi"><div><span class="tag2">기출문제</span><div class="no">1</div></div>
+    <div class="tx">윗글의 ①~⑤ 중, 도표의 내용과 일치하지 <u>않는</u> 것은? ${chip("③")} ${exb("R20-1")}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">도표의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R20-2")}
+      <div class="ln">(1) In Australia, electricity was produced only from fossil fuels and green energy. ${b("T","s")}</div>
+      <div class="ln">(2) Brazil had the lowest rate of electricity use from nuclear energy of the four countries. ${b("F","s")}</div></div></div>
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">도표의 내용과 일치하도록 괄호 안에서 알맞은 것을 고르시오. ${exb("R20-3")}
+      <div class="ln">(1) The U.K. had a [lower / higher] rate of electricity use from fossil fuels than the U.S. ${chip("lower")}</div>
+      <div class="ln">(2) In the U.K., the rate of electricity use from green energy was more than [three / five] times the rate from nuclear power. ${chip("three")}</div></div></div>
+  <div class="qi"><div class="no">4</div>
+    <div class="tx">How much higher was the rate of electricity use from fossil fuels in the U.S. compared to the total rate from the U.K. and Brazil? ${exb("R20-4")}
+      <div class="ln">→ It was ${b("fourteen")} percentage points higher.</div></div></div>
+  </div>${FT}<div class="bp">62</div>`);
+
+const W20 = [
+  W("electricity","명","전기"),W("green energy","","친환경 에너지"),W("production","명","생산, 생산량"),W("above","부","위의 <span class=\"ps\">전</span>~보다 위에"),W("amount","명","양"),W("produce","동","생산하다"),W("country","명","국가"),W("almost","부","거의"),
+  W("twice","부","두 배로"),W("rate","명","비율"),W("use","명","사용량 <span class=\"ps\">동</span>사용하다"),W("power","명","에너지, 힘"),W("percentage","명","퍼센트, 백분율"),W("total","형","총, 전체의"),W("both A and B","","A와 B 둘 다")];
+
+add("R20","Read Closely 1",rcSlide(
+  sen(1,"The graph above shows the amount of electricity produced from fossil fuels, nuclear energy, and green energy in four countries in 2024.",2)+
+  sen(2,"In Australia, fossil fuels produced almost twice as much electricity as green energy.",2)+
+  sen(3,`The U.S. had a <span class="hl">higher</span> rate of nuclear energy use <span class="hl">than any of the other three countries</span>.`,2)+
+  gtip("비교급+than any of the other+복수명사","‘다른 어떤 ~보다 더 …하다’라는 뜻으로 ‘가장 …하다’라는 최상급의 의미를 나타내요. other 뒤에 셀 수 있는 명사가 올 때는 반드시 복수 형태로 써야 해요.",["Sarah runs <b>faster than any of the other students</b> in her class.","This book has a <b>more interesting</b> story <b>than any of the other books</b> I’ve read."]),
+  W20.slice(0,8).join(""), 63));
+
+add("R20","Read Closely 2",rcSlide(
+  sen(4,"The U.S. also had a higher rate of using fossil fuels and green energy than the U.K.")+
+  sen(5,"In the U.K., the rate of electricity from nuclear power was less than one-third of the rate from green energy.",2)+
+  sen(6,"In Brazil, the rate of green energy use was two percentage points higher than the total rate from both Australia and the U.K.",2),
+  W20.slice(8).join(""), 63));
+
+add("R20","중요 문법",grSlide([
+  ["과거분사의 수식", `${G(1)}the amount of electricity <b class="gk">produced from fossil fuels, nuclear energy, and green energy</b>`, "‘~로부터 생산된’이라는 뜻으로 electricity를 꾸며요."],
+  ["배수사 + as much + 명사 + as", `${G(2)}fossil fuels produced almost <b class="gk">twice as much electricity as</b> green energy`, "‘~보다 두 배만큼 많은 …’이라는 뜻이에요."],
+  ["비교급 + than any of the other + 복수명사", `${G(3)}a <b class="gk">higher</b> rate of nuclear energy use <b class="gk">than any of the other three countries</b>`, "‘다른 어떤 ~보다 더 …한’, 즉 최상급의 의미예요."],
+  ["the rate of + 단수동사", `${G(5)}<b class="gk">the rate of electricity from nuclear power was</b> less than one-third of the rate (of electricity) from green energy`, "핵심 주어는 the rate이므로 단수동사 was를 써요. less than: ~보다 더 적은, one-third: 3분의 1"],
+  ["percentage points + 비교급", `${G(6)}was <b class="gk">two percentage points higher than</b> the total rate (of green energy use) from <b class="gk">both</b> Australia <b class="gk">and</b> the U.K.`, "비교 대상과의 차이를 수치로 나타내요. both A and B: A와 B 둘 다"]]));
+add("R20","워크북 A",wbA([["amount","명","양"],["produce","동","생산하다"],["green energy","","친환경 에너지"],["twice","부","두 배로"],["almost","부","거의"],["percentage","명","퍼센트, 백분율"],["production","명","생산, 생산량"],["rate","명","비율"],["electricity","명","전기"],["country","명","국가"],["use","명","사용량"],["total","형","총, 전체의"],["both A and B","","A와 B 둘 다"],["power","명","에너지, 힘"],["fossil fuel","","화석 연료"],["nuclear","형","핵의"]],21));
+add("R20","워크북 B",wbB([
+  ["그래프는 보여 준다 / 생산된 전력의 양을 / 네 국가에서","the graph / produced / the amount of / four countries / shows / in / electricity","The graph shows the amount of electricity produced in four countries."],
+  ["화석 연료는 생산했다 / 두 배만큼 많은 전력을 / 친환경 에너지보다","much electricity / twice / green energy / fossil fuels / as / produced / as","Fossil fuels produced twice as much electricity as green energy."],
+  ["미국은 가졌다 / 더 높은 비율을 / 원자력 에너지 사용에 있어 / 다른 국가 중 어느 국가보다도","than / any of / the U.S. / a higher rate / the other countries / of / had / nuclear energy use","The U.S. had a higher rate of nuclear energy use than any of the other countries."],
+  ["원자력 에너지로부터의 비율은 / 3분의 1 미만이었다 / 친환경 에너지로부터의 비율의","the rate from / less than / the rate from / one-third of / nuclear power / green energy / was","The rate from nuclear power was less than one-third of the rate from green energy."]],21));
+
+/* ===== Memory POP ===== */
+const MPH = `<div class="mph"><span>M</span>emory<div class="pop">POP</div></div>`;
+
+add("POP","1",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">1</span>빈칸에 알맞은 단어를 보기에서 골라 쓰시오. ${exb("POP-1")}</h4>
+    <div class="bogi"><span>profit</span><span>amount</span><span>common</span><span>establish</span><span>admission</span></div><ol>
+    <li>(1) Children get free ${b("admission")} to the zoo.</li>
+    <li>(2) The school plans to ${b("establish")} a new library.</li>
+    <li>(3) A handshake is a ${b("common")} way to say hello.</li>
+    <li>(4) A small ${b("amount")} of sugar was added to the tea.</li>
+    <li>(5) The store was successful in making a big ${b("profit")}.</li></ol></div>
+  </div>${FT}<div class="bp">64</div>`);
+add("POP","2",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">2</span>우리말과 의미가 같도록 빈칸에 알맞은 표현을 쓰시오. ${exb("POP-2")}</h4><ol>
+    <li><span class="ko">(1) 그 팀은 경기 시간에 맞춰 나타날 것이다.</span><span class="en">→ The team will ${b("show")} ${b("up")} on time for the match.</span></li>
+    <li><span class="ko">(2) 이 도시는 음식과 문화 둘 다로 유명하다.</span><span class="en">→ This city is famous for ${b("both")} its food ${b("and")} culture.</span></li>
+    <li><span class="ko">(3) 1000번 버스는 매일 서울과 인천 사이를 운행한다.</span><span class="en">→ Bus 1000 travels ${b("between")} Seoul ${b("and")} Incheon every day.</span></li>
+    <li><span class="ko">(4) 자원봉사자들은 토요일마다 공원에 가서 쓰레기를 줍는다.</span><span class="en">→ Volunteers go to the park to ${b("pick")} ${b("up")} trash on Saturdays.</span></li></ol></div>
+  </div>${FT}<div class="bp">64</div>`);
+add("POP","3",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">3</span>다음 문장이 어법에 맞으면 ○표, 그렇지 <u>않으면</u> 틀린 부분을 바르게 고치시오. ${exb("POP-3")}</h4><ol>
+    <li>(1) I like the dress that you are wearing. ${chip("○")}</li>
+    <li>(2) The room should be cleaning regularly. ${chip("cleaning → cleaned")}</li>
+    <li>(3) The book she borrowed it is on the desk. ${chip("it 삭제")}</li>
+    <li>(4) The man whom I saw yesterday was wearing a cap. ${chip("○")}</li>
+    <li>(5) She is taller than any of the other student in her class. ${chip("student → students")}</li></ol></div>
+  </div>${FT}<div class="bp">64</div>`);
+add("POP","4",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">4</span>우리말과 의미가 같도록 주어진 말을 활용하여 문장을 완성하시오. ${exb("POP-4")}</h4><ol>
+    <li><span class="ko">(1) 숙제는 내일까지 끝내야 한다. (must, finish)</span><span class="en">→ The homework ${b("must be finished","m")} before tomorrow.</span></li>
+    <li><span class="ko">(2) 무설탕 제품의 비율이 늘고 있다. (sugar-free products, get higher)</span><span class="en">→ The percentage of ${b("sugar-free products is getting higher","m")}.</span></li>
+    <li><span class="ko">(3) 나는 선생님께서 지난주 우리에게 해 주셨던 그 이야기를 기억했다. (my teacher, tell, us)</span><span class="en">→ I remembered the story ${b("that[which] my teacher told us","m")} last week.</span></li></ol></div>
+  </div>${FT}<div class="bp">65</div>`);
+
+add("POP","A",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">A</span>다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 <u>않은</u> 것은? ${chip("②")} ${exb("POP-A")}</h4>
+  <div class="nbox"><div class="nt">Shoes for Schools</div>
+  <p>Do you have any shoes that you don’t wear ① <u>any longer</u>? Donate them for children in Africa. The profits from reselling the shoes will <span class="ok">②</span> <u>get used to</u> build schools in Africa.</p>
+  <p><b>WHAT</b><br>• All types of shoes ③ <u>such as</u> sneakers, sandals, boots, etc.</p>
+  <p><b>WHERE</b><br>• In the collection box on the first floor of the main building</p>
+  <p><b>WHEN</b><br>• ④ <u>Between</u> 8:00 a.m. and 4:00 p.m. throughout this semester<br>• Shoes will be picked up on Tuesdays every two weeks.</p>
+  <p>Thank you for your ⑤ <u>participation</u>.</p></div></div>
+  ${FT}<div class="bp">65</div>`);
+
+add("POP","B",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">B</span>다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은? ${chip("④")} ${exb("POP-B")}</h4>
+  <p>The graph shows how often people in the U.S. ate fast food in 2023. More than 50 ① <u>percent</u> of people ate fast food once a week or more. The most common response was “a few times a week,” ② <u>chosen</u> by 36 percent of people. The second most common response was “a few times a month,” ③ <u>given</u> by 18 percent of people. The percentage of people who ate fast food once every two months was more than that of those who ate <span class="ok">④</span> <u>them</u> every day. Less than 10 percent of people said ⑤ <u>they</u> rarely or never ate fast food.</p></div>
+  ${FT}<div class="bp">65</div>`);
+
+/* ---------- 화면 ---------- */
+const stage = document.getElementById("stage");
+let slides = [];
+const slideHTML = x => x.raw ? x.raw : `<section class="slide ${x.cls||""}">${x.html}<div class="pg"></div></section>`;
+function render(){
+  stage.innerHTML = SS.map(slideHTML).join("");
+  slides = [...stage.querySelectorAll(".slide")];
+  slides.forEach((s,i)=>{ const p=s.querySelector(".pg"); if(p) p.textContent = `${i+1} / ${slides.length}`; });
+}
+/* 본문: 한 줄에 한 문장씩 나누고, 슬라이드에 들어가는 가장 큰 글씨로 맞춤 */
+function splitPsg(){
+  stage.querySelectorAll(".psg:not(.one)").forEach(p=>{
+    const rows = []; let row = null;
+    [...p.childNodes].forEach(nd=>{
+      if(nd.nodeType===1 && nd.classList.contains("nm")){ row = document.createElement("div"); row.className = "ps1"; rows.push(row); }
+      if(row){ if(nd.nodeType===3) nd.textContent = nd.textContent.replace(/^⁠/,""); row.appendChild(nd); }
+    });
+    rows.forEach(r=>{ r.lastChild.nodeType===3 && (r.lastChild.textContent = r.lastChild.textContent.replace(/\s+$/,"")); });
+    p.replaceChildren(...rows); p.classList.add("one");
+  });
+}
+function fitPsg(){
+  slides.forEach(sl=>{
+    const p = sl.querySelector(".psg.one"); if(!p) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const lim = 664; p.classList.add("ckall");
+    for(let f=25; f>=17; f-=.5){
+      p.style.fontSize = f+"px";
+      if(p.offsetTop + p.offsetHeight <= lim) break;
+    }
+    p.classList.remove("ckall");
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitRc(){
+  slides.forEach(sl=>{
+    const ss = sl.querySelector(".rc .ss"); if(!ss) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const top = sl.getBoundingClientRect().top, sc = sl.getBoundingClientRect().height/720;
+    for(let f=28; f>=22; f-=.5){
+      ss.querySelectorAll(".sen").forEach(e=>e.style.fontSize = f+"px");
+      const last = ss.lastElementChild.getBoundingClientRect().bottom;
+      if((last-top)/sc <= 668) break;
+    }
+    if(!was) sl.classList.remove("on");
+  });
+}
+/* 해설 창: 위쪽 문제는 아래에, 아래쪽 문제는 위에 띄움 */
+function placeEx(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const t = sl.getBoundingClientRect(), sc = t.height/720;
+    sl.querySelectorAll(".exq").forEach(q=>{ q.classList.toggle("lo", (q.getBoundingClientRect().top - t.top)/sc < 330); });
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitKo(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    sl.querySelectorAll(".wls").forEach(w=>{
+      const ko = w.querySelector(".ko"); let n = w.querySelectorAll(".wl").length;
+      while(ko.offsetHeight > n*34 + 2 && n < 4){ ko.insertAdjacentHTML("beforebegin",'<div class="wl"></div>'); n++; }
+    });
+    if(!was) sl.classList.remove("on");
+  });
+}
+stage.addEventListener("click", e=>{ const q = e.target.closest(".q"); if(!q) return; q.classList.toggle("open");
+  if(q.classList.contains("exq") && q.classList.contains("open")) q.closest(".slide").querySelectorAll(".exq.open").forEach(o=>{ if(o!==q) o.click(); }); });
+render();
+
+let cur = 0;
+function go(i){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle("on", k===cur));
+  try{ history.replaceState(null,"","#"+(cur+1)); }catch(e){}
+}
+function fit(){
+  const s = Math.min(innerWidth/1280, innerHeight/720);
+  stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+}
+function tg(c){ document.body.classList.toggle(c); }
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+addEventListener("resize", fit);
+addEventListener("keydown", e=>{
+  const k = e.key;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){ e.preventDefault(); go(cur+1); }
+  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){ e.preventDefault(); go(cur-1); }
+  else if(k==="Home") go(0);
+  else if(k==="End") go(slides.length-1);
+  else if(k==="f"||k==="F") fs();
+});
+fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+splitPsg(); fitPsg(); fitKo(); fitRc(); placeEx(); document.fonts.ready.then(()=>{ fitPsg(); fitKo(); fitRc(); placeEx(); });
+</script>
+<script src="https://s2ionn.github.io/class-tools/board.js"></script>
+<script>
+/* 아래 막대에 정답 버튼: 이 장의 정답을 한꺼번에 보이기/숨기기 (A) */
+(function addAns(){
+  const ui = document.getElementById("ui"), ko = document.getElementById("koBtn");
+  if(!ko) return setTimeout(addAns, 100);
+  ko.insertAdjacentHTML("beforebegin", `<button id="ansBtn" title="정답 보이기/숨기기 (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>정답</span></button>`);
+  const btn = document.getElementById("ansBtn");
+  const qs = () => slides[cur] ? [...slides[cur].querySelectorAll(".q:not(.exq)")] : [];
+  function sync(){ const q = qs(); btn.style.display = q.length ? "" : "none"; btn.classList.toggle("on", q.length>0 && q.every(x=>x.classList.contains("open"))); }
+  function toggle(){ const q = qs(), all = q.length && q.every(x=>x.classList.contains("open")); q.forEach(x=>{ if(x.classList.contains("open")===all) x.click(); }); sync(); }
+  btn.onclick = toggle;
+  addEventListener("keydown", e=>{ if((e.key==="a"||e.key==="A") && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle(); });
+  setInterval(sync, 300); sync();
+})();
+</script>
+</body>
+</html>
