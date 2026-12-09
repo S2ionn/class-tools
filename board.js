@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-09-3";
+const VERSION = "2026-12-09-4";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -826,24 +826,28 @@ let penSwap = null, penDown = false;
 /* 갤럭시탭 크롬은 S펜 옆 버튼을 누른 채 떠 있으면 buttons 1, 압력 0으로 보냄(대지 않은 상태에서만 판단) */
 const penErase = e => e.pointerType==="pen" && ((e.buttons & 32) || (e.buttons & 2) || e.button===5 || e.button===2 ||
   (e.type==="pointermove" && !penDown && (e.buttons & 1) && !e.pressure));
-const swapIn = () => { if(penSwap || tool==="er" || tool==="se") return false; penSwap = tool; setTool(eraseMode); return true; };
+const swapIn = () => { if(penSwap || tool==="er" || tool==="se") return false; penSwap = tool; setTool("se"); return true; };   /* 펜 버튼은 늘 획 지우개 */
+/* 펜을 띄운 채 버튼을 누르고 움직여도 지나간 자리의 선을 지움(S펜은 화면에 대면 버튼 신호가 끊기는 기기가 있음) */
+const hoverEnd = () => { if(seDown && !penDown){ seDown = false; if(seGone.length) pushAct(skey(), {a:"rm", list:seGone}); seGone = []; buildUndoState(); } };
 const penBack = e=>{ if(e && e.pointerType!=="pen") return; if(penSwap){ const t = penSwap; penSwap = null; setTool(t); ERING = null; kickFx(); } };
 ink.addEventListener("pointerdown", e=>{
   if(e.pointerType!=="pen") return;
-  penDown = true; lastPen = performance.now(); pinch = null;
+  hoverEnd(); penDown = true; lastPen = performance.now(); pinch = null;
   if(penErase(e)) swapIn();
 }, true);                                          /* 그리기 처리보다 먼저 */
 ink.addEventListener("pointermove", e=>{
   if(e.pointerType!=="pen") return;
   lastPen = performance.now();
   if(penErase(e)){
-    if(penSwap || tool==="er" || tool==="se") return;
-    const mid = penDown && e.pointerId===activeId && (stroke || laserDown);   /* 긋는 도중: 지금 선은 끝내고 이 자리부터 지우개로 */
-    if(mid) endStroke(e);
-    swapIn();
-    if(mid) startStroke(e);
+    if(!(penSwap || tool==="er" || tool==="se")){
+      const mid = penDown && e.pointerId===activeId && (stroke || laserDown);   /* 긋는 도중: 지금 선은 끝내고 이 자리부터 지우개로 */
+      if(mid) endStroke(e);
+      swapIn();
+      if(mid) startStroke(e);
+    }
+    if(!penDown && penSwap && tool==="se"){ if(!seDown){ seDown = true; seLast = null; seGone = []; } eraseAt(pos(e)); }
   }
-  else if(penSwap && !penDown) penBack(e);        /* 떠 있는 채로 버튼만 놓음 */
+  else if(penSwap && !penDown){ hoverEnd(); penBack(e); }        /* 떠 있는 채로 버튼만 놓음 */
 }, true);
 const penUp = e=>{ if(e.pointerType!=="pen") return; penDown = false; penBack(e); };
 ink.addEventListener("pointerup", penUp);
