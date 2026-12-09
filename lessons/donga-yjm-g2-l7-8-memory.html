@@ -141,6 +141,7 @@ function orderName(range) { return range === "d7" ? "대화 순서" : range === 
 
 // 홈
 function home() {
+  if (st.range === "r8") st.scope = "all";
   store.range = st.range; save(); document.body.dataset.r = st.range; window.scrollTo(0, 0);
   const sc = scopes(st.range);
   const g = [
@@ -154,7 +155,7 @@ function home() {
   $("#app").innerHTML = `
     <h1>동아 윤정미 중2 7·8과</h1>
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
-    <div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>
+    ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
       return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small></button>` }).join("")}
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
