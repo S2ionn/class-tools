@@ -192,13 +192,19 @@ function demo(k) {
   const others = W.filter(x => x !== w && x[1] === w[1]).slice(0, 3).map(x => x[2]);
   return `<div class="demo"><span class="dq en">${esc(w[0])}</span>${[others[0], w[2], ...others.slice(1)].map((o, i) => `<span class="do ${o === w[2] ? "ok" : ""}">${esc(o)}</span>`).join("")}</div>`;
 }
+function wordMenu() {
+  const best = k => store.best[`${st.range}|all|${k}`];
+  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">단어</div><div></div></div>
+    <div class="games">${[["flash", "플래시카드"], ["word", "4지선다"]].map(([k, n]) => `<button data-g="${k}"><span>${n}</span><small class="best">${best(k) != null ? `최고 ${best(k)}점` : ""}</small>${demo(k)}</button>`).join("")}</div>`;
+  $("#back").onclick = home;
+  document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => start(b.dataset.g));
+}
 function home() {
   if (st.range === "r8") st.scope = "all";
   store.range = st.range; save(); document.body.dataset.r = st.range; window.scrollTo(0, 0);
   const sc = scopes(st.range);
   const g = [
-    ["flash", "단어 카드", ""],
-    ["word", "단어", ""],
+    ["words", "단어", ""],
     ["blank1", "빈칸 채우기", ""],
     ["blank3", "빈칸 쓰기", ""],
     ["arrange", "문장 배열", ""],
@@ -216,7 +222,7 @@ function home() {
     </div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
   document.querySelectorAll(".chips [data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
-  document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => start(b.dataset.g));
+  document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => b.dataset.g === "words" ? wordMenu() : start(b.dataset.g));
 }
 
 // 게임 진행 공통
