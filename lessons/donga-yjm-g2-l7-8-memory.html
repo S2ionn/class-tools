@@ -59,15 +59,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read h3 small{font-weight:400;color:var(--sub);font-size:14px}
 .read .rp{background:var(--card);border-radius:12px;padding:6px 12px;margin-bottom:8px}
 .read .rl{padding:7px 0}
-.read .rl .en{font-size:17px;line-height:1.5}
+.read .rl .en{font-size:17px;line-height:1.5;font-weight:700}
+.read.st .rk{margin-top:14px}
+.read.st .cl{font-weight:400}
 .read .rk{font-size:14px;color:var(--sub);margin-top:2px}
 .read.nok .rk{display:none}
 .rbtn{display:flex;gap:6px}
 .read .cl{display:none}
-.read.st .rl .en{line-height:2.4}
-.read.st .ck{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.35}
+.read .sl{display:none}
+.read.st .sl{display:inline;color:#d98a8a;font-weight:700}
+.read.st .rl .en{line-height:2.6}
+.read.st .ck{position:relative;display:inline}
 .read.st .ct{border-bottom:1.5px solid var(--dark);padding:0 2px}
-.read.st .cl{display:block;font-size:12px;color:var(--dark);font-weight:700;line-height:1.2}
+.read.st .ck{white-space:nowrap}
+.read.st .cl{display:block;position:absolute;left:0;right:0;top:100%;margin-top:3px;text-align:center;font-size:12px;color:var(--dark);font-weight:700;line-height:1;white-space:nowrap}
 .read.st .ck.sub .ct{border-bottom-style:dashed}
 .read.st .ck.sub .cl{font-weight:400}
 .opts.trs button{text-align:left;font-size:16px;line-height:1.45}
@@ -277,7 +282,21 @@ function subMenu(title, list) {
 // 전체 읽기
 function readAll() {
   const r = st.range, name = RANGES.find(x => x.key === r).name;
-  const chunks = tk => tk.map((x, i) => (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
+  // 끊어읽기: 앞 덩어리와 지금 덩어리 사이에 / 를 넣을지
+  const cut = (tk, i) => {
+    let j = i - 1, comma = false;
+    while (j >= 0 && !tk[j][1]) { if (/,/.test(tk[j][0])) comma = true; if (/[.!?]/.test(tk[j][0])) return false; j--; }
+    if (j < 0) return false;
+    const p = tk[j][1], c = tk[i][1], ps = p.includes("′"), cs = c.includes("′");
+    const pb = p.replace("′", ""), cb = c.replace("′", "");
+    if (comma) return true;
+    if (cb === "M" || pb === "M" || c === "동격") return true;
+    if (ps !== cs) return true;
+    if (pb === "S" && cb === "V" && tk[j][0].split(" ").length >= 3) return true;
+    if (pb === "가S" || cb === "진S") return true;
+    return false;
+  };
+  const chunks = tk => tk.map((x, i) => (x[1] && cut(tk, i) ? `<span class="sl"> /</span>` : "") + (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
   const line = (sp, tk, ko) => `<div class="rl"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div>`;
   let body = "";
   if (r === "d7") body = D.d7.map(g => `<h3>${esc(g.name)}</h3>${g.lines.map(l => line(l.sp, l.tk, l.ko)).join("")}`).join("");
