@@ -459,9 +459,7 @@ const SS = [];
 const LS = "C09";
 const add = (sec, html, cls="") => SS.push({m:{ls:LS}, sec, html, cls:"bk "+cls});
 /* 쪽 아래: 짝수 쪽은 왼쪽, 홀수 쪽은 오른쪽 + 챕터 탭 */
-const FTp = p => { const n = parseInt(String(p)); return n%2===0
-  ? `<div class="bf l"><b>${p}</b>중학영문법 3800제 - 2학년</div>`
-  : `<div class="bf r">CHAPTER 9 _ 분사<b>${p}</b></div><div class="cht">CH<br><b>9</b><br>분<br>사</div>`; };
+const FTp = p => `<div class="bf r">CHAPTER 9 _ 분사<b>${p}</b></div><div class="cht">CH<br><b>9</b><br>분<br>사</div>`;
 const PG = (inner, p) => `<div class="pg2">${inner}</div>${FTp(p)}`;
 const hP = (n, t, tip="") => `<div class="hp"><span class="pn">PSS ${n}</span><span class="pt2">${t}</span><span class="ptip nqb" onclick="">${tip?`<b>[ Plus Tip ]</b> <span class="vb">${tip}</span>`:""}</span><span class="pss">PROBLEM<br>SOLVING<br>SKILL</span></div>`;
 const hS = (n, t) => `<div class="hs"><span>PSS ${n}</span>${t}</div>`;
