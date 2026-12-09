@@ -375,12 +375,12 @@ body{background:#3a3a3a}
 /* 문제 */
 .qw{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;column-gap:30px;align-items:center}
 .qw.full{grid-template-columns:1fr}
-.ql{display:flex;flex-direction:column;gap:12px}
-.qi2{display:grid;grid-template-columns:46px 1fr;font-size:23px;line-height:1.5}
-.qi2 .qn{color:#0eb15e;font-weight:800;font-size:23px}
-.qi2.r3{grid-template-columns:46px 1fr 250px}
-.qi2.r2{grid-template-columns:46px 1fr 110px}
-.ql.t8{gap:6px}.ql.t8 .qi2{font-size:21px}
+.ql{display:flex;flex-direction:column;gap:.5em;font-size:23px}
+.qi2{display:grid;grid-template-columns:2em 1fr;font-size:1em;line-height:1.45}
+.qi2 .qn{color:#0eb15e;font-weight:800;font-size:1em}
+.qi2.r3{grid-template-columns:2em 1fr 10.5em}
+.qi2.r2{grid-template-columns:2em 1fr 4.8em}
+.ql.t8{gap:.3em;font-size:21px}
 .qi2 .sub2{margin-top:2px}
 .bogi{display:grid;grid-template-columns:70px 1fr;background:#fffbd5;padding:10px 16px;font-size:21px;line-height:1.6;margin-bottom:4px}
 .bogi .bl{color:#231f20;border-right:1px solid #d9cf9c;margin-right:18px;letter-spacing:.4em}
@@ -426,9 +426,13 @@ s{text-decoration-color:#ef4b50;text-decoration-thickness:2.5px}
 
 
 .kb{display:inline-block;vertical-align:middle;margin-left:6px;padding:0 3px;border:1px solid #9cbcf0;border-radius:3px;background:#fff;color:#1f6fe5;font:700 11px Body,sans-serif;line-height:1.3;cursor:pointer}.kb.on{background:#e8f0fd}
-.kt.pop{font-size:17px;margin:2px 0 0}@media screen{.kt.pop:not(.open){display:none}}
+.kt.pop{font-size:.74em;margin:0}@media screen{.kt.pop:not(.open){display:none}}
 @media print{.kb{display:none}}
 
+
+
+.ql .b{min-width:5em}.ql .b.m{min-width:13em}.ql .b.s{min-width:2.4em}.ql .b.s2{min-width:6.5em}
+.qw{column-gap:24px}.hq{margin-bottom:4px}
 
 
 .bk .pg{display:none}
@@ -705,6 +709,23 @@ document.addEventListener("click", e=>{
   const b = e.target.closest(".kb"); if(!b) return;
   const on = b._kt.classList.toggle("open"); b.classList.toggle("on", on);
 }, true);
+
+/* 문제 장: 빈 곳이 없도록 글씨를 칸에 맞게 키움 (해석 하나 열 자리는 남김) */
+function fitQ(){
+  slides.forEach(s=>{
+    const w = s.querySelector(".qw"), l = w && w.querySelector(".ql"); if(!l) return;
+    const was = s.classList.contains("on"); s.classList.add("on");
+    const base = l.classList.contains("t8") ? 21 : 23;
+    const fits = () => { const H = w.clientHeight, W = w.clientWidth; return l.scrollHeight <= H - 46 && l.scrollWidth <= l.clientWidth + 1 && w.scrollWidth <= W + 1; };
+    let lo = base, hi = 34;
+    l.style.fontSize = lo + "px"; if(!fits()){ hi = lo; lo = 16; }
+    while(hi - lo > .5){ const m = (lo + hi)/2; l.style.fontSize = m + "px"; if(fits()) lo = m; else hi = m; }
+    l.style.fontSize = lo + "px";
+    if(!was) s.classList.remove("on");
+  });
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>setTimeout(fitQ, 0));
+addEventListener("load", ()=>setTimeout(fitQ, 50));
 
 /* ---------- 화면 ---------- */
 const stage = document.getElementById("stage");
