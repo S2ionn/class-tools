@@ -119,6 +119,7 @@ body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font
 .c1{background:#f0e8ef;color:#4C5372}.c2{background:#e8e9f1;color:#4C5372}.c3{background:#eadcea;color:#6a5a78}.c4{background:#dfe2ec;color:#4C5372}.c5{background:#eadcea;color:#6a5a78}
 .tbl sup{font-size:12px;margin-right:1px}
 .tbl .b{min-width:96px}
+.tbl .c.nest{padding:0;display:grid}.tbl .nr{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}.tbl .nr.full{display:block;border-top:0;padding:8px 20px}.tbl .nh{display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;padding:6px}.tbl .nc{padding:8px 20px}
 .tbl .ar{display:block;text-align:center;line-height:.6;font-size:18px}
 
 
@@ -134,6 +135,7 @@ body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font
 .pan .lb.o{background:var(--teal)}
 .pan .ko{display:block;color:#5a6080;margin-top:4px}
 .pan u{text-decoration:underline dotted var(--red);text-underline-offset:4px;text-decoration-thickness:2px}
+.pan .tbl .nr{grid-template-columns:72px 1fr}.pan .tbl .nh{font-size:15px;padding:4px}.pan .tbl .nc{font-size:17px;line-height:1.55;padding:5px 10px}.pan .tbl .nr.full{padding:5px 10px;font-size:17px;line-height:1.55}.pan .tbl .r3 .c{font-size:16px}
 .pan .tbl{margin-top:6px;gap:5px}
 .pan .tbl .r{grid-template-columns:120px 1fr}
 .pan .tbl .h{font-size:16px;padding:6px}
@@ -338,9 +340,7 @@ const EX = {
  "R06-3": `(1) 빠른 생활 방식은 한 가지 일 위에 또 다른 일을 더해 여러 가지 일을 동시에 하도록 만든다.${KO2(HS("(1) 빠른 생활 방식은 우리가 일을 한 가지씩 하게 만든다.<br>(2) 빨래하는 동안 통화를 하는 것은 많은 시간을 절약하는 데 도움이 되지 않는다."))}`,
  "R06-4": `${HS("")}<div class="tbl">
     <div class="r"><div class="h c5">문제점</div><div class="c">사람들은 (1) <u>멀티태스킹</u>이 시간을 절약해 준다고 잘못 생각한다.</div></div>
-    <div class="r"><div class="h c4">조언</div><div class="c">지금 하고 있는 일에 당신의 (2) <u>모든</u> 집중을 쏟아라.</div></div>
-    <div class="r"><div class="h c2">빨래</div><div class="c">물소리를 (3) <u>듣고</u> 옷을 (4) <u>느껴라</u>.</div></div>
-    <div class="r"><div class="h c2">일</div><div class="c">더 나은 그리고 (6) <u>더 빠른</u> 결과를 얻기 위해 (5) <u>한 가지</u> 일에 집중하라.</div></div></div>`,
+    <div class="r"><div class="h c4">조언</div><div class="c nest"><div class="nr full">지금 하고 있는 일에 당신의 (2) <u>모든</u> 집중을 쏟아라.</div><div class="nr"><div class="nh c2">빨래</div><div class="nc">물소리를 (3) <u>듣고</u> 옷을 (4) <u>느껴라</u>.</div></div><div class="nr"><div class="nh c2">일</div><div class="nc">더 나은 그리고 (6) <u>더 빠른</u> 결과를 얻기 위해 (5) <u>한 가지</u> 일에 집중하라.</div></div></div></div></div>`,
  "R07-1": "행동을 바꾸려고 노력하는 친구를 격려할 때에는 결과에 대해서만 이야기하기보다는 변화의 과정에 초점을 맞춰 대화해야 한다는 내용이므로, 필자가 주장하는 바로 가장 적절한 것은 ⑤이다.",
  "R07-2": `변화하려고 노력하는 친구와 변화의 과정에 대해 대화를 나누면 친구는 변화를 계속해 나갈 수 있는 격려를 받을 수 있다고 했다.${KO2(HS("<u>과정에 대해 질문함으로써 타인을 격려하는</u> 방법"))}`,
  "R07-3": `${HS("(1) 결과에 대한 긍정적인 피드백은 큰 격려가 될 수 있다.<br>(2) 너는 친구에게 다이어트를 위해 무엇을 먹어야 하는지나 어떻게 운동해야 하는지에 대해 묻지 말아야 한다.")}`,
@@ -517,9 +517,7 @@ add("R06","문제 4",`<div class="qs">
     <div class="tx">윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R06-4")}
       <div class="tbl">
         <div class="r"><div class="h c5">Problem</div><div class="c">People mistakenly believe that <sup>(1)</sup>${b("multitasking")} saves time.</div></div>
-        <div class="r"><div class="h c4">Advice</div><div class="c">Put your <sup>(2)</sup>${b("whole")} focus on what you’re doing now.</div></div>
-        <div class="r"><div class="h c2">Laundry</div><div class="c"><sup>(3)</sup>${b("Listen")} to the water and <sup>(4)</sup>${b("feel")} the clothes.</div></div>
-        <div class="r"><div class="h c2">Work</div><div class="c">Focus on <sup>(5)</sup>${b("one")} task to get better and <sup>(6)</sup>${b("faster")} results.</div></div>
+        <div class="r"><div class="h c4">Advice</div><div class="c nest"><div class="nr full">Put your <sup>(2)</sup>${b("whole")} focus on what you’re doing now.</div><div class="nr"><div class="nh c2">Laundry</div><div class="nc"><sup>(3)</sup>${b("Listen")} to the water and <sup>(4)</sup>${b("feel")} the clothes.</div></div><div class="nr"><div class="nh c2">Work</div><div class="nc">Focus on <sup>(5)</sup>${b("one")} task to get better and <sup>(6)</sup>${b("faster")} results.</div></div></div></div>
       </div></div></div></div>${FT}<div class="bp">24</div>`);
 
 const W6 = [
@@ -577,7 +575,7 @@ add("R07","문제 4",`<div class="qs">
     <div class="tx">윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오. ${exb("R07-4")}
       <div class="flow">
         <div class="fw c2">You meet a friend who is losing <sup>(1)</sup>${b("weight")}.</div>
-        <div class="f2"><div><div class="fh c4">Outcome</div><div class="fc">Tell her that she <sup>(2)</sup>${b("looks great","m")}.</div></div>
+        <div class="f2"><div><div class="fh c4">Outcome</div><div class="fc">Tell her that she <sup>(2)</sup>${b("looks")} ${b("great")}.</div></div>
           <div><div class="fh c1">Process</div><div class="fc"><sup>(3)</sup>${b("Ask")} her what she is doing to be successful.</div></div></div>
         <div class="fw c3">Talking about the <sup>(4)</sup>${b("process")} rather than the <sup>(5)</sup>${b("outcome")} encourages her to keep changing.</div>
       </div></div></div></div>${FT}<div class="bp">26</div>`);
