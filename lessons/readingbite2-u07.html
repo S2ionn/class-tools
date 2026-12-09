@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리딩바이트2 Unit 07 목적·심경 변화 파악하기</title>
+<style>
+@font-face{font-family:"Title";font-weight:100 900;font-display:swap;src:local("Cafe24SsurroundOTF"),local("카페24 써라운드 OTF"),url("https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:100 500;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hyemin";font-weight:600 900;font-display:swap;src:local("IM혜민 Bold"),local("IM_Hyemin-Bold"),url("https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:100 500;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF R"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2") format("woff2")}
+@font-face{font-family:"Body";font-weight:600 900;font-display:swap;src:local("Hakgyoansim Dunggeunmiso TTF B"),url("https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2") format("woff2")}
+:root{
+  --ink:#2f3448; --sub:#7d8199; --line:#e3e1ea; --paper:#FFFDF6; --bg:#2a2d3d;
+  --navy:#6f7296; --brown:#6f7296; --yel:#E2D4E0; --yel2:#efe7f0; --red:#c05a7a;
+  --green:#7C7E9D; --teal:#8a8fb0; --tealbg:#e4e6ef; --purple:#4C5372; --purplebg:#ece4ee;
+  --dot:#6f7296; --pop:#f1ecf3; --cream:#f0eef5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:Hyemin,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{display:none;position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.slide.on{display:block}
+.ft{position:absolute;left:28px;bottom:14px;font-size:13px;color:#8f93aa}
+.ft b{color:#3e4560;font-weight:700}
+.pg{position:absolute;left:250px;bottom:14px;font-size:13px;color:#8f93aa;font-variant-numeric:tabular-nums}
+.bp{position:absolute;right:28px;top:20px;font:700 20px Hyemin,sans-serif;color:#3e4560}
+
+/* 표지 */
+.cover{background:#FFFDF6}
+.cover .side{position:absolute;right:0;top:0;bottom:0;width:430px;background:#7C7E9D;color:#fff;padding:64px 56px}
+.cover .side .pt{font:400 26px Title,sans-serif;color:#E2D4E0;letter-spacing:.04em}
+.cover .side .pt b{font-weight:400;font-size:64px;display:block;line-height:1;margin-top:6px}
+.cover .side h2{font:400 44px/1.25 Title,sans-serif;margin-top:28px}
+.cover .side ol{list-style:none;position:absolute;left:56px;right:56px;bottom:120px;border-top:1.5px solid rgba(255,255,255,.45)}
+.cover .side li{display:flex;justify-content:space-between;font:700 19px/1 Hyemin,sans-serif;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.cover .side li.on{color:#E2D4E0}
+.cover .main{position:absolute;left:96px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+.cover .bk{font:700 20px Hyemin,sans-serif;color:#8f93aa;letter-spacing:.02em}
+.cover .un{font:400 34px Title,sans-serif;color:#949AB1;margin-top:46px}
+.cover h1{font:400 92px/1.1 Title,sans-serif;color:#4C5372;margin-top:6px}
+.cover .rule{width:72px;height:6px;background:#E2D4E0;border-radius:3px;margin:30px 0 26px}
+.cover .rd3{display:flex;gap:10px}
+.cover .rd3 span{font:700 18px Hyemin,sans-serif;color:#4C5372;background:#E2D4E0;border-radius:999px;padding:7px 18px}
+
+/* PART 소개 */
+.intro{background:#f3eef4;padding:56px 90px}
+.intro .q3{display:grid;gap:26px;max-width:880px}
+.intro h3{display:inline-block;font:900 25px Hyemin,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:4px 26px;margin-bottom:10px}
+.intro p,.intro li{font-size:21px;line-height:1.6;color:var(--ink)}
+.intro ul{list-style:none;display:grid;gap:4px}
+.intro li{padding-left:30px;position:relative}
+.intro li::before{content:"";position:absolute;left:4px;top:10px;width:13px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.intro .types{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:6px 0 0 30px;max-width:520px}
+.intro .types b{font-size:21px;color:var(--ink)}
+.intro .types s{border-bottom:2px dotted #b9bdd0;text-decoration:none;height:0}
+.intro .types span{font:700 15px Hyemin,sans-serif;color:#fff;background:var(--brown);padding:3px 18px 3px 12px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.intro .types span em{color:var(--yel);font-style:normal}
+
+/* 본문(READING) */
+.rd{display:grid;grid-template-columns:240px 1fr;height:100%}
+.rd .side{background:var(--cream);border-right:1px solid var(--line);padding:34px 22px 0 34px;position:relative}
+.tagR{font:400 20px Title,sans-serif;color:var(--navy);background:var(--yel);border-radius:999px;padding:3px 14px;display:inline-block}
+.bigN{font:900 120px/1 Title,sans-serif;color:var(--navy);margin-top:6px}
+.bigN span{color:#fff;-webkit-text-stroke:0}
+.gichul{display:inline-block;margin-top:14px;font:700 14px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:4px 12px}
+.hash{margin-top:34px}
+.hash h4{font:900 16px Hyemin,sans-serif;color:var(--navy)}
+.hash h4 span{background:var(--yel2);padding:0 3px}
+.hash div{border-bottom:2px dashed #949AB1;height:44px;line-height:52px;font-size:17px;color:#8f93aa}
+.hash p{font:400 14px Hyemin,sans-serif;color:#6a6f8e;margin-top:8px;line-height:1.5}
+.hash .q{margin-top:12px}
+.rd .main{padding:30px 50px 40px 40px}
+.psg{font-size:24px;line-height:2;color:var(--ink);text-align:justify}
+.nm{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--dot);color:#fff;font:700 11px Hyemin,sans-serif;align-items:center;justify-content:center;vertical-align:11px;margin:0 3px 0 6px}
+.nm:first-child{margin-left:0}
+.psg.one{text-align:left;display:grid;gap:0}
+.psg.one .ps1{position:relative;padding-left:34px;line-height:1.5;padding:4px 0 5px 36px;border-bottom:1px solid #ebe8f0}
+.psg.one .ps1:last-child{border-bottom:0}
+.psg.one .ps1 .nm{position:absolute;left:0;top:calc(4px + .38em);margin:0;width:22px;height:22px;font-size:12px;vertical-align:0}
+.rd{position:relative}
+.fn{position:absolute;left:34px;bottom:48px;text-align:left!important;font-size:15px;color:#5a6080;margin-top:6px}
+
+/* 문제 */
+.qs{padding:40px 70px 40px 70px;display:grid;gap:30px;align-content:start}
+.qi{display:grid;grid-template-columns:56px 1fr;column-gap:10px}
+.qi .no{font:900 40px/1 Hyemin,sans-serif;color:var(--navy);text-align:center}
+.qi .bdg{display:block;margin:6px auto 0;width:40px;font:700 13px/1.2 Hyemin,sans-serif;color:#fff;text-align:center;padding:5px 2px;border-radius:6px 6px 14px 14px}
+.bdg.g{background:var(--green)}.bdg.r{background:var(--red)}
+.qi .tag2{display:block;font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px;width:max-content;margin:0 auto 4px}
+.qi .tx{font-size:23px;line-height:1.55;padding-top:4px}
+.qi .tx u{text-underline-offset:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;margin-top:10px;font-size:22px;font-family:Hyemin,sans-serif}
+.opts.one{grid-template-columns:1fr}
+.opts.en{font-family:Hyemin,sans-serif;font-size:23px}
+.ln{margin-top:10px;font-size:23px}
+.wd{text-align:right;font-size:22px;margin-top:4px}
+
+/* 정답 가리기 */
+.q{cursor:pointer}
+.q i{font-style:normal;visibility:hidden;color:#e0262f;font-weight:700}
+.q.open i{visibility:visible}
+.b{display:inline-block;min-width:110px;border-bottom:1.5px solid var(--navy);text-align:center;padding:0 6px;line-height:1.25}
+.b.w{min-width:520px}.b.m{min-width:260px}.b.s{min-width:70px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-left:14px;vertical-align:2px}
+.chip b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--navy);border-radius:5px;padding:2px 8px}
+.chip.open b{background:#e0262f}
+.chip i{font-size:20px}
+.ok{display:inline-flex;width:1.2em;height:1.2em;align-items:center;justify-content:center;border-radius:50%;vertical-align:-.12em;margin:0 .04em;text-indent:0}
+.slide:has(.chip.open) .ok{color:#e0262f;font-weight:900;box-shadow:0 0 0 2.5px #e0262f;background:#fff0f0}
+@media print{.ok{color:#e0262f;box-shadow:0 0 0 2.5px #e0262f}}
+
+/* 구조 이해 표 */
+.tbl{display:grid;gap:8px;margin-top:12px}
+.tbl .r{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);background:#fff;border-radius:6px;overflow:hidden}
+.tbl .h{display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:8px;line-height:1.3}
+.tbl .c{padding:12px 20px;font-size:22px;line-height:1.8}
+.c1{background:#f0e8ef;color:#4C5372}.c2{background:#e8e9f1;color:#4C5372}.c3{background:#eadcea;color:#6a5a78}.c4{background:#dfe2ec;color:#4C5372}.c5{background:#eadcea;color:#6a5a78}
+.tbl sup{font-size:12px;margin-right:1px}
+.tbl .b{min-width:96px}
+.tbl .ar{display:block;text-align:center;line-height:.6;font-size:18px}
+
+
+/* 번호별 해설 */
+.exq{display:inline-flex;margin-left:8px;vertical-align:2px}
+.exq>b{font:700 13px Hyemin,sans-serif;color:#fff;background:var(--teal);border-radius:5px;padding:2px 8px}
+.exq.open>b{background:var(--red)}
+.exq .pan{display:none;position:fixed;right:36px;top:92px;width:620px;max-height:560px;overflow:auto;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:12px 20px 14px;z-index:3;font:700 19px/1.6 Hyemin,sans-serif;color:var(--ink);text-align:left;text-indent:0;white-space:normal}
+.exq.lo .pan{top:auto;bottom:56px}
+.exq.open .pan{display:block}
+.pan .pt{display:block;font:700 16px Hyemin,sans-serif;color:var(--red);margin-bottom:4px}
+.pan .lb{display:inline-block;font:700 14px/1.5 Hyemin,sans-serif;color:#fff;background:var(--purple);border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.pan .lb.o{background:var(--teal)}
+.pan .ko{display:block;color:#5a6080;margin-top:4px}
+.pan u{text-decoration:underline dotted var(--red);text-underline-offset:4px;text-decoration-thickness:2px}
+.pan .tbl{margin-top:6px;gap:5px}
+.pan .tbl .r{grid-template-columns:120px 1fr}
+.pan .tbl .h{font-size:16px;padding:6px}
+.pan .tbl .c{font-size:17px;line-height:1.6;padding:6px 12px}
+
+
+/* Unit 02 추가 */
+.qs.tight .tbl .c{font-size:20.5px;line-height:1.6;padding:7px 18px}
+.qs.tight .tbl{gap:6px}
+.cover .rd3{flex-wrap:wrap;max-width:600px}
+.cover .rd3 span{white-space:nowrap}
+.tbl .tth{text-align:center;font-size:21px;padding:8px;border-radius:6px;background:#dfe2ec;color:#4C5372;font-weight:700}
+.bxq{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 20px;font-size:23px;line-height:1.8;background:#fff}
+.flow{display:grid;gap:8px;margin-top:12px}
+.flow .fw{text-align:center;border-radius:10px;padding:10px 16px;font-size:22px;line-height:1.7}
+.flow .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flow .fh{text-align:center;border-radius:10px 10px 0 0;padding:6px;font-size:21px}
+.flow .fc{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;font-size:22px;line-height:1.7;background:#fff;text-align:center}
+.sen .nm.in{position:static;display:inline-flex;vertical-align:.35em;margin:0 6px 0 12px}
+.bk1{display:inline-block;font-size:15px;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;vertical-align:2px}
+.bogi{margin:12px 0 0 46px;border:1.5px dashed #b9bdd0;border-radius:12px;padding:8px 20px;display:flex;justify-content:space-around;font-size:22px}
+.sb{position:absolute;left:90px;right:90px;top:80px;border-left:4px solid #7C7E9D;padding:6px 0 6px 32px}
+.sbh{display:flex;align-items:center;gap:18px;font:700 26px Hyemin,sans-serif;color:var(--ink);margin-bottom:22px}
+.sbh span{font:400 26px Title,sans-serif;color:#fff;background:#7C7E9D;border-radius:14px 14px 0 0;padding:6px 22px 4px}
+.sbh span b{font-weight:400;color:#E2D4E0}
+.sb p{font-size:23px;line-height:1.95;text-align:justify}
+
+.mt{display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:start}
+.mtr{display:grid;gap:14px;margin-top:8px}
+.mtr span{border:1.5px solid #e2d4e0;border-radius:10px;padding:10px 16px;font-size:22px;text-align:center;background:#fff}
+.flow .fc{text-align:left}
+/* Read Closely */
+.rch{position:absolute;left:0;top:24px;right:40px;height:88px}
+.rch .tab{position:absolute;left:0;top:0;z-index:2;width:262px;height:88px;background:#4C5372;border-radius:0 44px 44px 0;box-shadow:6px 0 0 var(--paper);padding:10px 0 0 48px;font:400 30px/1 Title,sans-serif;color:#fff}
+.rch .tab span{display:block;color:#E2D4E0}
+.rch .tab span+span{color:#fff;margin-top:3px;font-size:34px}
+.rch .ins{position:absolute;left:200px;right:0;top:16px;z-index:1;height:56px;background:#ece6f0;color:#3e4560;border-radius:28px;font:700 20px Hyemin,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding-right:30px;gap:2px}
+.wv{text-decoration:underline wavy var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.bx{border:1.5px solid var(--red);border-radius:7px;padding:0 4px}
+.red{color:var(--red)}
+.rc{position:absolute;left:0;right:0;top:128px;bottom:56px;display:grid;grid-template-columns:1fr 250px;column-gap:30px;padding:0 40px 0 76px}
+.rc .ss{display:flex;flex-direction:column;gap:2px}
+.sen{font:700 28px/1.45 Hyemin,sans-serif;color:var(--ink);position:relative;padding-left:4px}
+.sen .nm{position:absolute;left:-32px;top:.32em;margin:0;width:24px;height:24px;font-size:13px;background:#7C7E9D}
+.wl{height:34px;border-bottom:1.5px dashed #d8d3e3}
+.wls{position:relative}
+.wls .ko,.wls .kx{position:absolute;left:4px;right:0;top:4px;font:700 18px/34px Hyemin,sans-serif;color:var(--red)}
+.wls .ko .sl{color:#b9bdd0;margin:0 .15em}
+.wls .kx{display:none}
+.hideKo .wls .ko{visibility:hidden}
+.hideKo .wls .kx{display:block}
+.hl{background:var(--tealbg);padding:0 2px}
+.hp{background:var(--purplebg);padding:0 2px}
+.tip{font:500 16px/1.6 Hyemin,sans-serif;color:#3e4560;margin:8px 0 6px;padding:9px 16px;background:#f3eef4;border:1px solid #e2d4e0;border-radius:12px}
+.tip .lb{display:inline-block;font:700 15px Hyemin,sans-serif;color:#fff;border-radius:999px;padding:0 10px;margin-right:8px}
+.tip .lb.p{background:#4C5372}.tip .lb.t{background:#7C7E9D}
+.tip .ex{padding-left:18px;position:relative}
+.tip .ex::before{content:"";position:absolute;left:5px;top:11px;width:5px;height:5px;border-radius:50%;background:#6a6f8e}
+.tip u{text-underline-offset:4px;text-decoration-color:#8f93aa}
+.wds{background:#f3eef4;border-radius:16px;padding:14px 16px 12px;align-self:start;max-height:100%;overflow:hidden}
+.wds:empty{display:none}
+.wds h5{display:block;font:400 20px Title,sans-serif;color:#4C5372;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #E2D4E0}
+.wds ul{list-style:none;display:grid;gap:0}
+.wds li{font-size:16.5px;line-height:1.35;color:#5a6080;padding:4px 0;border-bottom:1px dashed #e2d4e0}
+.wds li:last-child{border-bottom:0}
+.wds li b{color:#2f3448;font-weight:700;margin-right:4px}
+.wds li em{font-style:italic;color:#2f3448;margin-right:3px}
+.ps{display:inline-flex;width:17px;height:17px;border:0;background:#949AB1;color:#fff!important;border-radius:50%;font-size:10.5px;align-items:center;justify-content:center;vertical-align:1px;margin-right:3px;color:#5a6080}
+
+/* Memory POP */
+.mph{position:absolute;left:0;top:30px;height:62px;width:420px;background:var(--navy);border-radius:0 14px 14px 0;font:400 38px/62px Title,sans-serif;color:#fff;padding-left:100px}
+.mph span{color:var(--yel)}
+.mph .pop{position:absolute;right:-56px;top:-14px;width:84px;height:62px;border:3px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);font-size:22px;line-height:56px;text-align:center}
+.mp{position:absolute;left:0;right:0;top:122px;bottom:40px;padding:0 90px;display:grid;gap:26px;align-content:start}
+.mq h4{display:flex;gap:14px;font:700 23px Hyemin,sans-serif;align-items:baseline}
+.mq h4 .no{font:900 32px/1 Title,sans-serif;color:var(--red)}
+.mq ol{list-style:none;padding-left:46px;display:grid;gap:12px;margin-top:14px}
+.mq li{font-size:23px;line-height:1.55}
+.mq li .ko{display:block}
+.mq li .en{display:block;padding-left:28px}
+.mq u{text-underline-offset:4px}
+.pinkbg{position:absolute;inset:0;background:var(--pop)}
+.su{position:absolute;right:120px;top:26px;background:var(--navy);color:#fff;border-radius:12px;padding:6px 18px;font:400 22px/1.15 Title,sans-serif;text-align:center}
+.su span{color:var(--yel);display:block}
+.ab{position:absolute;left:90px;right:90px;top:96px;display:grid;gap:12px}
+.ab h4{display:flex;gap:14px;align-items:center;font:700 22px Hyemin,sans-serif}
+.ab h4 .c{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;font:900 26px Hyemin,sans-serif;align-items:center;justify-content:center}
+.ab p{font-size:22px;line-height:1.95;text-indent:1em;text-align:justify}
+.ab u{text-underline-offset:5px}
+
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;width:1280px;height:720px}
+  .q i{visibility:visible}
+  .exq{display:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+.dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;vertical-align:4px;margin-right:8px}
+
+/* 워크북, 중요 문법 */
+.wbL{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;background:var(--purple);color:#fff;font:400 21px/1 Title,sans-serif;margin-right:12px}
+.wba{position:absolute;left:90px;right:90px;top:134px;display:grid;grid-auto-flow:column;column-gap:64px}
+.wr{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.3;padding:7px 0;border-bottom:1px dashed var(--line)}
+.wr .wn{font:900 17px Hyemin,sans-serif;color:var(--navy);width:26px;flex:none}
+.wr .ww{width:196px;flex:none;font-weight:700}
+.wr .ps{margin:0;flex:none}
+.wr .ps0{display:inline-block;width:17px;flex:none}
+.wr .b{flex:1;min-width:0;text-align:left;font-size:19px;line-height:1.3}
+.wbb{position:absolute;left:84px;right:84px;top:126px;display:grid;gap:12px}
+.wq{display:grid;grid-template-columns:40px 1fr;column-gap:6px}
+.wq .wn{font:900 21px/1.45 Hyemin,sans-serif;color:var(--navy)}
+.wk{font-size:21px;line-height:1.45}
+.wc{font-size:19px;line-height:1.45;color:var(--sub)}
+.wl2{display:flex;gap:8px;font-size:21px;line-height:1.45;margin-top:2px}
+.wl2 .b{flex:1;min-width:0;text-align:left}
+.wbb.six{gap:7px}.wbb.six .wk,.wbb.six .wl2{font-size:19.5px}.wbb.six .wc{font-size:17.5px}
+.gr{position:absolute;left:80px;right:80px;top:128px;display:grid}
+.gi{display:grid;grid-template-columns:240px 1fr;column-gap:20px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gi:last-child{border-bottom:0}
+.gn{grid-row:span 2;font:900 19px/1.4 Hyemin,sans-serif;color:var(--purple)}
+.gs{font-size:19.5px;line-height:1.5}
+.gs .nm{vertical-align:2px;margin-right:5px}
+.gk{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ge{font-size:16.5px;line-height:1.5;color:var(--sub);margin-top:1px}
+/* 본문 끊어 읽기 */
+/* 본문 끊어 읽기: 문장을 누르면 / 표시 */
+.ck .cs{display:none;color:var(--red);font-weight:700;margin-right:.3em}
+.ck .cs.n{margin-left:.3em}
+.ck.open .cs,.ckall .cs{display:inline}
+@media print{.ck .cs{display:inline}}
+/* Unit 06: 안내문, 도표 */
+.ntt{font:700 26px Hyemin,sans-serif;color:var(--navy);text-align:center;margin:-6px 0 6px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.nh{display:inline-block;font:700 .8em Hyemin,sans-serif;color:#fff;background:#7C7E9D;border-radius:5px;padding:0 8px;margin-right:8px;vertical-align:.08em;line-height:1.45}
+.psg .nm.in{display:inline-flex;margin:0 4px 0 8px}
+.rd .main.gx{padding-top:22px}
+.chart{margin:0 0 8px;font-family:Hyemin,sans-serif}
+.chart .xct{font-weight:700;font-size:18px;color:var(--ink);text-align:center;margin-bottom:4px}
+.c19 .xhb{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;width:600px;margin:0 auto;font-size:15px}
+.c19 .xlab{text-align:right;color:var(--ink);line-height:19px}
+.c19 .xbw{display:flex;align-items:center;gap:8px;border-left:1.5px solid #666;height:19px}
+.c19 .xbar{height:13px;background:#a9b8ee}
+.c19 .v{color:var(--ink)}
+.c20 .xlg{display:flex;justify-content:center;gap:18px;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.c20 .xlg i{display:inline-block;width:16px;height:11px;border:1px solid #7c86b5;margin-right:5px;vertical-align:-1px}
+.c20 .f{background:#c4cdf3}.c20 .n{background:#f6c6bf}.c20 .g{background:#d4e8c6}
+.c20 .xsb{display:grid;grid-template-columns:80px 600px;column-gap:10px;row-gap:6px;justify-content:center;font-size:15px}
+.c20 .xlab{text-align:right;line-height:23px;color:var(--ink)}
+.c20 .xstk{position:relative;display:flex;height:23px;border:1px solid #7c86b5}
+.c20 .xstk>span{display:flex;align-items:center;justify-content:center;color:var(--ink);border-right:1px solid #7c86b5}
+.c20 .xstk>span:last-of-type{border-right:0}
+.c20 .xstk .xsm{position:absolute;top:100%;transform:translateX(-50%);font-size:12px;border:0!important;background:none;line-height:14px}
+.c20 .xax{position:relative;height:30px;font-size:13px;color:#555;margin-top:6px}
+.c20 .xax span{position:absolute;top:0;transform:translateX(-50%)}
+.c20 .xax .xpc{left:auto!important;right:0;top:15px;transform:none}
+.opts.o3{grid-template-columns:repeat(3,1fr)}
+.nbox{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:8px 22px;margin-top:6px}
+.nbox .nt{font-weight:700;text-align:center;margin-bottom:2px}
+.nbox p{margin:0 0 2px}
+.pg{left:292px}
+.nbox p{text-indent:0!important}
+.sb{top:50%;transform:translateY(-50%)}
+/* Unit 07: 편지글, 흐름도 */
+.mail{border:1.5px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.mail .mbar{height:14px;background:#e9e8ef;border-bottom:1px solid var(--line)}
+.psg.ltr{padding:10px 26px 12px;text-align:left}
+.mail .psg.one .ps1{border-bottom-color:#f0eef3}
+.tbl .rr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbl .rr .r{grid-template-columns:130px 1fr}
+.flow.vf{gap:2px}
+.flow .ar{display:block;text-align:center;line-height:1;font-size:18px;color:var(--ink)}
+.g22{display:grid;grid-template-columns:1fr 34px 1fr;margin-top:12px;row-gap:2px}
+.g22 .gb{border-radius:10px;padding:10px 18px;font-size:22px;line-height:1.7;display:flex;align-items:center}
+.g22 .ga{display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+.g22 .ga.d{font-size:18px;line-height:1}
+.pan .g22{margin-top:6px}
+.pan .g22 .gb{font-size:17px;padding:6px 10px;line-height:1.6}
+.pan .flow{margin-top:6px}
+.pan .flow .fw{font-size:17px;padding:6px 10px;line-height:1.6}
+.pan .tbl .rr .r{grid-template-columns:84px 1fr}
+.rd .fn{left:280px}
+</style>
+</head>
+<body class="hideKo">
+<div id="stage"></div>
+<div id="ui"></div>
+<script>
+/* ---------- 슬라이드 내용 ---------- */
+const FT = `<div class="ft">PART 3_<b>Unit 07</b> 목적·심경 변화 파악하기</div>`;
+const nm = n => `<span class="nm">${n}</span>&#8288;`;
+const b = (ans, cls="") => `<span class="q b ${cls}"><i>${ans}</i></span>`;
+const chip = ans => `<span class="q chip"><b>정답</b><i>${ans}</i></span>`;
+const ps = c => `<span class="ps">${c}</span>`;
+const W = (w, pos, m, cf) => `<li>${cf?"<em>cf.</em>":""}<b>${w}</b>${pos?ps(pos):""}${m}</li>`;
+const lines = k => `<div class="wl"></div>`.repeat(k);
+/* 끊어 읽기 해석 (해답지 Read Closely) — 해석 버튼(K)으로 보이기/숨기기 */
+const KO = {
+  R21:["Denning 씨께","항상 기쁨이었습니다 / 제가 이사회 위원으로서 일할 수 있었던 것은 / Redstone 음악 예술 센터의","저는 영광입니다 / 이사회가 저를 추천해 주셔서 / 부회장으로","그러나 / 제 업무 일정이 변동될 것으로 예상되기 때문에 / 저는 그 추천을 거절해야 합니다","저는 생각하지 않습니다 / 제가 시간과 에너지를 드릴 수 있다고 / 부회장이 (음악 예술) 센터에 쏟아야 하는","하지만 / 저는 계속 일하기를 정말로 기대합니다 / 이사회 일반 위원으로","부디 저의 거절을 전해 주십시오 / 이사회의 나머지 분들께","진심을 담아 / Jason Becker 드림"],
+  R22:["관계자분께","제 아내와 저는 주민입니다 / Lakeview 노인 아파트 단지의","이곳의 주민들 중 몇 명이 / 우리에게 그들을 도와 달라고 부탁했습니다 / 동네를 더 쉽게 돌아다니도록","가장 가까운 버스 정류장이 있습니다 / 아파트 단지에서 반 마일 아래에 / 가파른 언덕을 내려가","이곳의 주민들 중 극히 소수만이 / 편안하게 느낍니다 / 걸어가는 내내 / 버스 정류장까지 (그리고 특히 정류장으로부터)","만약 15번 버스 노선이 변경될 수 있다면 / 단지까지 언덕을 올라오도록 / 우리는 그것에 대해 감사할 것입니다","저는 귀하께 약속할 수 있습니다 / 몇몇의 매우 고마워하는 승객들이 있을 거라고 / 매일 / 가고 오는 방향에서","저는 귀하로부터 소식을 듣기를 기대합니다 / 곧","진심을 담아 / Ron Miller 드림"],
+  R23:["조용한 저녁이었다","Linda는 저녁을 요리하느라 바빴다 / 그녀의 딸 Emma를 위해","소고기 스튜의 냄새가 퍼졌다 / 집 전체에","Linda는 조심스럽게 놓았다 / 꽃이 든 작은 꽃병을 / 테이블 위에 / 노래를 흥얼거리면서","모든 것이 완벽해 보였다","그녀는 미소를 지었다 / 그리고 시계를 바라보았다 // 여섯 시 반이었다","여섯 시 반이었다","Emma는 말했다 / 그녀는 집에 올 것이라고 / 여섯 시까지","그녀는 항상 시간을 잘 지켰다 / 그리고 결코 약속을 어긴 적이 없었다","Linda는 휴대전화를 꺼냈다 / 그리고 Emma에게 전화했다 / 하지만 아무런 응답이 없었다","창밖에는 / 겨울 하늘이 점점 어두워지고 있었다 / 그리고 거리는 비어 있었다","그녀는 다시 전화를 걸어 보았다 / 하지만 Emma는 여전히 받지 않았다","Linda의 심장은 더 빠르게 뛰기 시작했다","그녀의 심장 박동은 너무 커서 / 조용한 집 안을 가득 채웠다"],
+  R24:["연극의 모든 배우들이 / 자신의 연기에 집중하고 있었다","갑자기 / Arthur는 쓰러졌다 / 무대 구석에서","Jeevan은 재빨리 그에게 달려갔다 / 그리고 깨달았다 / 그의 심장이 뛰지 않는다는 것을","Jeevan은 심폐 소생술을 시작했다","그는 아무 말도 하지 않았다 / 하지만 Arthur의 얼굴을 바라보았다 / 때때로 / ‘다시 숨을 쉬어 줘, 제발.’이라고 생각하면서","Arthur의 눈은 감겨 있었다","잠시 후 / 회색 정장을 입은 나이 든 남자가 / 관중을 지나왔다 / 그리고 Arthur 옆에 재빨리 무릎을 꿇었다","저는 Walter Jacobi입니다 // 저는 의사예요 / 그는 침착한 목소리로 말했다","Jeevan은 이마의 땀을 닦았다 / 그의 소매로","두 남자는 힘을 합쳤다 / Arthur를 구하기 위해","곧 / Arthur는 천천히 눈을 떴다","Jeevan은 그가 다시 숨을 쉬는 것을 들었다 / 그리고 생각했다 / 다행이야 // 네가 돌아와 살아 있구나"]};
+let CUR = "R21";
+const koHTML = t => t.replace(/ \/\/ /g,' <span class="sl">//</span> ').replace(/ \/ /g,' <span class="sl">/</span> ');
+const sen = (n, t, k=1, kx="") => `<div class="sen">${nm(n)}${t}</div><div class="wls">${lines(k)}<span class="ko">${koHTML(KO[CUR][n-1])}</span>${kx?`<span class="kx">${kx}</span>`:""}</div>`;
+
+function rdSide(n, opt={}){
+  return `<div class="side">
+    <span class="tagR">READING</span>
+    <div class="bigN">${String(n).padStart(2,"0")}</div>
+    ${opt.gichul ? `<span class="gichul">고1 모의고사 기출 응용</span>` : ""}
+    <div class="hash"><h4>Add Your <span>Hashtags!</span></h4>
+      <div>#</div><div>#</div><div>#</div>
+      <div class="q chip" style="margin-left:0;border:0;height:auto;line-height:1.5;display:flex;flex-wrap:wrap"><b>예시</b><i style="font-size:15px">${opt.ex}</i></div>
+    </div></div>`;
+}
+function rcHead(){
+  return `<div class="rch"><div class="tab"><span>Read</span><span>Closely</span></div>
+    <div class="ins">의미 단위로 끊어 읽고(<span class="red">/</span>), <span class="wv red">주어</span>와&nbsp;<span class="bx red">동사</span>에 표시해 봅시다.</div></div>`;
+}
+const rcSlide = (sents, words, page) => `${rcHead()}
+  <div class="rc"><div class="ss">${sents}</div><div class="wds">${words?`<h5>Words</h5><ul>${words}</ul>`:""}</div></div>${FT}<div class="bp">${page}</div>`;
+
+const SS = [];
+const add = (ls, sec, html, cls="") => SS.push({m:{ls}, sec, html, cls});
+/* 워크북, 중요 문법 슬라이드 */
+const wbHead = L => `<div class="rch"><div class="tab"><span>Work</span><span>book</span></div><div class="ins"><b class="wbL">${L}</b>${L==="A"?"다음 영어의 우리말 뜻을 쓰시오.":"우리말과 의미가 같도록 주어진 말을 바르게 배열하시오."}</div></div>`;
+const n2 = i => String(i+1).padStart(2,"0");
+const wbA = (it, p) => `${wbHead("A")}<div class="wba" style="grid-template-rows:repeat(${Math.ceil(it.length/2)},auto)">${it.map((x,i)=>`<div class="wr"><span class="wn">${n2(i)}</span><span class="ww">${x[0]}</span>${x[1]?ps(x[1]):`<span class="ps0"></span>`}${b(x[2])}</div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const wbB = (it, p) => `${wbHead("B")}<div class="wbb${it.length>5?" six":""}">${it.map((x,i)=>`<div class="wq"><span class="wn">${n2(i)}</span><div><div class="wk">${x[0]}</div><div class="wc">(${x[1]})</div><div class="wl2">→ ${b(x[2])}</div></div></div>`).join("")}</div>${FT}<div class="bp">워크북 ${p}</div>`;
+const grSlide = it => `<div class="rch"><div class="tab"><span>중요</span><span>문법</span></div></div><div class="gr">${it.map(x=>`<div class="gi"><div class="gn">${x[0]}</div><div class="gs">${x[1]}</div><div class="ge">${x[2]}</div></div>`).join("")}</div>${FT}`;
+const G = n => `<span class="nm">${n}</span>&#8288; `;
+
+/* 정답과 해설 (해답지) */
+const HS = t => `<span class="lb">해석</span>${t}`;
+const OD = t => `<span class="lb o">오답풀이</span>${t}`;
+
+const KO2 = t => `<span class="ko">${t}</span>`;
+/* 내용 일치 선택지 (한 줄에 하나) */
+const optK = (arr, ok) => `<div class="opts one">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+
+const EX = {
+ "R21-1": `필자는 Redstone Music and Arts Center의 부회장으로 이사회의 추천을 받았지만, 본인의 업무 일정 변동이 예상되어 부회장직을 거절하고 있으므로 글의 목적으로 가장 적절한 것은 ③이다.${KO2(OD("④ 업무 일정이 변동되는 것에 대한 불만은 언급되지 않았다.<br>⑤ board member라는 말은 여러 번 등장하지만, 선출 방식에 관한 내용은 아니다."))}`,
+ "R21-2": `(1) 이사회에서 부회장으로 추천을 받은 사람은 Mr. Denning이 아닌 Mr. Becker이다.${KO2(HS("(1) Mr. Becker는 Mr. Denning을 부회장으로 추천했다.<br>(2) Mr. Denning은 Mr. Becker의 답변을 다른 회원들에게 전해 줄 것을 부탁받았다."))}`,
+ "R21-3": `Jason Becker는 자신의 업무 일정에 변화가 있을 것으로 예상되어 부회장 역할에 시간과 에너지를 쏟을 수 없다는 이유로 추천을 거절하고, 이사회의 일반 위원으로 일을 계속하기를 기대한다고 했다.${KO2(HS("Mr. Becker는 더 많은 일을 할 충분한 <u>시간</u>과 <u>에너지</u>가 없어서 이사회의 <u>일반</u> 위원으로 남고 싶어 한다."))}`,
+ "R21-4": `${HS("")}<div class="tbl">
+    <div class="rr"><div class="r"><div class="h c4">받는 이</div><div class="c">Mr. (1) <u>Denning</u></div></div><div class="r"><div class="h c1">보내는 이</div><div class="c">Jason Becker</div></div></div>
+    <div class="r"><div class="h c2">요점</div><div class="c">부회장직에 추천받은 것을 (2) <u>거절하는</u> 것</div></div>
+    <div class="r"><div class="h c3">바람</div><div class="c">• 그의 현재 역할을 유지하는 것<br>• 그의 (3) <u>거절</u>을 이사회의 (4) <u>나머지</u> 사람들에게 전하는 것</div></div></div>`,
+ "R22-1": `15번 버스가 노인 아파트 단지까지 언덕을 올라오도록 노선을 변경해 달라고 요청하는 글이므로, 글의 목적으로 가장 적절한 것은 ①이다.`,
+ "R22-2": `Lakeview 노인 아파트의 버스 정류장이 언덕 아래 멀리 있어 걷기에 어려움을 호소하는 내용이다.${KO2(HS("Lakeview <u>주민들</u>이 <u>버스 정류장</u>까지 걷는 것의 어려움"))}`,
+ "R22-3": `(2) 버스 정류장이 언덕 아래에 있어 오가는 데 모두 불편함을 느끼지만 특히 돌아오는 길에 더 불편함을 느낀다고 했다.${KO2(HS("(1) Ron Miller와 그의 부인은 주민들로부터 동네를 쉽게 돌아다닐 수 있게 도와 달라고 부탁을 받았다.<br>(2) Lakeview의 노인들은 버스 정류장에서 걸어서 돌아오는 길에만 불편하다."))}`,
+ "R22-4": `${HS("")}<div class="tbl">
+    <div class="rr"><div class="r"><div class="h c1">받는 이</div><div class="c">(1) <u>관계자</u>분께</div></div><div class="r"><div class="h c4">보내는 이</div><div class="c">Ron Miller</div></div></div>
+    <div class="r"><div class="h c2">요점</div><div class="c">(2) <u>가장 가까운</u> 버스 정류장<br>→ 아파트 단지에서 너무 멀고 (3) <u>가파른</u> 언덕 아래</div></div>
+    <div class="r"><div class="h c3">바람</div><div class="c">15번 버스 노선을 (4) <u>변경해</u> 단지 쪽 언덕 (5) <u>위로 오게</u> 하는 것</div></div></div>`,
+ "R23-1": `Linda는 딸을 위한 식사를 준비하면서 흡족했지만, 시간이 지나도 딸이 돌아오지 않아 걱정하게 되었으므로 Linda의 심경 변화로 가장 적절한 것은 ④ ‘흡족한 → 걱정하는’이다.${KO2(HS("① 차분한 → 짜증이 난<br>② 자랑스러워하는 → 질투하는<br>③ 두려워하는 → 신이 난<br>⑤ 긴장한 → 놀란"))}`,
+ "R23-2": `Linda는 딸 Emma를 위해 저녁을 준비하고 있었는데 6시 30분이 다 되도록 Emma는 집에 오지 않고, 전화도 받고 있지 않는 상황이다.${KO2(HS("Linda는 그녀의 <u>딸</u> Emma를 위해 저녁을 만들고 있지만, Emma는 늦고 <u>전화</u>도 받지 않고 있다."))}`,
+ "R23-3": `(2) Emma는 항상 시간을 잘 지키고 약속을 결코 어긴 적이 없었다.<br>(3) Linda가 계속 전화를 걸었지만 Emma는 전화를 받지 않았다.${KO2(HS("(1) Linda가 시계를 봤을 때는 오후 6시 30분이었다.<br>(2) Emma는 엄마와의 약속을 자주 어겼다.<br>(3) Emma는 엄마에게 집에 늦게 간다고 전화했다."))}`,
+ "R23-4": `${HS("")}<div class="flow">
+    <div class="fw c1">Emma의 엄마인 Linda는 (1) <u>저녁</u>을 준비하며 식탁을 차리고 있었다.</div><span class="ar">↓</span>
+    <div class="fw c2">그녀는 (2) <u>시계</u>를 확인하고 Emma가 늦었다는 것을 알아차렸다.</div><span class="ar">↓</span>
+    <div class="fw c3">그녀는 Emma에게 두 번 전화를 걸어 보았지만 (3) <u>응답</u>이 없었다.</div><span class="ar">↓</span>
+    <div class="fw c4">그녀의 (4) <u>심장 박동</u>은 (5) <u>조용한</u> 집 안에서 점점 더 크게 들렸다.</div></div>`,
+ "R24-1": `Jeevan은 Arthur가 갑자기 쓰러져 심장이 뛰지 않는 것을 보고 매우 두려워했으나 결국 Arthur의 의식이 돌아오자 안도감을 느꼈으므로 Jeevan의 심경 변화로 가장 적절한 것은 ⑤ ‘두려워하는 → 안도하는’이다.${KO2(HS("① 매우 신이 난 → 지루해하는<br>② 수줍어하는 → 자신감 있는<br>③ 행복한 → 실망한<br>④ 희망에 찬 → 무기력한"))}`,
+ "R24-2": `Arthur는 무대 위에서 연기를 하다가 갑자기 쓰러져 심장이 멈췄었지만, Jeevan과 의사의 도움으로 다시 눈을 뜨고 숨을 쉴 수 있게 되었다.${KO2(HS("모든 배우들이 <u>연기를 하고</u> 있는 동안, Arthur가 갑자기 쓰러졌지만, 나중에 Jeevan과 한 의사의 도움으로 다시 <u>숨을 쉬기</u> 시작했다."))}`,
+ "R24-3": `(1) Arthur가 쓰러지자마자 CPR(심폐 소생술)을 시작한 사람은 의사 Jacobi가 아니라 Jeevan이었다.${KO2(HS("(1) 의사 Jacobi는 Arthur가 쓰러지자마자 그에게 심폐 소생술을 시작했다.<br>(2) Arthur의 눈은 감겨 있었지만, 두 사람이 그를 도와준 후 그는 눈을 떴다."))}`,
+ "R24-4": `${HS("")}<div class="g22">
+    <div class="gb c3"><span>Arthur는 갑자기 (1) <u>무대</u>에서 쓰러졌다.</span></div><span class="ga">→</span><div class="gb c4"><span>Jeevan은 Arthur의 (2) <u>심장</u>이 멈춘 것을 보았고, 그는 그를 도우려고 했다.</span></div>
+    <span></span><span></span><span class="ga d">↓</span>
+    <div class="gb c2"><span>Arthur는 (4) <u>살아</u> 돌아왔다.</span></div><span class="ga">←</span><div class="gb c1"><span>의사 Jacobi는 Arthur를 구하기 위해 Jeevan과 (3) <u>힘을 합쳤다</u>.</span></div></div>`,
+ "POP-1": `${HS("")}${KO2("(1) 그녀는 상을 받아 <u>영광이었다</u>.<br>(2) 우리 집 뒤에 있는 언덕은 너무 <u>가팔라서</u> 올라갈 수 없다.<br>(3) 편지가 도착하지 않았기 때문에 우체통은 <u>비어</u> 있다.<br>(4) 도서관은 독서하기에 <u>조용하고</u> 평화로운 장소이다.<br>(5) 모두가 소리를 지르고 있었지만 그녀는 여전히 <u>침착했다</u>.")}`,
+ "POP-2": "(1) fall down: 넘어지다, 쓰러지다<br>(2) be on time: 시간을 잘 지키다<br>(3) look forward to: ~을 기대하다<br>(4) turn down: ~을 거절하다",
+ "POP-3": `(1) 동사 allow는 목적격 보어 자리에 to부정사를 가지는 동사로 수동태로 쓸 때는 are allowed 뒤에 to부정사를 그대로 쓴다.<br>(2) see, hear, feel, smell과 같은 지각동사는 현재 진행 중임을 나타낼 때 「지각동사+목적어+목적격 보어(현재분사)」의 형태로 쓰이므로 crying이 적절하다.<br>(3) ‘피곤했지만’이라는 의미를 나타내기 위해 분사 앞에 접속사 though(~ 했지만)를 생략하지 않고 남겨 둔 분사구문이 되어야 한다. 주절과 주어가 같고(she) 주어와 동사의 관계가 능동이므로 현재분사 feeling이 적절하다.<br>(4) 주어 「very few of+복수명사」 뒤에는 복수동사 bloom이 적절하다.<br>(5) 동사 advise는 목적격 보어 자리에 to부정사를 가지는 동사로 수동태로 쓸 때는 was advised 뒤에 to부정사를 그대로 쓴다.${KO2(HS("(1) 개들은 공원에서 노는 것이 허용된다.<br>(2) 그녀는 아기가 방에서 크게 우는 것을 들었다.<br>(3) 피곤했지만, 그녀는 물에서 계속 놀았다.<br>(4) 정원에 있는 꽃들 중 극히 소수만 가을에 핀다.<br>(5) 그 환자는 약을 먹고 휴식을 취하라는 조언을 받았다."))}`,
+ "POP-4": "(1) ‘~가 …하는 것을 보다’는 「지각동사(see)+목적어+목적격 보어(현재분사)」 형태로 쓴다.<br>(2) ‘~할 것이 예상되다’는 수동태 is expected 뒤에 목적격 보어 to부정사를 쓴다.<br>(3) 주어인 ‘~들 중 극히 소수’는 「very few of the+복수명사」 형태로 쓰고, 복수동사를 쓴다.",
+ "POP-A": `버스 정류장까지 오가는 길에 대해 불편함을 호소하는 글로, 문맥상 버스 정류장까지 걸어가는 내내 편안함을 느끼는 사람들이 거의 없다는 의미가 되어야 하므로 ④ uncomfortable(불편한)을 comfortable(편안한) 등으로 바꿔야 한다.${KO2(HS("READING 22 지문해석 참조"))}`,
+ "POP-B": `「so ~ that ...」(너무 ~해서 …하다)을 사용하여 ‘그녀의 심장소리가 너무 커서 조용한 집 안을 채웠다’는 의미가 되도록 very를 so로 고쳐야 한다.${KO2(HS("READING 23 지문해석 참조"))}`
+};
+const exb = k => `<span class="q exq"><b>해설</b><span class="pan"><span class="pt">${k.split("-")[1]}번 해설</span>${EX[k]}</span></span>`;
+const gtip = (t, body, ex) => `<div class="tip"><span class="lb t">문법 TIP</span><b>${t}:</b> ${body}${ex.map(e=>`<div class="ex">${e}</div>`).join("")}</div>`;
+const rtip = (t, body) => `<div class="tip"><span class="lb p">독해 TIP</span><b>${t}:</b> ${body}</div>`;
+const cs = `<b class="cs">/</b>`;
+
+
+/* 선택지 (열 수 지정, 정답 하나) */
+const optC = (arr, ok, cols, en) => `<div class="opts${en?" en":""}" style="grid-template-columns:repeat(${cols},auto);justify-content:start;column-gap:46px">${arr.map((x,i)=>`<div>${i+1===ok?`<span class="ok">${"①②③④⑤"[i]}</span>`:"①②③④⑤"[i]} ${x}</div>`).join("")}</div>`;
+const bdgG = `<span class="bdg g">주제<br>파악</span>`, bdgR = `<span class="bdg r">구조<br>이해</span>`, gtag = `<span class="tag2">기출문제</span>`;
+const Q4T = `윗글의 내용을 다음과 같이 정리할 때, 빈칸에 알맞은 말을 쓰시오.`;
+
+/* 표지 */
+add("U07","표지",`
+  <div class="main">
+    <div class="bk">Reading BITE GRADE 2</div>
+    <div class="un">Unit 07</div>
+    <h1>목적·심경 변화<br>파악하기</h1>
+    <div class="rule"></div>
+    <div class="rd3"><span>READING 21</span><span>READING 22</span><span>READING 23</span><span>READING 24</span><span>Memory POP</span></div>
+  </div>
+  <div class="side">
+    <div class="pt">PART<b>03</b></div>
+    <h2>추론하기</h2>
+    <ol><li class="on"><span>Unit 07 목적·심경 변화 파악하기</span><span>68</span></li><li><span>Unit 08 밑줄 친 부분 의미 파악하기</span><span>78</span></li></ol>
+  </div>`, "cover");
+
+/* ===== READING 21 ===== */
+CUR = "R21";
+add("R21","본문",`<div class="rd">${rdSide(21,{gichul:1,ex:"#vice president #turn down the recommendation"})}
+  <div class="main"><div class="mail"><div class="mbar"></div><div class="psg ltr">${nm(1)}<span class="q ck">Dear Mr. Denning,</span> ${nm(2)}<span class="q ck">It has always been a pleasure ${cs}to serve as a board member ${cs}of the Redstone Music and Arts Center.</span> ${nm(3)}<span class="q ck">I’m honored ${cs}that the board has recommended me ${cs}as vice president.</span> ${nm(4)}<span class="q ck">However, ${cs}because my work schedule is expected to change, ${cs}I must turn down the recommendation.</span> ${nm(5)}<span class="q ck">I don’t think ${cs}I can give the time and energy ${cs}that the vice president should give to the center.</span> ${nm(6)}<span class="q ck">However, ${cs}I do look forward to carrying on ${cs}as a regular board member.</span> ${nm(7)}<span class="q ck">Please give my regrets ${cs}to the rest of the board.</span> ${nm(8)}<span class="q ck">Sincerely,<br>Jason Becker</span></div></div></div></div>${FT}<div class="bp">68</div>`);
+
+add("R21","문제 1-2",`<div class="qs" style="gap:30px">
+  <div class="qi"><div>${gtag}<div class="no">1</div>${bdgG}</div>
+    <div class="tx">윗글의 목적으로 가장 적절한 것은? ${chip("③")} ${exb("R21-1")}
+      ${optK(["음악 예술 센터 개관을 축하하려고","공연 취소에 대한 불만을 제기하려고","부회장으로 추천 받은 것을 거절하려고","불규칙한 업무 일정 개선을 요구하려고","이사회 위원 선출 방식 변경을 촉구하려고"],3)}</div></div>
+  <div class="qi"><div class="no">2</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R21-2")}
+      <div class="ln">(1) Mr. Becker recommended Mr. Denning as vice president. ${b("F","s")}</div>
+      <div class="ln">(2) Mr. Denning was asked to tell the other members about Mr. Becker’s answer. ${b("T","s")}</div></div></div>
+  </div>${FT}<div class="bp">68</div>`);
+
+add("R21","문제 3-4",`<div class="qs" style="gap:30px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하도록 빈칸에 알맞은 말을 윗글에서 찾아 쓰시오. ${exb("R21-3")}
+      <div class="ln" style="line-height:1.9">Mr. Becker wants to remain a ${b("regular")} board member because he doesn’t have enough ${b("time")} and ${b("energy")} to do more work.</div></div></div>
+  <div class="qi"><div><div class="no">4</div>${bdgR}</div>
+    <div class="tx">${Q4T} ${exb("R21-4")}
+      <div class="tbl">
+        <div class="rr"><div class="r"><div class="h c4">To</div><div class="c">Mr. <sup>(1)</sup>${b("Denning")}</div></div><div class="r"><div class="h c1">From</div><div class="c">Jason Becker</div></div></div>
+        <div class="r"><div class="h c2">Main Point</div><div class="c">to <sup>(2)</sup>${b("turn")} ${b("down")} the recommendation for the vice president position</div></div>
+        <div class="r"><div class="h c3">Wishes</div><div class="c">• to carry on in his current role<br>• to give his <sup>(3)</sup>${b("regrets")} to the <sup>(4)</sup>${b("rest")} of the board</div></div>
+      </div></div></div>
+  </div>${FT}<div class="bp">68</div>`);
+
+const W21 = [
+  W("serve as","","~의 역할을 하다"),W("board","명","이사회"),W("honored","형","영광스러운"),W("recommend","동","추천하다"),W("vice president","","부회장"),W("schedule","명","일정"),W("expect","동","예상하다, 기대하다"),W("turn down","","~을 거절하다"),W("refuse","동","거절하다",1),W("recommendation","명","추천"),
+  W("look forward to","","~을 기대하다"),W("carry on","","계속하다"),W("regular","형","정규의, 일반의"),W("regrets","명","(제안의) 거절"),W("rest","명","나머지"),W("sincerely","부","진심으로 (편지의 맺음말)")];
+
+add("R21","Read Closely 1",rcSlide(
+  sen(1,"Dear Mr. Denning,")+
+  sen(2,"It has always been a pleasure to serve as a board member of the Redstone Music and Arts Center.",2)+
+  sen(3,"I’m honored that the board has recommended me as vice president.")+
+  sen(4,`However, because my work schedule <span class="hl">is expected to change</span>, I must turn down the recommendation.`,2)+
+  gtip("to부정사를 목적격 보어로 가지는 동사의 수동태","expect, ask, advise, allow 등은 목적격 보어로 to부정사를 가지는 동사인데, 이러한 동사가 쓰인 문장을 수동태로 바꿀 때는 ‘be동사+과거분사’ 뒤에 to부정사를 그대로 써요.",["I <b>was asked to sing</b> by my friends.","Amy <b>was advised not to stay up</b> late by the doctor."]),
+  W21.slice(0,10).join(""), 69));
+
+add("R21","Read Closely 2",rcSlide(
+  sen(5,"I don’t think I can give the time and energy that the vice president should give to the center.",2)+
+  sen(6,"However, I do look forward to carrying on as a regular board member.")+
+  sen(7,"Please give my regrets to the rest of the board.")+
+  sen(8,"Sincerely, Jason Becker"),
+  W21.slice(10).join(""), 69));
+
+add("R21","중요 문법",grSlide([
+  ["가주어 it, 진주어 to부정사", `${G(2)}<b class="gk">It</b> has always been a pleasure <b class="gk">to serve as a board member</b> of the Redstone Music and Arts Center.`, "It은 가주어, to serve 이하가 진주어예요. has always been은 현재완료(계속)예요."],
+  ["to부정사를 목적격 보어로 가지는 동사의 수동태", `${G(4)}because my work schedule <b class="gk">is expected to change</b>`, "‘~할 것으로 예상되다’라는 뜻이에요. be동사+과거분사 뒤에 to부정사를 그대로 써요."],
+  ["접속사 that의 생략", `${G(5)}I don’t think <b class="gk">(that) I can give the time and energy ~</b>`, "think의 목적어인 명사절이에요."],
+  ["목적격 관계대명사 that", `${G(5)}the time and energy <b class="gk">that the vice president should give to the center</b>`, "that 이하가 앞의 the time and energy를 꾸며요."],
+  ["look forward to + 동명사", `${G(6)}I <b class="gk">do look forward to carrying on</b> as a regular board member.`, "to는 전치사라서 뒤에 동명사를 써요. do는 동사 look을 강조해요."]]));
+
+add("R21","워크북 A",wbA([["serve as","","~의 역할을 하다"],["board","명","이사회"],["recommend","동","추천하다"],["vice president","","부회장"],["schedule","명","일정"],["expect","동","예상하다, 기대하다"],["turn down","","~을 거절하다"],["look forward to","","~을 기대하다"],["refuse","동","거절하다"],["regular","형","정규의, 일반의"],["carry on","","계속하다"],["regrets","명","(제안의) 거절"],["rest","명","나머지"],["sincerely","부","진심으로"],["honored","형","영광스러운"],["recommendation","명","추천"]],22));
+add("R21","워크북 B",wbB([
+  ["항상 기쁨이었습니다 / 일할 수 있었던 것은 / 이사회 위원으로서","a pleasure / as / it / always / a board member / has / to serve / been","It has always been a pleasure to serve as a board member."],
+  ["저는 영광입니다 / 이사회가 저를 추천해 주셔서 / 부회장으로","honored / has recommended / as / that / I’m / the board / me / vice president","I’m honored that the board has recommended me as vice president."],
+  ["제 업무 일정이 예상됩니다 / 변동될 것으로","is / change / expected / my work schedule / to","My work schedule is expected to change."],
+  ["저는 정말로 기대합니다 / 계속 일하기를 / 이사회 일반 위원으로","do / carrying on / I / a regular board member / look forward to / as","I do look forward to carrying on as a regular board member."],
+  ["부디 전해 주십시오 / 저의 거절을 / 이사회의 나머지 분들께","please / of / to / give / the rest / my regrets / the board","Please give my regrets to the rest of the board."]],22));
+
+/* ===== READING 22 ===== */
+CUR = "R22";
+add("R22","본문",`<div class="rd">${rdSide(22,{gichul:1,ex:"#bus stop #a steep hill #the route for bus 15"})}
+  <div class="main"><div class="mail"><div class="mbar"></div><div class="psg ltr">${nm(1)}<span class="q ck">To Whom It May Concern:</span> ${nm(2)}<span class="q ck">My wife and I are residents ${cs}of the Lakeview Senior Apartment Complex.</span> ${nm(3)}<span class="q ck">Some of the residents here ${cs}have asked us to help them ${cs}to get around town more easily.</span> ${nm(4)}<span class="q ck">The closest bus stop is ${cs}half a mile below the apartment complex, ${cs}down a steep hill.</span> ${nm(5)}<span class="q ck">Very few of the residents here ${cs}feel comfortable ${cs}walking all the way ${cs}to (and especially from) the bus stop.</span> ${nm(6)}<span class="q ck">If the route for bus 15 could be changed ${cs}to come up the hill to the complex, ${cs}we would be thankful for it.</span> ${nm(7)}<span class="q ck">I can promise you ${cs}that there will be several very grateful riders ${cs}each day ${cs}in each direction.</span> ${nm(8)}<span class="q ck">I look forward to hearing from you ${cs}soon.</span> ${nm(9)}<span class="q ck">Sincerely,<br>Ron Miller</span></div></div></div></div>${FT}<div class="bp">70</div>`);
+
+add("R22","문제 1-2",`<div class="qs" style="gap:34px">
+  <div class="qi"><div>${gtag}<div class="no">1</div></div>
+    <div class="tx">윗글의 목적으로 가장 적절한 것은? ${chip("①")} ${exb("R22-1")}
+      ${optC(["버스 노선의 변경을 요청하려고","버스 노선 운영의 중단을 공지하려고","아파트 주변 산책로 조성을 건의하려고","버스 기사의 친절한 서비스에 감사하려고","아파트 관리비 과다 청구에 대해 항의하려고"],1,2)}</div></div>
+  <div class="qi"><div><div class="no">2</div>${bdgG}</div>
+    <div class="tx">윗글에서 알맞은 단어를 찾아 글의 주제를 완성하시오. ${exb("R22-2")}
+      <div class="ln">the difficulty of walking to the ${b("bus")} ${b("stop")} for Lakeview ${b("residents")}</div></div></div>
+  </div>${FT}<div class="bp">70</div>`);
+
+add("R22","문제 3-4",`<div class="qs" style="gap:28px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R22-3")}
+      <div class="ln">(1) Ron Miller and his wife were asked by the residents to help them travel around town easily. ${b("T","s")}</div>
+      <div class="ln">(2) Seniors in Lakeview are uncomfortable only when they walk back from the bus stop. ${b("F","s")}</div></div></div>
+  <div class="qi"><div><div class="no">4</div>${bdgR}</div>
+    <div class="tx">${Q4T} ${exb("R22-4")}
+      <div class="tbl">
+        <div class="rr"><div class="r"><div class="h c1">To</div><div class="c">whom it may <sup>(1)</sup>${b("concern")}</div></div><div class="r"><div class="h c4">From</div><div class="c">Ron Miller</div></div></div>
+        <div class="r"><div class="h c2">Main Point</div><div class="c">the <sup>(2)</sup>${b("closest")} bus stop<br>→ too far from the complex, down a <sup>(3)</sup>${b("steep")} hill</div></div>
+        <div class="r"><div class="h c3">Wish</div><div class="c">to <sup>(4)</sup>${b("change")} the route of bus 15 to <sup>(5)</sup>${b("come")} ${b("up")} the hill to the complex</div></div>
+      </div></div></div>
+  </div>${FT}<div class="bp">70</div>`);
+
+const W22 = [
+  W("concern","동","관련이 있다"),W("resident","명","주민"),W("reside","동","거주하다",1),W("senior","명","노인"),W("apartment complex","","아파트 단지"),W("get around","","돌아다니다"),W("easily","부","쉽게"),W("easy","형","쉬운",1),W("half","명","절반"),W("below","전","~ 아래에"),W("steep","형","가파른"),W("hill","명","언덕"),
+  W("comfortable","형","편안한"),W("all the way","","내내"),W("especially","부","특히"),W("route","명","노선"),W("come up","","~을 오르다"),W("thankful","형","감사하는"),
+  W("promise","동","약속하다"),W("several","형","몇몇의"),W("grateful","형","고마워하는"),W("rider","명","승객, 타는 사람"),W("direction","명","방향")];
+
+add("R22","Read Closely 1",rcSlide(
+  sen(1,"To Whom It May Concern:")+
+  sen(2,"My wife and I are residents of the Lakeview Senior Apartment Complex.")+
+  sen(3,"Some of the residents here have asked us to help them to get around town more easily.",2)+
+  sen(4,"The closest bus stop is half a mile below the apartment complex, down a steep hill.",2),
+  W22.slice(0,12).join(""), 71));
+
+add("R22","Read Closely 2",rcSlide(
+  sen(5,`<span class="hl">Very few of the residents</span> here <span class="hl">feel</span> comfortable walking all the way to (and especially from) the bus stop.`,2)+
+  gtip("very few of+복수명사+복수동사","‘very few of+복수명사’는 복수로 취급하여 복수동사를 써요. ‘~ 중에 극히 소수만이’, ‘거의 없는 ~’이라는 부정의 의미를 나타내며, ‘약간 있음’을 표현할 때는 a few of를 써요.",["<b>Very few of the cars</b> on the road <b>are</b> electric.","<b>Very few of the teachers</b> in the school <b>speak</b> French."])+
+  sen(6,"If the route for bus 15 could be changed to come up the hill to the complex, we would be thankful for it.",2),
+  W22.slice(12,18).join(""), 71));
+
+add("R22","Read Closely 3",rcSlide(
+  sen(7,"I can promise you that there will be several very grateful riders each day in each direction.",2)+
+  sen(8,"I look forward to hearing from you soon.")+
+  sen(9,"Sincerely, Ron Miller"),
+  W22.slice(18).join(""), 71));
+
+add("R22","중요 문법",grSlide([
+  ["some of + 복수명사 + 복수동사", `${G(3)}<b class="gk">Some of the residents</b> here <b class="gk">have asked</b> us`, "some of 뒤의 복수명사에 맞춰 복수동사를 써요."],
+  ["목적격 보어 to부정사", `${G(3)}have asked us <b class="gk">to help</b> them <b class="gk">to get around</b> town more easily`, "to help는 asked의 목적격 보어, to get around는 help의 목적격 보어예요. help의 목적격 보어로는 to부정사, 동사원형 둘 다 쓸 수 있어요."],
+  ["very few of + 복수명사 + 복수동사", `${G(5)}<b class="gk">Very few of the residents</b> here <b class="gk">feel</b> comfortable`, "‘~ 중에 극히 소수만이’라는 뜻이에요. feel이 동사, comfortable이 보어예요."],
+  ["시간을 나타내는 분사구문", `${G(5)}<b class="gk">walking all the way to (and especially from) the bus stop</b>`, "= while they are walking ~"],
+  ["4형식 동사 + 간접목적어 + 명사절", `${G(7)}I can <b class="gk">promise you that there will be several very grateful riders</b> each day in each direction.`, "you가 간접목적어, that절이 직접목적어예요. each 뒤에는 단수명사를 써요."]]));
+
+add("R22","워크북 A",wbA([["concern","동","관련이 있다"],["resident","명","주민"],["senior","명","노인"],["easily","부","쉽게"],["half","명","절반"],["below","전","~ 아래에"],["all the way","","내내"],["route","명","노선"],["grateful","형","고마워하는"],["steep","형","가파른"],["direction","명","방향"],["several","형","몇몇의"],["especially","부","특히"],["hill","명","언덕"],["rider","명","승객, 타는 사람"],["thankful","형","감사하는"],["promise","동","약속하다"],["comfortable","형","편안한"],["reside","동","거주하다"],["get around","","돌아다니다"]],23));
+add("R22","워크북 B",wbB([
+  ["주민들은 부탁했습니다 / 우리에게 / 그들을 도와 달라고 / 동네를 더 쉽게 돌아다니도록","to get around / us / town / the residents / them / have asked / to help / more easily","The residents have asked us to help them to get around town more easily."],
+  ["주민들 중 극히 소수만이 / 편안하게 느낍니다 / 걸어가는 내내 / 버스 정류장까지","feel / walking / the bus stop / very few of / comfortable / the residents / all the way / to","Very few of the residents feel comfortable walking all the way to the bus stop."],
+  ["저는 귀하께 약속할 수 있습니다 / 몇몇의 매우 고마워하는 승객들이 있을 거라고","several / I / riders / very grateful / there / promise / will be / can / that / you","I can promise you that there will be several very grateful riders."],
+  ["저는 기대합니다 / 귀하로부터 소식을 듣기를 / 곧","I / hearing / soon / from / look forward to / you","I look forward to hearing from you soon."]],23));
+
+/* ===== READING 23 ===== */
+CUR = "R23";
+add("R23","본문",`<div class="rd">${rdSide(23,{ex:"#dinner #call #no response"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">It was a quiet evening.</span> ${nm(2)}<span class="q ck">Linda was busy cooking dinner ${cs}for her daughter, Emma.</span> ${nm(3)}<span class="q ck">The smell of beef stew spread ${cs}throughout the entire house.</span> ${nm(4)}<span class="q ck">Linda carefully placed ${cs}a small vase with flowers ${cs}on the table ${cs}while humming a song.</span> ${nm(5)}<span class="q ck">Everything seemed perfect.</span> ${nm(6)}<span class="q ck">She smiled ${cs}and looked at the clock.</span> ${nm(7)}<span class="q ck">It was half past six.</span> ${nm(8)}<span class="q ck">Emma said ${cs}she would be home ${cs}by six o’clock.</span> ${nm(9)}<span class="q ck">She was always on time ${cs}and never broke a promise.</span> ${nm(10)}<span class="q ck">Linda took out her phone ${cs}and called Emma, ${cs}but there was no response.</span> ${nm(11)}<span class="q ck">Outside the window, ${cs}the winter sky was getting dark ${cs}and the streets were empty.</span> ${nm(12)}<span class="q ck">She tried calling again, ${cs}but Emma still did not answer.</span> ${nm(13)}<span class="q ck">Linda’s heart started to beat faster.</span> ${nm(14)}<span class="q ck">Her heartbeat was so loud ${cs}that it filled the silent house.</span></div>
+  <div class="fn">*stew: 스튜(채소와 고기 등을 넣고 끓인 국물 요리) &nbsp;**hum: 노래를 흥얼거리다</div></div></div>${FT}<div class="bp">72</div>`);
+
+add("R23","문제 1-2",`<div class="qs" style="gap:34px">
+  <div class="qi"><div class="no">1</div>
+    <div class="tx">윗글에 드러난 Linda의 심경 변화로 가장 적절한 것은? ${chip("④")} ${exb("R23-1")}
+      ${optC(["calm → irritated","proud → jealous","afraid → excited","pleased → worried","nervous → surprised"],4,2,1)}</div></div>
+  <div class="qi"><div><div class="no">2</div>${bdgG}</div>
+    <div class="tx">윗글의 내용을 한 문장으로 요약할 때, 빈칸에 알맞은 말을 윗글에서 찾아 쓰시오. ${exb("R23-2")}
+      <div class="ln" style="line-height:1.9">Linda is making dinner for her ${b("daughter")} Emma, but Emma is late and isn’t answering her ${b("phone")}.</div></div></div>
+  </div>${FT}<div class="bp">72</div>`);
+
+add("R23","문제 3-4",`<div class="qs tight" style="gap:22px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R23-3")}
+      <div class="ln">(1) It was 6:30 PM when Linda looked at the clock. ${b("T","s")}</div>
+      <div class="ln">(2) Emma often broke her promises with her mother. ${b("F","s")}</div>
+      <div class="ln">(3) Emma called her mother to say she would be home late. ${b("F","s")}</div></div></div>
+  <div class="qi"><div><div class="no">4</div>${bdgR}</div>
+    <div class="tx">${Q4T} ${exb("R23-4")}
+      <div class="flow vf">
+        <div class="fw c1">Linda, Emma’s mother was preparing <sup>(1)</sup>${b("dinner")} and setting the table.</div><span class="ar">↓</span>
+        <div class="fw c2">She checked the <sup>(2)</sup>${b("clock")} and noticed that Emma was late.</div><span class="ar">↓</span>
+        <div class="fw c3">She tried calling Emma two times, but there was no <sup>(3)</sup>${b("response")}.</div><span class="ar">↓</span>
+        <div class="fw c4">Her <sup>(4)</sup>${b("heartbeat")} grew louder in the <sup>(5)</sup>${b("silent")} house.</div>
+      </div></div></div>
+  </div>${FT}<div class="bp">72</div>`);
+
+const W23 = [
+  W("quiet","형","조용한"),W("busy","형","바쁜"),W("daughter","명","딸"),W("beef","명","소고기"),W("spread","동","퍼지다 (spread-spread-spread)"),W("entire","형","전체의"),W("carefully","부","조심스럽게"),W("place","동","놓다, 두다"),W("vase","명","꽃병"),
+  W("half","명","30분, 절반"),W("be on time","","시간을 잘 지키다"),W("break a promise","","약속을 깨다"),W("take out","","~을 꺼내다"),W("call","동","전화하다"),W("response","명","응답"),W("outside","전","밖에"),W("dark","형","어두운"),W("street","명","거리"),W("empty","형","텅 빈"),
+  W("try -ing","","~을 시도하다"),W("still","부","여전히"),W("answer","동","응답하다"),W("heart","명","심장"),W("beat","동","(심장이) 뛰다"),W("loud","형","(소리가) 큰"),W("fill","동","채우다"),W("silent","형","조용한")];
+
+add("R23","Read Closely 1",rcSlide(
+  sen(1,"It was a quiet evening.")+
+  sen(2,"Linda was busy cooking dinner for her daughter, Emma.")+
+  sen(3,"The smell of beef stew spread throughout the entire house.")+
+  sen(4,`Linda carefully placed a small vase with flowers on the table <span class="hl">while humming</span> a song.`,2)+
+  gtip("접속사를 남긴 분사구문","대개 분사구문에서는 주어와 접속사를 생략하지만 이유·조건·양보 등의 의미를 강조하거나 분명히 하기 위해서 남겨 두기도 해요.",["<b>While waiting</b> for the bus, I checked my messages.","<b>Though having</b> little experience, she won first prize."])+
+  sen(5,"Everything seemed perfect."),
+  W23.slice(0,9).join(""), 73));
+
+add("R23","Read Closely 2",rcSlide(
+  sen(6,`She smiled and looked at the clock. <span class="nm in">7</span>It was half past six.`)+
+  sen(8,"Emma said she would be home by six o’clock.")+
+  sen(9,"She was always on time and never broke a promise.")+
+  sen(10,"Linda took out her phone and called Emma, but there was no response.")+
+  sen(11,"Outside the window, the winter sky was getting dark and the streets were empty."),
+  W23.slice(9,19).join(""), 73));
+
+add("R23","Read Closely 3",rcSlide(
+  sen(12,"She tried calling again, but Emma still did not answer.")+
+  sen(13,"Linda’s heart started to beat faster.")+
+  sen(14,"Her heartbeat was so loud that it filled the silent house."),
+  W23.slice(19).join(""), 73));
+
+add("R23","중요 문법",grSlide([
+  ["be busy + -ing", `${G(2)}Linda <b class="gk">was busy cooking</b> dinner for her daughter, Emma.`, "‘~하느라 바쁘다’라는 뜻이에요."],
+  ["접속사를 남긴 분사구문", `${G(4)}Linda carefully placed a small vase ~ <b class="gk">while humming a song</b>.`, "= while she was humming a song. 접속사의 의미를 분명히 하려고 while을 남겨 두었어요."],
+  ["seem + 형용사", `${G(5)}Everything <b class="gk">seemed perfect</b>.`, "‘~해 보이다’라는 뜻이에요."],
+  ["start to + 동사원형", `${G(13)}Linda’s heart <b class="gk">started to beat faster</b>.`, "‘~하기 시작하다’라는 뜻이에요. faster는 부사 fast의 비교급이에요."],
+  ["so ~ that …", `${G(14)}Her heartbeat was <b class="gk">so loud that it filled</b> the silent house.`, "‘너무 ~해서 …하다’라는 뜻이에요. it은 her heartbeat를 가리켜요."]]));
+
+add("R23","워크북 A",wbA([["quiet","형","조용한"],["entire","형","전체의"],["spread","동","퍼지다"],["be on time","","시간을 잘 지키다"],["place","동","놓다, 두다"],["carefully","부","조심스럽게"],["take out","","~을 꺼내다"],["response","명","응답"],["still","부","여전히"],["loud","형","(소리가) 큰"],["fill","동","채우다"],["silent","형","조용한"],["outside","전","밖에"],["daughter","명","딸"],["beat","동","(심장이) 뛰다"],["break a promise","","약속을 깨다"]],24));
+add("R23","워크북 B",wbB([
+  ["Linda는 바빴다 / 저녁을 요리하느라 / 그녀의 딸을 위해","was / dinner / for / Linda / busy / cooking / her daughter","Linda was busy cooking dinner for her daughter."],
+  ["그녀는 놓았다 / 꽃병을 / 테이블 위에 / 노래를 흥얼거리면서","placed / while / a vase / she / humming / on / a song / the table","She placed a vase on the table while humming a song."],
+  ["그녀는 항상 시간을 잘 지켰다 / 그리고 결코 어긴 적이 없었다 / 약속을","and / she / was / on time / never / broke / always / a promise","She was always on time and never broke a promise."],
+  ["그녀는 다시 전화를 걸어 보았다 / 하지만 Emma는 받지 않았다","did / calling / not / she / Emma / answer / tried / again / but","She tried calling again, but Emma did not answer."],
+  ["그녀의 심장 박동은 너무 커서 / 가득 채웠다 / 조용한 집 안을","so / filled / loud / her heartbeat / that / was / the silent house / it","Her heartbeat was so loud that it filled the silent house."]],24));
+
+/* ===== READING 24 ===== */
+CUR = "R24";
+add("R24","본문",`<div class="rd">${rdSide(24,{gichul:1,ex:"#fell down #heart was not beating #CPR #alive"})}
+  <div class="main"><div class="psg">${nm(1)}<span class="q ck">All the actors in the play ${cs}were focused on their acting.</span> ${nm(2)}<span class="q ck">Suddenly, ${cs}Arthur fell down ${cs}in the corner of the stage.</span> ${nm(3)}<span class="q ck">Jeevan quickly ran to him ${cs}and realized ${cs}that his heart was not beating.</span> ${nm(4)}<span class="q ck">Jeevan started CPR.</span> ${nm(5)}<span class="q ck">He didn’t say anything ${cs}but looked at Arthur’s face ${cs}from time to time, ${cs}thinking, “Breathe again, please.”</span> ${nm(6)}<span class="q ck">Arthur’s eyes were closed.</span> ${nm(7)}<span class="q ck">A few moments later, ${cs}an older man in a grey suit ${cs}came through the crowd ${cs}and quickly knelt next to Arthur.</span> ${nm(8)}<span class="q ck">“I’m Walter Jacobi. I’m a doctor,” ${cs}he said with a calm voice.</span> ${nm(9)}<span class="q ck">Jeevan wiped the sweat from his forehead ${cs}with his sleeve.</span> ${nm(10)}<span class="q ck">The two men worked together ${cs}to help Arthur.</span> ${nm(11)}<span class="q ck">Soon, ${cs}Arthur slowly opened his eyes.</span> ${nm(12)}<span class="q ck">Jeevan heard him breathing again ${cs}and thought, ${cs}“Thank goodness. You’re back and alive.”</span></div>
+  <div class="fn">*CPR: 심폐 소생술</div></div></div>${FT}<div class="bp">74</div>`);
+
+add("R24","문제 1-2",`<div class="qs" style="gap:34px">
+  <div class="qi"><div>${gtag}<div class="no">1</div></div>
+    <div class="tx">윗글에 드러난 Jeevan의 심경 변화로 가장 적절한 것은? ${chip("⑤")} ${exb("R24-1")}
+      ${optC(["thrilled → bored","shy → confident","happy → disappointed","hopeful → helpless","scared → relieved"],5,3,1)}</div></div>
+  <div class="qi"><div><div class="no">2</div>${bdgG}</div>
+    <div class="tx">윗글의 내용을 한 문장으로 요약할 때, 빈칸에 알맞은 말을 윗글에서 찾아 쓰시오. ${exb("R24-2")}
+      <div class="ln" style="line-height:1.9">While all the actors were ${b("acting")}, Arthur suddenly fell down, but he later started ${b("breathing")} again with the help of Jeevan and a doctor.</div></div></div>
+  </div>${FT}<div class="bp">74</div>`);
+
+add("R24","문제 3-4",`<div class="qs" style="gap:30px">
+  <div class="qi"><div class="no">3</div>
+    <div class="tx">윗글의 내용과 일치하면 T, 그렇지 <u>않으면</u> F를 쓰시오. ${exb("R24-3")}
+      <div class="ln">(1) Dr. Jacobi started CPR on Arthur as soon as he fell down. ${b("F","s")}</div>
+      <div class="ln">(2) Arthur’s eyes were closed, but he opened them after two men helped him. ${b("T","s")}</div></div></div>
+  <div class="qi"><div><div class="no">4</div>${bdgR}</div>
+    <div class="tx">${Q4T} ${exb("R24-4")}
+      <div class="g22">
+        <div class="gb c3"><span>Arthur suddenly fell on the <sup>(1)</sup>${b("stage")}.</span></div><span class="ga">→</span><div class="gb c4"><span>Jeevan saw Arthur’s <sup>(2)</sup>${b("heart")} stopped, so he tried to help him.</span></div>
+        <span></span><span></span><span class="ga d">↓</span>
+        <div class="gb c2"><span>Arthur was back and <sup>(4)</sup>${b("alive")}.</span></div><span class="ga">←</span><div class="gb c1"><span>Dr. Jacobi <sup>(3)</sup>${b("worked")} ${b("together")} with Jeevan to save Arthur.</span></div>
+      </div></div></div>
+  </div>${FT}<div class="bp">74</div>`);
+
+const W24 = [
+  W("actor","명","배우"),W("play","명","연극"),W("be focused on","","~에 집중하다"),W("fall down","","쓰러지다"),W("corner","명","가장자리"),W("stage","명","무대"),W("quickly","부","빠르게"),W("realize","동","깨닫다"),W("heart","명","심장"),W("beat","동","(심장이) 뛰다 (beat-beat-beaten)"),W("from time to time","","가끔"),W("breathe","동","숨을 쉬다"),W("breath","명","숨, 호흡",1),
+  W("a few moments later","","잠시 후"),W("suit","명","정장"),W("come through","","~을 지나오다"),W("crowd","명","관중"),W("kneel","동","무릎을 꿇다 (kneel-knelt-knelt)"),W("next to","","~ 옆에"),W("calm","형","침착한"),W("wipe","동","닦다"),W("sweat","명","땀"),W("forehead","명","이마"),W("sleeve","명","소매"),W("work together","","힘을 합치다"),
+  W("alive","형","살아 있는")];
+
+add("R24","Read Closely 1",rcSlide(
+  sen(1,"All the actors in the play were focused on their acting.")+
+  sen(2,"Suddenly, Arthur fell down in the corner of the stage.")+
+  sen(3,"Jeevan quickly ran to him and realized that his heart was not beating.")+
+  sen(4,"Jeevan started CPR.")+
+  sen(5,"He didn’t say anything but looked at Arthur’s face from time to time, thinking, “Breathe again, please.”",2),
+  W24.slice(0,13).join(""), 75));
+
+add("R24","Read Closely 2",rcSlide(
+  sen(6,"Arthur’s eyes were closed.")+
+  sen(7,"A few moments later, an older man in a grey suit came through the crowd and quickly knelt next to Arthur.",2)+
+  sen(8,"“I’m Walter Jacobi. I’m a doctor,” he said with a calm voice.")+
+  sen(9,"Jeevan wiped the sweat from his forehead with his sleeve.")+
+  sen(10,"The two men worked together to help Arthur."),
+  W24.slice(13,25).join(""), 75));
+
+add("R24","Read Closely 3",rcSlide(
+  sen(11,"Soon, Arthur slowly opened his eyes.")+
+  sen(12,`Jeevan <span class="hl">heard him breathing</span> again and thought, “Thank goodness. You’re back and alive.”`,2)+
+  gtip("지각동사","지각동사는 사람이나 사물이 하는 일을 직접 보고, 듣거나 느낄 때 쓰는 동사로, see, hear, feel, smell 등이 있어요. ‘지각동사+목적어+목적격 보어’의 형태로 쓰일 때 목적격 보어 자리에는 동사원형을 쓰거나, 현재 진행중임을 강조하고 싶을 때는 현재분사(-ing)를 쓸 수 있어요.",["She <b>saw the cat sleeping</b> on the sofa.","I <b>heard my brother singing</b> in his room."]),
+  W24.slice(25).join(""), 75));
+
+add("R24","중요 문법",grSlide([
+  ["be focused on", `${G(1)}All the actors in the play <b class="gk">were focused on</b> their acting.`, "‘~에 집중하다’라는 뜻이에요."],
+  ["명사절 that (목적어)", `${G(3)}Jeevan quickly <b class="gk">ran</b> to him and <b class="gk">realized that his heart was not beating</b>.`, "동사 ran과 realized가 and로 이어지고, that절은 realized의 목적어예요."],
+  ["분사구문 (동시동작)", `${G(5)}He didn’t say anything but looked at Arthur’s face from time to time, <b class="gk">thinking, “Breathe again, please.”</b>`, "‘~하면서’라는 뜻이에요. didn’t say와 looked at이 but으로 이어져요."],
+  ["전치사구의 수식", `${G(7)}<b class="gk">an older man in a grey suit</b> came through the crowd`, "in a grey suit가 an older man을 꾸며 ‘회색 정장을 입은’이라는 뜻이에요."],
+  ["지각동사 + 목적어 + 현재분사", `${G(12)}Jeevan <b class="gk">heard him breathing</b> again`, "‘그가 숨 쉬는 것을 들었다’라는 뜻이에요. 진행 중임을 강조하려고 현재분사를 썼어요."]]));
+add("R24","워크북 A",wbA([["actor","명","배우"],["be focused on","","~에 집중하다"],["fall down","","쓰러지다"],["breathe","동","숨을 쉬다"],["quickly","부","빠르게"],["come through","","~을 지나오다"],["kneel","동","무릎을 꿇다"],["sleeve","명","소매"],["alive","형","살아 있는"],["corner","명","가장자리"],["stage","명","무대"],["realize","동","깨닫다"],["sweat","명","땀"],["from time to time","","가끔"],["suit","명","정장"],["next to","","~ 옆에"],["wipe","동","닦다"],["forehead","명","이마"]],25));
+add("R24","워크북 B",wbB([
+  ["모든 배우들이 / 집중하고 있었다 / 자신의 연기에","on / all / were focused / their acting / the actors","All the actors were focused on their acting."],
+  ["그는 아무 말도 하지 않았다 / 하지만 Arthur의 얼굴을 바라보았다 / 때때로","he / to time / but / didn’t say / looked at / anything / from time / Arthur’s face","He didn’t say anything but looked at Arthur’s face from time to time."],
+  ["나이 든 남자가 / 회색 정장을 입은 / 관중을 지나왔다 / 그리고 재빨리 무릎을 꿇었다","the crowd / an older man / and / in a grey suit / came through / quickly knelt","An older man in a grey suit came through the crowd and quickly knelt."],
+  ["Jeevan은 닦았다 / 이마의 땀을 / 그의 소매로","wiped / with / from / his sleeve / his forehead / the sweat / Jeevan","Jeevan wiped the sweat from his forehead with his sleeve."],
+  ["Jeevan은 들었다 / 그가 숨을 쉬는 것을 / 다시","heard / breathing / him / again / Jeevan","Jeevan heard him breathing again."]],25));
+
+/* ===== Memory POP ===== */
+const MPH = `<div class="mph"><span>M</span>emory<div class="pop">POP</div></div>`;
+
+add("POP","1",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">1</span>괄호 안에서 문맥상 적절한 단어를 고르시오. ${exb("POP-1")}</h4><ol>
+    <li>(1) She was [honored / annoyed] to receive the award. ${chip("honored")}</li>
+    <li>(2) The hill behind my house is too [gentle / steep] to climb. ${chip("steep")}</li>
+    <li>(3) The mailbox is [full / empty] because no letters have arrived. ${chip("empty")}</li>
+    <li>(4) The library is a [quiet / noisy] and peaceful place for reading. ${chip("quiet")}</li>
+    <li>(5) She stayed [calm / upset] even though everyone was shouting. ${chip("calm")}</li></ol></div>
+  </div>${FT}<div class="bp">76</div>`);
+add("POP","2",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">2</span>우리말과 의미가 같도록 빈칸에 알맞은 표현을 보기에서 골라 쓰시오. ${exb("POP-2")}</h4>
+    <div class="bogi"><span>turn down</span><span>be on time</span><span>fall down</span><span>look forward to</span></div><ol>
+    <li><span class="ko">(1) 빙판길에서 넘어지지 않도록 조심해라.</span><span class="en">→ Be careful not to ${b("fall down","m")} on the icy sidewalks.</span></li>
+    <li><span class="ko">(2) 선생님들은 모든 학생들이 수업에 제시간에 오기를 원한다.</span><span class="en">→ Teachers want all students to ${b("be on time","m")} to class.</span></li>
+    <li><span class="ko">(3) 많은 관광객들은 경복궁을 보는 것을 기대한다.</span><span class="en">→ Many tourists ${b("look forward to","m")} seeing Gyeongbokgung Palace.</span></li>
+    <li><span class="ko">(4) 나는 바빴기 때문에 파티 초대를 거절할 수밖에 없었다.</span><span class="en">→ I had to ${b("turn down","m")} the party invitation because I was busy.</span></li></ol></div>
+  </div>${FT}<div class="bp">76</div>`);
+add("POP","3",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">3</span>괄호 안에서 어법상 적절한 것을 고르시오. ${exb("POP-3")}</h4><ol>
+    <li>(1) Dogs are allowed [playing / to play] in the park. ${chip("to play")}</li>
+    <li>(2) She heard the baby [crying / to cry] loudly in the room. ${chip("crying")}</li>
+    <li>(3) Though [felt / feeling] tired, she kept playing in the water. ${chip("feeling")}</li>
+    <li>(4) Very few of the flowers in the garden [bloom / blooms] in autumn. ${chip("bloom")}</li>
+    <li>(5) The patient was advised [taking / to take] medicine and get some rest. ${chip("to take")}</li></ol></div>
+  </div>${FT}<div class="bp">76</div>`);
+add("POP","4",`${MPH}<div class="mp">
+  <div class="mq"><h4><span class="no">4</span>우리말과 의미가 같도록 주어진 말을 바르게 배열하시오. ${exb("POP-4")}</h4><ol>
+    <li><span class="ko">(1) 우리는 새들이 나무 너머로 날아가는 것을 보았다. (flying / birds / saw / over the trees)</span><span class="en">→ We ${b("saw birds flying over the trees","m")}.</span></li>
+    <li><span class="ko">(2) 회의는 오전 10시에 시작될 것으로 예상된다. (is / start / expected / at / to / 10 AM)</span><span class="en">→ The meeting ${b("is expected to start at 10 AM","m")}.</span></li>
+    <li><span class="ko">(3) 학생들 중 극히 소수만이 그 어려운 문제를 이해한다. (students / the / very / of / understand / few)</span><span class="en">→ ${b("Very few of the students understand","m")} the difficult question.</span></li></ol></div>
+  </div>${FT}<div class="bp">77</div>`);
+
+add("POP","A",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">A</span>다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 <u>않은</u> 것은? ${chip("④")} ${exb("POP-A")}</h4>
+  <p>My wife and I are ① <u>residents</u> of the Lakeview Senior Apartment Complex. Some of the residents here have asked us to help them to get around town more ② <u>easily</u>. The closest bus stop is half a mile below the apartment complex, down a ③ <u>steep</u> hill. Very few of the residents here feel <span class="ok">④</span> <u>uncomfortable</u> walking all the way to (and especially from) the bus stop. If the route for bus 15 could be changed to come up the hill to the complex, we would be ⑤ <u>thankful</u> for it. I can promise you that there will be several very grateful riders each day in each direction. I look forward to hearing from you soon.</p></div>
+  ${FT}<div class="bp">77</div>`);
+
+add("POP","B",`<div class="pinkbg"></div><div class="su"><span>수능 유형</span>어휘·어법</div>
+  <div class="ab"><h4><span class="c">B</span>다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은? ${chip("⑤")} ${exb("POP-B")}</h4>
+  <p>It was a quiet evening. Linda was busy ① <u>cooking</u> dinner for her daughter, Emma. The smell of beef stew ② <u>spread</u> throughout the entire house. Linda carefully placed a small vase with flowers on the table while humming a song. Everything seemed ③ <u>perfect</u>. She smiled and looked at the clock. It was half past six. Emma said she would be home by six o’clock. She was always on time and never broke a promise. Linda took out her phone and called Emma, but there was no response. Outside the window, the winter sky was getting dark and the streets were empty. She tried ④ <u>calling</u> again, but Emma still did not answer. Linda’s heart started to beat faster. Her heartbeat was <span class="ok">⑤</span> <u>very</u> loud that it filled the silent house.</p></div>
+  ${FT}<div class="bp">77</div>`);
+
+/* ---------- 화면 ---------- */
+const stage = document.getElementById("stage");
+let slides = [];
+const slideHTML = x => x.raw ? x.raw : `<section class="slide ${x.cls||""}">${x.html}<div class="pg"></div></section>`;
+function render(){
+  stage.innerHTML = SS.map(slideHTML).join("");
+  slides = [...stage.querySelectorAll(".slide")];
+  slides.forEach((s,i)=>{ const p=s.querySelector(".pg"); if(p) p.textContent = `${i+1} / ${slides.length}`; });
+}
+/* 본문: 한 줄에 한 문장씩 나누고, 슬라이드에 들어가는 가장 큰 글씨로 맞춤 */
+function splitPsg(){
+  stage.querySelectorAll(".psg:not(.one)").forEach(p=>{
+    const rows = []; let row = null;
+    [...p.childNodes].forEach(nd=>{
+      if(nd.nodeType===1 && nd.classList.contains("nm")){ row = document.createElement("div"); row.className = "ps1"; rows.push(row); }
+      if(row){ if(nd.nodeType===3) nd.textContent = nd.textContent.replace(/^⁠/,""); row.appendChild(nd); }
+    });
+    rows.forEach(r=>{ r.lastChild.nodeType===3 && (r.lastChild.textContent = r.lastChild.textContent.replace(/\s+$/,"")); });
+    p.replaceChildren(...rows); p.classList.add("one");
+  });
+}
+function fitPsg(){
+  slides.forEach(sl=>{
+    const p = sl.querySelector(".psg.one"); if(!p) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const lim = 664; p.classList.add("ckall");
+    for(let f=25; f>=17; f-=.5){
+      p.style.fontSize = f+"px";
+      if(p.offsetTop + p.offsetHeight <= lim) break;
+    }
+    p.classList.remove("ckall");
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitRc(){
+  slides.forEach(sl=>{
+    const ss = sl.querySelector(".rc .ss"); if(!ss) return;
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const top = sl.getBoundingClientRect().top, sc = sl.getBoundingClientRect().height/720;
+    for(let f=28; f>=22; f-=.5){
+      ss.querySelectorAll(".sen").forEach(e=>e.style.fontSize = f+"px");
+      const last = ss.lastElementChild.getBoundingClientRect().bottom;
+      if((last-top)/sc <= 668) break;
+    }
+    if(!was) sl.classList.remove("on");
+  });
+}
+/* 해설 창: 위쪽 문제는 아래에, 아래쪽 문제는 위에 띄움 */
+function placeEx(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    const t = sl.getBoundingClientRect(), sc = t.height/720;
+    sl.querySelectorAll(".exq").forEach(q=>{ q.classList.toggle("lo", (q.getBoundingClientRect().top - t.top)/sc < 330); });
+    if(!was) sl.classList.remove("on");
+  });
+}
+function fitKo(){
+  slides.forEach(sl=>{
+    const was = sl.classList.contains("on"); sl.classList.add("on");
+    sl.querySelectorAll(".wls").forEach(w=>{
+      const ko = w.querySelector(".ko"); let n = w.querySelectorAll(".wl").length;
+      while(ko.offsetHeight > n*34 + 2 && n < 4){ ko.insertAdjacentHTML("beforebegin",'<div class="wl"></div>'); n++; }
+    });
+    if(!was) sl.classList.remove("on");
+  });
+}
+stage.addEventListener("click", e=>{ const q = e.target.closest(".q"); if(!q) return; q.classList.toggle("open");
+  if(q.classList.contains("exq") && q.classList.contains("open")) q.closest(".slide").querySelectorAll(".exq.open").forEach(o=>{ if(o!==q) o.click(); }); });
+render();
+
+let cur = 0;
+function go(i){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle("on", k===cur));
+  try{ history.replaceState(null,"","#"+(cur+1)); }catch(e){}
+}
+function fit(){
+  const s = Math.min(innerWidth/1280, innerHeight/720);
+  stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+}
+function tg(c){ document.body.classList.toggle(c); }
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+addEventListener("resize", fit);
+addEventListener("keydown", e=>{
+  const k = e.key;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){ e.preventDefault(); go(cur+1); }
+  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){ e.preventDefault(); go(cur-1); }
+  else if(k==="Home") go(0);
+  else if(k==="End") go(slides.length-1);
+  else if(k==="f"||k==="F") fs();
+});
+fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+splitPsg(); fitPsg(); fitKo(); fitRc(); placeEx(); document.fonts.ready.then(()=>{ fitPsg(); fitKo(); fitRc(); placeEx(); });
+</script>
+<script src="https://s2ionn.github.io/class-tools/board.js"></script>
+<script>
+/* 아래 막대에 정답 버튼: 이 장의 정답을 한꺼번에 보이기/숨기기 (A) */
+(function addAns(){
+  const ui = document.getElementById("ui"), ko = document.getElementById("koBtn");
+  if(!ko) return setTimeout(addAns, 100);
+  ko.insertAdjacentHTML("beforebegin", `<button id="ansBtn" title="정답 보이기/숨기기 (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>정답</span></button>`);
+  const btn = document.getElementById("ansBtn");
+  const qs = () => slides[cur] ? [...slides[cur].querySelectorAll(".q:not(.exq)")] : [];
+  function sync(){ const q = qs(); btn.style.display = q.length ? "" : "none"; btn.classList.toggle("on", q.length>0 && q.every(x=>x.classList.contains("open"))); }
+  function toggle(){ const q = qs(), all = q.length && q.every(x=>x.classList.contains("open")); q.forEach(x=>{ if(x.classList.contains("open")===all) x.click(); }); sync(); }
+  btn.onclick = toggle;
+  addEventListener("keydown", e=>{ if((e.key==="a"||e.key==="A") && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle(); });
+  setInterval(sync, 300); sync();
+})();
+</script>
+</body>
+</html>
