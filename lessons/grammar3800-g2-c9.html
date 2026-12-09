@@ -444,6 +444,7 @@ s{text-decoration-color:#ef4b50;text-decoration-thickness:2.5px}
 .nw{white-space:nowrap}
 .kb{position:relative}.kb::after{content:"";position:absolute;inset:-10px -8px}
 body.hideKo .bk .kt{visibility:visible}
+.ccv td.lk{cursor:pointer}.ccv td.lk b{text-decoration:underline;text-decoration-color:#c9c9c9;text-underline-offset:4px}.cht{cursor:pointer}
 
 .bk .pg{display:none}
 </style>
@@ -459,7 +460,7 @@ const SS = [];
 const LS = "C09";
 const add = (sec, html, cls="") => SS.push({m:{ls:LS}, sec, html, cls:"bk "+cls});
 /* 쪽 아래: 짝수 쪽은 왼쪽, 홀수 쪽은 오른쪽 + 챕터 탭 */
-const FTp = p => `<div class="bf r">CHAPTER 9 _ 분사<b>${p}</b></div><div class="cht">CH<br><b>9</b><br>분<br>사</div>`;
+const FTp = p => `<div class="bf r">CHAPTER 9 _ 분사<b>${p}</b></div><div class="cht" onclick="" title="표지로">CH<br><b>9</b><br>분<br>사</div>`;
 const PG = (inner, p) => `<div class="pg2">${inner}</div>${FTp(p)}`;
 const hP = (n, t, tip="") => `<div class="hp"><span class="pn">PSS ${n}</span><span class="pt2">${t}</span><span class="ptip nqb" onclick="">${tip?`<b>[ Plus Tip ]</b> <span class="vb">${tip}</span>`:""}</span><span class="pss">PROBLEM<br>SOLVING<br>SKILL</span></div>`;
 const hS = (n, t) => `<div class="hs"><span>PSS ${n}</span>${t}</div>`;
@@ -764,6 +765,17 @@ function fitAll(){
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>setTimeout(fitAll, 0));
 addEventListener("load", ()=>setTimeout(fitAll, 50));
+/* 표지 표 파트 이름을 누르면 그 파트 첫 장으로, 오른쪽 CH 탭을 누르면 표지로 */
+const TOC = [null, "PSS 1", "PSS 2-1", "PSS 2-1", "PSS 2-2", "PSS 3", "PSS 4", "PSS 5-1", "PSS 5-1", "PSS 5-2"];
+setTimeout(()=>{
+  slides[0].querySelectorAll("tr").forEach((tr, i)=>{ const sec = TOC[i]; if(!sec) return;
+    const td = tr.cells[0]; td.classList.add("lk"); td.setAttribute("onclick", ""); td.dataset.sec = sec; });
+}, 0);
+document.addEventListener("click", e=>{
+  const a = e.target.closest(".lk"), c = e.target.closest(".cht");
+  if(a){ const i = SS.findIndex(x=>x.sec===a.dataset.sec); if(i>=0) go(i); }
+  else if(c) go(0);
+});
 /* ---------- 화면 ---------- */
 const stage = document.getElementById("stage");
 let slides = [];
