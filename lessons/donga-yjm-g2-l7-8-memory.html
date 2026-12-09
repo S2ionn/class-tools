@@ -41,6 +41,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .games button:nth-child(4){background:var(--main)}
 .games button small{font-weight:400;color:var(--sub);font-size:14px}
 .games button .best{color:var(--dark);font-weight:700}
+.games button{flex-wrap:wrap}
+.demo{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;font-weight:400}
+.demo .dc{background:#fff;border-radius:8px;padding:8px 12px;min-width:84px;text-align:center}
+.demo .dc.en{font-weight:700;color:var(--dark)}
+.demo .dc.back{background:var(--bg)}
+.demo .dc i{font-style:normal;color:var(--sub)}
+.demo .dq{font-weight:700;color:var(--dark);margin-right:2px}
+.demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
+.demo .do.ok{background:var(--mint);color:var(--mintd)}
 .games button.retry{background:var(--rosel);color:var(--rosed)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .top .back{border:0;background:var(--lite);color:var(--dark);border-radius:10px;padding:7px 12px;font-size:15px;font-weight:700}
@@ -176,6 +185,13 @@ function scopes(range) {
 function orderName(range) { return range === "d7" ? "대화 순서" : range === "r7" ? "문장 순서" : "누가 말했나" }
 
 // 홈
+function demo(k) {
+  if (k !== "flash" && k !== "word") return "";
+  const W = D.words[st.range], w = W.find(x => x[1] && x[0].length <= 10 && x[2].length <= 6) || W[0];
+  if (k === "flash") return `<div class="demo"><span class="dc en">${esc(w[0])}</span><span class="dc back">${w[1] ? `<i>${esc(w[1])}</i> ` : ""}${esc(w[2])}</span></div>`;
+  const others = W.filter(x => x !== w && x[1] === w[1]).slice(0, 3).map(x => x[2]);
+  return `<div class="demo"><span class="dq en">${esc(w[0])}</span>${[others[0], w[2], ...others.slice(1)].map((o, i) => `<span class="do ${o === w[2] ? "ok" : ""}">${esc(o)}</span>`).join("")}</div>`;
+}
 function home() {
   if (st.range === "r8") st.scope = "all";
   store.range = st.range; save(); document.body.dataset.r = st.range; window.scrollTo(0, 0);
@@ -195,7 +211,7 @@ function home() {
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
-      return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small></button>` }).join("")}
+      return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small>${demo(k)}</button>` }).join("")}
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
     </div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
