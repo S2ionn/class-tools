@@ -412,9 +412,9 @@ function arrange() {
   let order = shuffle(ps.map((t, i) => ({t, i})));
   if (ps.length > 1 && order.every((o, k) => o.i === k)) order = order.reverse();
   let pos = 0, miss = 0;
-  $("#app").innerHTML = header() + `<div class="ko">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="ans en" id="ans"></div><div class="pool en" id="pool">${order.map((o, k) => `<button class="tile" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="ctl"></div>`;
+  $("#app").innerHTML = header() + `<div class="ko" id="ako" style="display:none">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="ans en" id="ans"></div><div class="pool en" id="pool">${order.map((o, k) => `<button class="tile" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="ctl"></div>`;
   bindBack();
-  G.hint = () => { const b = [...$("#pool").querySelectorAll(".tile")].find(x => !x.classList.contains("used") && order[+x.dataset.k].t === ps[pos]); if (b) b.classList.add("hl") };
+  G.hint = () => { if ($("#ako").style.display) { $("#ako").style.display = ""; return } const b = [...$("#pool").querySelectorAll(".tile")].find(x => !x.classList.contains("used") && order[+x.dataset.k].t === ps[pos]); if (b) b.classList.add("hl") };
   $("#pool").querySelectorAll(".tile").forEach(b => b.onclick = () => {
     const o = order[+b.dataset.k];
     if (o.t === ps[pos]) {
