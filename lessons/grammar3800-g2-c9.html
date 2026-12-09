@@ -446,6 +446,47 @@ s{text-decoration-color:#ef4b50;text-decoration-thickness:2.5px}
 body.hideKo .bk .kt{visibility:visible}
 .ccv td.lk{cursor:pointer}.ccv td.lk b{text-decoration:underline;text-decoration-color:#c9c9c9;text-underline-offset:4px}.cht{cursor:pointer}
 
+/* 중간·기말고사 대비문제 */
+.xhd{flex:none;display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:800;border-bottom:1.5px solid #231f20;padding-bottom:4px;margin-bottom:10px}
+.xhd span{font-size:15px;font-weight:500;color:#ef4b50}
+.hx{flex:none;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:start;margin-bottom:8px}
+.hx .xn{font-size:50px;font-weight:800;color:#0eb15e;line-height:1}
+.hx .xt{font-size:25px;font-weight:700;line-height:1.35}
+.hx .xt u{text-underline-offset:4px}
+.xtag{display:inline-block;background:#1f9ad6;color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:0 9px;margin-right:6px;vertical-align:2px}
+.xps{color:#1f9ad6;font-size:15px}
+.xw{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.55em;font-size:24px;line-height:1.5}
+.xw u{text-underline-offset:.18em}
+.xbx{border:1px solid #9a9a9a;padding:.35em .8em}
+.xg{display:grid;grid-template-columns:auto 1fr;column-gap:.8em}
+.xgl{font-size:.7em;letter-spacing:.3em;border-right:1.5px solid #231f20;padding-right:.5em;align-self:start;margin-top:.25em;white-space:nowrap}
+.xo{display:grid;gap:.12em 1.6em}
+.xo.c2{grid-template-columns:repeat(2,auto);justify-content:start}
+.xo.c3{grid-template-columns:repeat(3,auto);justify-content:start}
+.xo.c5{grid-template-columns:repeat(5,auto);justify-content:start}
+.xo .xs{visibility:hidden;margin-right:.2em}
+.xo .q i{margin-right:.2em}
+.xo .q{cursor:pointer}.xo .q.open{color:#1f6fe5}
+.xoh{color:#555;padding-left:1.6em}
+.x2{display:grid;grid-template-columns:1.15fr 1fr;gap:1.2em;align-items:center}
+.x2.w{grid-template-columns:1.5fr 1fr}
+.x2>div{display:flex;flex-direction:column;gap:.5em}
+.xtb{border-collapse:collapse;width:100%}.xtb td{border:1px solid #9a9a9a;padding:.05em .5em}
+.xtb td:first-child{text-align:center;width:3em}
+.xan{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:.3em 1em;align-items:end;text-align:center}
+.xan2{display:grid;grid-template-columns:auto 1fr;gap:.6em .6em;line-height:1.9}
+.xwr{font-size:1em}
+.xfn{text-align:right;font-size:.75em}
+.xc{text-align:center;font-weight:800}
+.spk{font-style:italic}
+.xtp{flex:none;display:flex;flex-wrap:wrap;gap:4px 30px;margin-top:6px}
+.xtp .vt{position:relative}.xtp .vt+.vt{margin-top:0}
+.xtp .vb>br:first-child{display:none}
+@media screen{.xtp .nqb:not(.open) .vb{display:none}}
+.xtp .nqb.open .vb{position:absolute;left:0;bottom:100%;margin-bottom:6px;width:640px;background:#fff;border:1.5px solid #9cbcf0;border-radius:4px;padding:10px 14px;z-index:3;display:block;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.fitb{font-size:22px;justify-content:center}.fitb .qi2{line-height:1.45}.fitb .qp2{grid-template-columns:6.5em 1fr;gap:1em}.fitb .qp2 img{width:6.5em}
+.xtb td{white-space:nowrap}
+
 .bk .pg{display:none}
 </style>
 </head>
@@ -695,7 +736,7 @@ const P9 = [["q1","I was walking, and my sister was following me.","I was walkin
   ["q6","I kept sleeping while my alarm clock was ringing.","I kept sleeping, %s.","with my alarm clock ringing","keep+-ing 계속 ~하다 &nbsp; ring 동 (종이나 벨이) 울리다 (ring-rang-rung)"]];
 [0,3].forEach(k=>add("PSS 5-2", PG(hQ("9 [1-6]","〈보기〉와 같이 짝지어진 두 문장의 의미가 같도록 빈칸을 채우세요.",53) +
   (k?"":BOGI("Mr. Kim was sitting on the sofa and he was crossing his legs.<br>= Mr. Kim was sitting on the sofa, <u>with his legs crossed</u>. <span class='vt nq' onclick=''>cross one’s legs 다리를 꼬다</span>")) +
-  `<div class="body" style="gap:10px">${P9.slice(k,k+3).map((x,i)=>`<div class="qp2"><img src="${IMG[x[0]]}">${qi(k+i+1, `<div>${x[1]}<div class="sub2">= ${x[2].replace("%s", b(x[3],"m"))}</div>${KP(KO9[k+i])}${x[4]?`<div class="vt nq" onclick="">${x[4]}</div>`:""}</div>`)}</div>`).join("")}</div>`, k?232:231)));
+  `<div class="body fitb" style="gap:.4em">${P9.slice(k,k+3).map((x,i)=>`<div class="qp2"><img src="${IMG[x[0]]}">${qi(k+i+1, `<div>${x[1]}<div class="sub2">= ${x[2].replace("%s", b(x[3],"m"))}</div>${KP(KO9[k+i])}${x[4]?`<div class="vt nq" onclick="">${x[4]}</div>`:""}</div>`)}</div>`).join("")}</div>`, k?232:231)));
 
 
 
@@ -703,6 +744,177 @@ const P9 = [["q1","I was walking, and my sister was following me.","I was walkin
 
 document.addEventListener("click", e=>{ if(e.target.closest(".kb")) return; const n = e.target.closest(".nq,.nqb"); if(n){ const o = n.classList.toggle("open"); if(n._kb) n._kb.classList.toggle("on", o); } });
 
+
+
+/* ===== 중간·기말고사 대비문제 (233~240쪽) ===== */
+const XSEC = "중간·기말고사 대비문제";
+const XHD = `<div class="xhd">중간·기말고사 대비문제<span>정답 p.53</span></div>`;
+const XH = (n, t, pss, tag="") => `<div class="hx"><span class="xn">${n}</span><div>${tag.split(" ").filter(Boolean).map(g=>`<span class="xtag">${g}</span>`).join("")}<span class="badge">PSS</span><span class="xps">${pss}</span><div class="xt">${t}</div></div></div>`;
+const XB = t => `<div class="xbx">${t}</div>`;
+const XG = t => `<div class="xbx xg"><span class="xgl">보 기</span><div>${t}</div></div>`;
+const XC = t => `<div class="xbx xg"><span class="xgl">조 건</span><div>${t}</div></div>`;
+const NUM = "①②③④⑤";
+const OPT = (arr, ans, cols=1) => `<div class="xo c${cols}">${arr.map((o,i)=>{
+  const a = Array.isArray(ans) ? ans.includes(i+1) : ans===i+1;
+  return a ? `<div class="q xa"><i>★</i>${NUM[i]} ${o}</div>` : `<div><span class="xs">★</span>${NUM[i]} ${o}</div>`; }).join("")}</div>`;
+const HS = t => VT("해설", t);
+const X = (n, t, pss, body, p, tag="", tips="") =>
+  add(XSEC, PG(XHD + XH(n, t, pss, tag) + `<div class="xw">${body}</div>` + (tips ? `<div class="xtp">${tips}</div>` : ""), p), "xm");
+const u = t => `<u>${t}</u>`;
+const S = t => `<div>${t}</div>`;
+
+X(1, "다음 빈칸에 들어갈 말로 알맞은 것은?", "4",
+  XB(`He listened to Hannah’s story very carefully. She told him everything, from beginning to end. “That’s a very ________ story,” he said and smiled.`) +
+  OPT(["boring","excited","confused","interesting","moved"], 4, 3), 233);
+X(2, "〈보기〉의 문장 중 밑줄 친 부분이 <u>틀린</u> 것을 <u>두 개</u> 찾아 바르게 고쳐 쓰세요.", "4",
+  XG(S(`ⓐ The clothes ${u("sold")} at that shop are cheap.`) + S(`ⓑ Those pictures were ${u("taking")} by my mom.`) + S(`ⓒ They might get ${u("burned")} if they play with fire.`) + S(`ⓓ I noticed my name ${u("mentioning")} in the meeting.`)) +
+  `<div class="xan"><div>〈기호〉</div><div></div><div>〈고친 표현〉</div><div>${b("ⓑ","s2")}</div><div class="arw">➡</div><div>${b("taken","s2")}</div><div>${b("ⓓ","s2")}</div><div class="arw">➡</div><div>${b("mentioned","s2")}</div></div>`, 233);
+X(3, "주어진 문장의 밑줄 친 부분과 쓰임이 같은 것은?", "3",
+  XB(`He was ${u("planting")} some flowers.`) +
+  OPT([`${u("Reading")} helps expand your vocabulary.`, `How about ${u("going")} to the beach?`, `I stopped ${u("thinking")} about Jane.`, `She is ${u("making")} some cookies for her parents.`, `His hobby is ${u("watching")} movies.`], 4), 233, "빈출",
+  HS("주어진 문장과 ④는 현재분사(진행), 나머지는 동명사"));
+X(4, "다음 중 밑줄 친 부분이 어법상 <u>틀린</u> 것은?", "4",
+  OPT([`The audience was ${u("bored")} with the new movie.`, `The students are ${u("interested")} in English.`, `The manager was ${u("satisfying")} with Jane’s report.`, `The speech was so ${u("moving")} that I shed tears.`, `All the people in the hall were ${u("surprised")} at the news.`], 3), 233, "빈출",
+  HS("③ satisfying → satisfied") + VT("Voca Tip", "shed 동 (피, 눈물 등을) 흘리다, (잎 등을) 저절로 떨어지게 하다, 탈피하다 (shed-shed-shed)<br>shed tears 눈물을 흘리다"));
+X(5, "다음 빈칸에 들어갈 말로 알맞은 것은?", "2-2",
+  XB(`Jane heard her name ________ outside.`) +
+  OPT(["calling","to call","called","to calling","have called"], 3, 3), 233, "",
+  HS("지각동사가 오더라도 목적어와 목적격 보어가 수동 관계일 때는 목적격 보어를 과거분사 형태로 쓴다."));
+X(6, "다음 문장의 밑줄 친 부분과 쓰임이 <u>다른</u> 것을 <u>2개</u> 고르세요.", "3",
+  XB(`I’m interested in ${u("learning")} German.`) +
+  OPT([`I like the girl ${u("dancing")} on the stage.`, `She is ${u("drawing")} pictures in the field.`, `He gave up ${u("talking")} to his Canadian friend in English.`, `I was waiting for my mother in the ${u("waiting")} room.`, `${u("Keeping")} your body warm in winter is important.`], [1,2]), 233, "",
+  HS("주어진 문장은 동명사, ①②는 현재분사"));
+
+X(7, "(A)~(E)의 괄호 안에 주어진 단어를 활용하여 각 문장을 완성할 때, 빈칸에 들어갈 단어들로 바르게 짝지어진 것은?", "1, 4, 5-2",
+  `<div class="x2"><div>` + XB(S(`(A) Does this shirt need ________? (iron)`) + S(`(B) I ran towards him with arms ________. (outstretch)`) + S(`(C) It was a ________ story that moved many of us to tears. (touch)`) + S(`(D) The doctor is an expert in dealing with patients ________ from stress. (suffer)`) + S(`(E) They need to follow the guidelines ________. (provide)`)) +
+  `</div><div><table class="xtb"><tr><td>(A)</td><td>ⓐ ironing</td><td>ⓑ ironed</td></tr><tr><td>(B)</td><td>ⓒ outstretching</td><td>ⓓ outstretched</td></tr><tr><td>(C)</td><td>ⓔ touching</td><td>ⓕ touched</td></tr><tr><td>(D)</td><td>ⓖ suffering</td><td>ⓗ suffered</td></tr><tr><td>(E)</td><td>ⓘ providing</td><td>ⓙ provided</td></tr></table>` +
+  OPT(["ⓐⓒⓔⓖⓙ","ⓐⓓⓕⓗⓘ","ⓐⓓⓔⓖⓙ","ⓑⓒⓕⓗⓘ","ⓑⓓⓔⓖⓙ"], 3, 2) + `</div></div>`, 234, "빈출",
+  VT("Voca Tip", "need -ing ~되어야 할 필요가 있다") + VT("Plus Tip", "with+명사+분사 ~이(가) …한 채로<br>수동일 때는 과거분사, 능동일 때는 현재분사"));
+X(8, "다음 밑줄 친 부분과 바꾸어 쓸 수 있는 것은?", "5-1",
+  XB(`Bill talked to Cathy on the phone ${u("while he cleaned")} the room.`) +
+  OPT(["he cleaning","cleaning","clean","cleaned","to clean"], 2, 3), 234);
+X(9, "다음 중 밑줄 친 부분을 어법상 옳게 고친 것은?", "2-2",
+  OPT([`Ben’s grades were ${u("disappointing")} (→ disappointed).`, `Too much exercise makes me ${u("tiring")} (→ tired).`, `I was ${u("shocked")} (→ shocking) by the accident.`, `This movie was very ${u("touching")} (→ touched).`, `Jenny wanted her room ${u("cleaned")} (→ cleaning).`], 2), 234);
+X(10, "〈보기〉의 우리말을 주어진 단어를 활용하여 영작할 때 ⓐ~ⓓ에 들어갈 단어가 바르게 짝지어진 것은?", "1, 4",
+  `<div class="x2"><div>` + XB("please / provide / kind / overwhelm") +
+  XG(`나는 전자제품 매장에 갔을 때 그곳의 엄청난 크기에 굉장히 압도당한 기분이었다. 하지만 그때, 한 직원이 내게 다가와서 친절하게 도움을 주었다. 난 그가 제공한 훌륭한 서비스에 흡족함을 느꼈다.<br>→ I felt incredibly ___ⓐ___ by the huge size of the electronics store when I visited. But then, a staff member came to me and ___ⓑ___ offered a helping hand. I was ___ⓒ___ with the excellent service he ___ⓓ___.`) +
+  `</div><div><div class="xoh">ⓐ　　　ⓑ　　　ⓒ　　　ⓓ</div>` +
+  OPT(["overwhelming – kindly – pleasing – providing","overwhelmed – kindly – pleased – providing","overwhelming – kind – pleased – providing","overwhelmed – kindly – pleased – provided","overwhelmed – kind – pleasing – provided"], 4) + `</div></div>`, 234);
+
+X(11, "다음 빈칸에 들어갈 단어로 알맞은 것은?", "4",
+  XB(`Jason went to the park with his 5-year-old sister. But he couldn’t find her after he came back from the restroom. He was very ________.`) +
+  OPT(["worries","to worry","worried","worry","worrying"], 3, 3), 235);
+X(12, "다음 중 밑줄 친 부분의 쓰임이 나머지 넷과 <u>다른</u> 것은?", "3",
+  OPT([`Nari couldn’t help ${u("crying")}.`, `I heard some ${u("surprising")} news.`, `I enjoy ${u("spending")} time with my parents.`, `My hobby is ${u("playing")} baseball.`, `Ted likes ${u("going")} hiking on weekends.`], 2), 235, "빈출",
+  HS("②는 현재분사, 나머지는 동명사"));
+X(13, "다음의 두 문장을 하나의 문장으로 연결할 때 빈칸에 들어갈 말로 적절한 것은?", "2-2",
+  XB(`• Jane was lying on the grass. I saw her.<br>　= I saw Jane ________ on the grass.`) +
+  OPT(["lied","lay","lying","to lie","to have lay"], 3, 3), 235, "",
+  HS("지각동사(see)+목적어+목적격 보어(현재분사/동사원형)"));
+X(14, "밑줄 친 ⓐ~ⓔ 중 어법상 <u>틀린</u> 것을 <u>있는 대로</u> 고른 것은?", "1, 4 복합",
+  XB(S(`<span class="spk">A</span>: The movie was ⓐ ${u("fantastic")}.`) + S(`<span class="spk">B</span>: I don’t think so. The actors were ⓑ ${u("terrible")}.`) + S(`<span class="spk">A</span>: But the story was really ⓒ ${u("move")}.`) + S(`<span class="spk">B</span>: No, it was very ⓓ ${u("boring")}. I almost fell ⓔ ${u("sleeping")}.`)) +
+  OPT(["ⓐ, ⓑ","ⓑ, ⓒ","ⓒ, ⓔ","ⓐ, ⓑ, ⓒ","ⓑ, ⓒ, ⓓ, ⓔ"], 3, 3), 235, "",
+  HS("ⓒ move → moving, ⓔ sleeping → asleep"));
+X(15, "쓰임이 <u>어색한</u> 것을 <u>있는 대로</u> 고른 것은?", "5-1, 기타",
+  `<div class="x2 w"><div>` + XB(`Manjanggul Cave in Jeju Island is one of the longest lava ⓐ ${u("tubes")} in the world. It is famous for its unique lava formations and stable temperature. The cave maintains about 11℃ all year round, ⓑ ${u("making")} it comfortable to explore even in summer. Its ecological value and geological features ⓒ ${u("attracts")} researchers and tourists alike. Some sections of the cave are ⓓ ${u("restricted")} to prevent damage to sensitive areas. Efforts continue to preserve its natural beauty and ⓔ ${u("promoting")} sustainable tourism.<div class="xfn">*lava: 용암</div>`) +
+  `</div><div>` + OPT(["ⓐ","ⓑ, ⓔ","ⓒ, ⓔ","ⓐ, ⓑ, ⓓ","ⓑ, ⓒ, ⓔ"], 3) + `</div></div>`, 235, "고난도",
+  HS("ⓒ attracts → attract, ⓔ promoting → (to) promote"));
+X(16, "다음 중 밑줄 친 부분이 어법상 <u>어색한</u> 것을 <u>모두</u> 고르세요.", "1, 4 복합",
+  OPT([`All the people were ${u("excited")}.`, `You should recycle ${u("using")} paper.`, `This book was ${u("written")} by Thomas Hardy.`, `I think the book is so ${u("confused")}.`, `The flowers in my garden have been ${u("watered")}.`], [2,4]), 235, "",
+  HS("② using → used, ④ confused → confusing") + VT("Voca Tip", "water 동 물을 주다 (water-watered-watered) 명 물"));
+
+X(17, "다음 빈칸에 들어갈 말이 알맞게 짝지어진 것은?", "4",
+  XB(S(`<span class="spk">A</span>: Were you ________ at the news?`) + S(`<span class="spk">B</span>: Yes, the news was very ________.`)) +
+  OPT(["surprised – surprising","surprised – surprised","surprising – surprised","surprising – surprising","surprise – surprised"], 1, 2), 236);
+X(18, "다음 중 밑줄 친 부분의 쓰임이 옳지 <u>않은</u> 것은?", "4 복합",
+  OPT([`Her speech was ${u("shocked")} to me.`, `I was ${u("excited")} when I played the game.`, `My brother is an ${u("amazing")} person.`, `I was ${u("tired")} when I arrived home.`, `${u("Drinking")} a lot of water is good for your health.`], 1), 236, "빈출",
+  HS("① shocked → shocking"));
+X(19, "빈칸에 들어갈 말을 〈조건〉에 맞게 영어로 쓰세요.", "1, 3",
+  `<div class="x2 w"><div>` + XB(S(`<span class="spk">Pete</span>: Hey, Kate. Look over there!`) + S(`<span class="spk">Kate</span>: There are so many people. What’s all the fuss about?`) + S(`<span class="spk">Pete</span>: It looks like they’re filming something.`) + S(`<span class="spk">Kate</span>: Wow! I’ve never seen filming taking place before.`) + S(`<span class="spk">Pete</span>: Let’s take a look! There might be famous actors on set.`) + S(`<span class="spk">Kate</span>: Wow! That woman ________ a blue muffler is beautiful.`) + S(`<span class="spk">Pete</span>: Oh my God! That’s Lee Ga-Eun! I’m a big fan of hers! We’re so lucky to be here!`)) +
+  `</div><div>` + XC("단어 ‘wear’를 활용하여 한 단어로 쓰세요.") + `<div class="xwr"><span class="arw">➡</span>${b("wearing","m")}</div></div></div>`, 236);
+X(20, "다음 글의 (A)~(E) 중 어법상 <u>어색한</u> 것끼리 바르게 짝지은 것은?", "2-1 복합",
+  `<div class="x2 w"><div>` + XB(`I was at a pet store when I was a puppy. (A) ${u("There were a lot of animals waited for their new owners")}. One day, a cute girl came into the store with her mother. She took me home. (B) ${u("At first, she took good care of me")}. However, after a few months, (C) ${u("she seemed busy and even forgot feeding me")}. (D) ${u("Her schedule was filled with her homework")}. I was sent to this house after all. Fortunately, my new owner takes good care of me. When I was in the park yesterday, some kids came near me. (E) ${u("I thought of the little girl")}. I hope she’s doing well.`) +
+  `</div><div>` + OPT(["(A), (E)","(B), (C)","(B), (D)","(A), (C)","(A), (D)"], 4) + `</div></div>`, 236, "",
+  HS("(A) waited → waiting, (C) forgot feeding → forgot to feed") + VT("Voca Tip", "fortunately 부 다행스럽게도, 운 좋게도(= luckily) (↔ unfortunately 부 불행하게도, 유감스럽게도)<br>owner 명 주인 / own 동 소유하다 형 (소유, 관련성을 강조하여) ~자신의 / ownership 명 소유, 소유권"));
+X(21, "밑줄 친 단어가 문맥에 맞게 쓰인 것은?", "4",
+  OPT([`<span class="spk">A</span>: Are you going to the gym? <span class="spk">B</span>: No, too much exercise is ${u("tired")}.`, `<span class="spk">A</span>: The chocolate cake was ${u("amazing")}! <span class="spk">B</span>: I know! I want to have it again.`, `<span class="spk">A</span>: Did you hear what happened to Tom? <span class="spk">B</span>: Yes, we were ${u("shocking")} to hear that.`, `<span class="spk">A</span>: Did you find the documentary ${u("fascinated")}? <span class="spk">B</span>: Are you talking about the one on blue whales?`, `<span class="spk">A</span>: Did you show your mom your grades? <span class="spk">B</span>: Yes. She was ${u("disappointing")} with my grades.`], 2), 236, "",
+  HS("① tired → tiring, ③ shocking → shocked, ④ fascinated → fascinating, ⑤ disappointing → disappointed"));
+
+X(22, "우리말과 같은 뜻이 되도록 밑줄 친 부분을 부사절로 바꿔 쓰세요.", "5-1",
+  XB(`• 우리는 일을 마친 후에 저녁을 먹으러 나갔다.<br><span class="arw">➡</span>${u("Finishing the work")}, we went out for dinner.`) +
+  `<div class="xwr">= ${b("After we finished the work","m")}, we went out for dinner.</div>`, 237);
+X(23, "다음 두 문장을 분사를 이용하여 한 문장으로 쓰세요.", "2-1",
+  XB(`• The woman is my mother.<br>• The woman is waving to my father.`) +
+  `<div class="xwr"><span class="arw">➡</span>${b("The woman waving to my father is my mother.","m")}</div>`, 237, "빈출",
+  VT("Voca Tip", "wave 동 (손, 팔을) 흔들다 (wave-waved-waved) 명 파도, 물결"));
+X(24, "다음 대화의 빈칸에 알맞지 <u>않은</u> 말은?", "4",
+  XB(S(`<span class="spk">A</span>: What did you do last holiday?`) + S(`<span class="spk">B</span>: I went to the amusement park with my family.`) + S(`<span class="spk">A</span>: How was it?`) + S(`<span class="spk">B</span>: It was ________.`)) +
+  OPT(["exciting","great","awesome","surprised","disappointing"], 4, 3), 237, "",
+  HS("④ surprised → surprising"));
+X(25, "우리말과 같은 뜻이 되도록 빈칸에 알맞은 단어를 쓰세요.", "5-2",
+  XB(`• 그는 그의 눈을 감은 채 소파에 누워 있었다.<br>= He was lying on the sofa ${b("with","s2")} ${b("his","s2")} ${b("eyes","s2")} ${b("closed","s2")}.`), 237, "빈출",
+  VT("Plus Tip", "with+명사+분사 ~을 …한 채로"));
+X(26, "다음 대화의 밑줄 친 (A)~(E) 중 어법상 올바른 표현으로만 짝지어진 것은?", "2-1, 4 복합",
+  `<div class="x2 w"><div>` + XB(S(`<span class="spk">Sam</span>: Kate, where are you going?`) + S(`<span class="spk">Kate</span>: (A) ${u("I’m going to a concert held in Seoul")}.`) + S(`<span class="spk">Sam</span>: (B) ${u("Whom concert is it?")}`) + S(`<span class="spk">Kate</span>: Mike Liu. He’s a singer from China.`) + S(`<span class="spk">Sam</span>: (C) ${u("I’m surprising that you are a fan of a Chinese singer")}. Will there be an interpreter at the concert?`) + S(`<span class="spk">Kate</span>: No, but (D) ${u("I used to live in China for several years")}, (E) ${u("so it’s not difficult for me understand Chinese")}.`) + S(`<span class="spk">Sam</span>: Wow, I didn’t know that. Then can you teach me some Chinese later?`) + S(`<span class="spk">Kate</span>: Sure! I’d be happy to.`)) +
+  `</div><div>` + OPT(["(A), (C)","(B), (D)","(A), (D)","(C), (E)","(C), (D)"], 3) + `</div></div>`, 237, "고난도 빈출",
+  HS("(B) Whom → Whose, (C) surprising → surprised, (E) for me understand → for me to understand"));
+
+X(27, "밑줄 친 ⓐ~ⓔ에 각각 들어갈 단어로 <u>어색한</u> 것은?", "4, 5-2",
+  XB(S(`• Jay usually ___ⓐ___ basketball after lunch.`) + S(`• With her arms ___ⓑ___, my mom was deep in thought.`) + S(`• My son reads only ___ⓒ___ books a year.`) + S(`• She was ___ⓓ___ to see her favorite singer.`) + S(`• Yesterday I ${u("fell down")} and ___ⓔ___ my arm.`)) +
+  OPT(["ⓐ: plays","ⓑ: folded","ⓒ: a few","ⓓ: excited","ⓔ: broken"], 5, 3), 238, "",
+  HS("ⓔ broken → broke (fell down과 같은 과거시제)"));
+X(28, "다음 대화의 빈칸에 가장 알맞은 말은?", "2-1",
+  XB(S(`<span class="spk">Sora</span>: Look! There are some dolls over there. Which one do you like?`) + S(`<span class="spk">Jenny</span>: Well, I like the one ________ a hat.`)) +
+  OPT(["wearing","wear","to wear","wears","wore"], 1, 3), 238);
+X(29, "주어진 우리말과 같은 뜻이 되도록 괄호 안의 단어를 바르게 바꾸어 쓰세요.", "2-2",
+  XB(`• 우리는 그 꽃병이 깨진 것을 발견하고 모두 놀랐다.<br>= We were all ${b("surprised","s2")} (surprise) to find the vase ${b("broken","s2")}. (break)`), 238);
+X(30, "다음 중 밑줄 친 부분의 쓰임이 나머지와 <u>다른</u> 하나는?", "3",
+  OPT([`${u("Going")} to the beach is exciting.`, `The man kept ${u("looking")} at me.`, `I watched Linda ${u("crossing")} the street.`, `I just finished ${u("washing")} the dishes.`, `I love ${u("eating")} cookies.`], 3), 238, "",
+  HS("③은 현재분사, 나머지는 동명사"));
+X(31, "다음 중 어법상 옳은 문장의 개수는?", "1, 2, 4, 5",
+  XB(S("ⓐ Looked after his sister, the boy was getting tired.") + S("ⓑ With her legs crossing, Sara was sitting in front of them.") + S("ⓒ The man wearing a red necktie is my boss, Mr. Lim.") + S("ⓓ She found the guys talking behind her back.") + S("ⓔ The door painting white looks bright and pretty.") + S("ⓕ When Son finally scored a goal, the crowd got so excited.")) +
+  OPT(["0개","1개","2개","3개","4개"], 4, 5), 238, "",
+  HS("ⓐ Looked → Looking, ⓑ crossing → crossed, ⓔ painting → painted"));
+X(32, "다음 우리말을 영어로 바르게 옮긴 문장을 <u>모두</u> 고르세요.", "5-1",
+  XB("Sally는 청구서를 보면서 앉아 있었다.") +
+  OPT(["Sally was sitting looked at the bill.","Sally was sitting while look at the bill.","Sally was sitting while she looks at the bill.","Sally was sitting looking at the bill.","Sally was sitting while she was looking at the bill."], [4,5]), 238);
+
+X(33, "다음 빈칸에 들어갈 말끼리 바르게 짝지어진 것은?", "2-2",
+  `<div class="x2 w"><div>` + XB(S(`<span class="spk">M</span>: What did you think of the movie?`) + S(`<span class="spk">W</span>: It was very ___(A)___. I was really looking forward to this movie’s release because the original novel was really good. But it didn’t meet my expectations at all.`) + S(`<span class="spk">M</span>: I agree that the plot was changed a little. But, I didn’t think it was that bad.`) + S(`<span class="spk">W</span>: Come on! Sophie was not supposed to be that active.`) + S(`<span class="spk">M</span>: But that made the movie more lively. It wasn’t that ___(B)___.`)) +
+  `</div><div><div class="xoh">(A)　　　　　(B)</div>` + OPT(["annoyed – confusing","disappointed – confused","disappointing – disturbing","pleasing – confusing","annoying – disturbed"], 3) + `</div></div>`, 239);
+X(34, "〈보기〉의 밑줄 친 단어 ⓐ~ⓒ를 문맥에 맞도록 바르게 활용한 것끼리 짝지은 것은?", "2-1, 4, 5-1",
+  XG(`The hikers followed the trail to the ⓐ ${u("abandon")} cabin in the woods. They were ⓑ ${u("amaze")} by the changed scenery after the storm. Scattered branches covered the path, ⓒ ${u("make")} their walk more difficult.`) +
+  `<div class="xoh">ⓐ　　　　ⓑ　　　　ⓒ</div>` + OPT(["abandoned – amazed – making","abandoned – amazed – made","abandon – amazing – make","abandoning – amazed – making","abandoned – amazing – made"], 1), 239);
+X(35, "〈보기〉에서 어법상 옳은 문장의 개수는?", "2-1, 5-1, 기타",
+  `<div class="x2 w"><div>` + XG(S("(a) The pictures painted by my sister look amazing.") + S("(b) The boy who wearing glasses is my cousin.") + S("(c) Hearing the alarm, I jumped out of bed.") + S("(d) I have a friend which loves science-fiction movies.") + S("(e) The homework finished last night was quite difficult.") + S("(f) The city where located the famous temple attracts many tourists.") + S("(g) Students studying in the library must keep quiet.") + S("(h) The cat that it sleeps on the roof every afternoon.")) +
+  `</div><div>` + OPT(["3개","4개","5개","6개","7개"], 2) + `</div></div>`, 239, "",
+  HS("(b) who wearing → who is wearing, (d) which → who, (f) where located the famous temple → where the famous temple is located, (h) that it → that"));
+X(36, "다음 글의 밑줄 친 (A)~(D) 중 어법상 <u>어색한</u> 것을 <u>2개</u> 골라 그 기호와 오류 부분을 쓰고, 바르게 고치세요.", "1, 4",
+  `<div class="x2 w"><div>` + XB(`<div class="xc">Igloo</div>(A) ${u("An igloo is a type of house building of snow, originally by the Inuit.")} (B) ${u("The name is from the Inuit word, <i>iglu</i>.")} (C) ${u("Igloo means snowhouse in English.")} Have you ever imagined living in an igloo? (D) ${u("It would be very excited.")}`) +
+  `</div><div class="xan2"><div>(1)</div><div>• 기호: ${b("(A)","s2")}<br>• 오류 부분: ${b("building","s2")}<br>• 오류 수정: ${b("built","s2")}</div><div>(2)</div><div>• 기호: ${b("(D)","s2")}<br>• 오류 부분: ${b("excited","s2")}<br>• 오류 수정: ${b("exciting","s2")}</div></div></div>`, 239);
+
+X(37, "우리말과 같은 뜻이 되도록 밑줄 친 부분을 부사절로 바꿔 쓰세요.", "5-1",
+  XB(`• 버스를 놓쳐서 나는 학교에 늦었다.<br><span class="arw">➡</span>${u("Missing the bus")}, I was late for school.`) +
+  `<div class="xwr">= ${b("Because[As/Since] I missed the bus","m")}, I was late for school.</div>`, 240);
+X(38, "다음 대화의 ⓐ~ⓔ 중에서 그 쓰임이 같은 것끼리 짝지어진 것은?", "3",
+  XB(S(`<span class="spk">Mina</span>: Jake, what are you doing?`) + S(`<span class="spk">Jake</span>: I am ⓐ ${u("drawing")} cartoons. My hobby is ⓑ ${u("drawing")} cartoons.`) + S(`<span class="spk">Mina</span>: Well, what are you ⓒ ${u("drawing")}?`) + S(`<span class="spk">Jake</span>: I am ⓓ ${u("drawing")} a rabbit.`) + S(`<span class="spk">Mina</span>: Wow. It’s very cute. ⓔ ${u("Drawing")} cartoons is really hard, isn’t it?`) + S(`<span class="spk">Jake</span>: No, it isn’t.`)) +
+  OPT(["ⓐ, ⓒ, ⓔ","ⓑ, ⓒ, ⓓ","ⓐ, ⓑ, ⓒ","ⓒ, ⓔ","ⓑ, ⓔ"], 5, 3), 240, "",
+  HS("ⓐ ⓒ ⓓ는 현재분사, ⓑ ⓔ는 동명사"));
+X(39, "다음 우리말을 영어로 바르게 옮긴 것은?", "5-2",
+  XB("Michael은 눈을 감은 채 거기 서 있었다.") +
+  OPT(["Michael was standing there with his eyes closed.","Michael was standing there his closed eyes.","Michael stood there with his eyes closing.","Michael was standing there with his eyes closing.","Michael was standing there with his eye closed."], 1), 240, "",
+  HS("with+명사+분사 ~을 …한 채로"));
+X(40, "〈보기〉에서 어법상 <u>틀린</u> 것을 <u>있는 대로</u> 고른 것은?", "3, 5-1",
+  XG(S(`ⓐ She leaned against the car ${u("chat")} with a friend.`) + S(`ⓑ I can express my emotions by ${u("writing")} them down.`) + S(`ⓒ I know the man ${u("picking")} up the garbage.`) + S(`ⓓ We were standing by the bed ${u("watched")} the baby sleeping.`) + S(`ⓔ James looked at me ${u("sang")} a song.`)) +
+  OPT(["ⓐ, ⓑ","ⓑ, ⓔ","ⓐ, ⓑ, ⓒ","ⓐ, ⓓ, ⓔ","ⓑ, ⓒ, ⓓ, ⓔ"], 4, 3), 240, "",
+  HS("ⓐ chat → chatting, ⓓ watched → watching, ⓔ sang → singing"));
+X(41, "다음 두 문장의 뜻이 같도록 빈칸에 들어갈 알맞은 말은?", "5-1",
+  XB(`Studying diligently, he still struggled to pass the difficult exam.<br>= ________________, he still struggled to pass the difficult exam.`) +
+  OPT(["After he studied diligently","Though he studied diligently","Because he studied diligently","When he studied diligently","And he studied diligently"], 2), 240);
+X(42, "두 문장의 빈칸에 공통으로 들어갈 단어로 가장 적절한 것은?", "4 복합",
+  XB(S(`• I ________ to the countryside last month because of my work.`) + S(`• He was ________ by her speech about loving one another.`)) +
+  OPT(["found","moved","made","touched","ran"], 2, 3), 240, "",
+  HS("첫 문장은 ‘이사하다’(동사), 둘째 문장은 ‘감동한’(분사)"));
 
 /* 문장 옆 해석 버튼: 해석(.kt) 바로 앞 영어 문장 끝에 붙임 */
 function addKB(){
@@ -753,20 +965,35 @@ function fitC(s){
   if(s.querySelector(".ql")) return;
   s.querySelectorAll(".bx2").forEach(bx=>{
     const kids = [...bx.children];
-    const set = z => kids.forEach(k=>{ k.style.zoom = z; if(k.tagName==="TABLE") k.style.width = (100/z) + "%"; });
-    const fits = () => bx.scrollHeight <= bx.clientHeight + 1 && bx.scrollWidth <= bx.clientWidth + 1;
-    let lo = 1, hi = 1.3; set(1); if(!fits()) return;
+    const set = z => kids.forEach(k=>{ k.style.zoom = z; });
+    const fits = () => { if(bx.scrollHeight > bx.clientHeight + 1) return false; const r = bx.getBoundingClientRect(), R = r.right - parseFloat(getComputedStyle(bx).paddingRight)*r.width/bx.offsetWidth + 1; return kids.every(k=>k.getBoundingClientRect().right <= R); };
+    let lo = 1, hi = 1.7; set(1); if(!fits()) return;
     while(hi - lo > .01){ const m = (lo + hi)/2; set(m); if(fits()) lo = m; else hi = m; }
     set(lo);
   });
 }
+function fitX(s){
+  const w = s.querySelector(".xw"); if(!w) return;
+  const fits = () => w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1;
+  let lo = 18, hi = 32; w.style.fontSize = lo + "px"; if(!fits()){ lo = 14; }
+  while(hi - lo > .5){ const m = (lo + hi)/2; w.style.fontSize = m + "px"; if(fits()) lo = m; else hi = m; }
+  w.style.fontSize = lo + "px";
+}
+function fitB(s){
+  const w = s.querySelector(".fitb"); if(!w) return;
+  const fits = () => { let h = 0; for(const k of w.children) h += k.offsetHeight; h += parseFloat(getComputedStyle(w).rowGap||0)*(w.children.length-1);
+    return h <= w.clientHeight - 46 && w.scrollWidth <= w.clientWidth + 1; };
+  let lo = 22, hi = 32; w.style.fontSize = lo + "px"; if(!fits()){ lo = 16; }
+  while(hi - lo > .5){ const m = (lo + hi)/2; w.style.fontSize = m + "px"; if(fits()) lo = m; else hi = m; }
+  w.style.fontSize = lo + "px";
+}
 function fitAll(){
-  slides.forEach(s=>{ const was = s.classList.contains("on"); s.classList.add("on"); fitQ(s); fitC(s); if(!was) s.classList.remove("on"); });
+  slides.forEach(s=>{ const was = s.classList.contains("on"); s.classList.add("on"); fitQ(s); fitC(s); fitX(s); fitB(s); if(!was) s.classList.remove("on"); });
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>setTimeout(fitAll, 0));
 addEventListener("load", ()=>setTimeout(fitAll, 50));
 /* 표지 표 파트 이름을 누르면 그 파트 첫 장으로, 오른쪽 CH 탭을 누르면 표지로 */
-const TOC = [null, "PSS 1", "PSS 2-1", "PSS 2-1", "PSS 2-2", "PSS 3", "PSS 4", "PSS 5-1", "PSS 5-1", "PSS 5-2"];
+const TOC = [null, "PSS 1", "PSS 2-1", "PSS 2-1", "PSS 2-2", "PSS 3", "PSS 4", "PSS 5-1", "PSS 5-1", "PSS 5-2", "중간·기말고사 대비문제"];
 setTimeout(()=>{
   slides[0].querySelectorAll("tr").forEach((tr, i)=>{ const sec = TOC[i]; if(!sec) return;
     const td = tr.cells[0]; td.classList.add("lk"); td.setAttribute("onclick", ""); td.dataset.sec = sec; });
