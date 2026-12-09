@@ -93,6 +93,14 @@ input.type:focus{border-color:var(--dark)}
 .fb .tk{color:var(--sub);margin-bottom:2px}
 .fb .sec{margin-top:10px}
 .fb .sec b{display:block;font-size:14px;color:var(--sub)}
+.hintb{border:0;background:#fff1c9;color:#9a6b12;border-radius:10px;padding:7px 12px;font-size:15px;font-weight:700}
+.hintb:disabled{opacity:.35}
+.hint{background:#fff6dc;border-radius:14px;padding:11px 14px;margin:-4px 0 14px;font-size:16px}
+.hint:empty{display:none}
+.hint .pat{display:block;font-size:21px;letter-spacing:.12em;margin-top:4px}
+.hint .ev{display:block;font-size:17px;margin-top:4px}
+.tile.hl,.line.hl{border-color:#e0a521;background:#fff1c9}
+.gone{opacity:.25}
 .quote{font-size:21px;line-height:1.6;margin:8px 0 16px;background:var(--card);border-radius:14px;padding:14px 16px}
 .resbox{background:var(--lite);border-radius:16px;padding:18px;margin:6px 0 12px;text-align:center}
 .res{font-weight:700;font-size:46px;color:var(--dark);line-height:1.2}
@@ -202,14 +210,19 @@ function start(kind) {
     G = {kind, items: pool.slice(0, total)};
   }
   if (!G.items.length) return home();
-  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: []});
+  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: [], hints: 0});
   show();
 }
 function header() {
   const n = G.items.length;
-  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${G.i + 1} / ${n}</div><div class="sc">${G.ok}점</div></div><div class="bar"><i style="width:${G.i / n * 100}%"></i></div>`;
+  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${G.i + 1} / ${n}</div><div class="sc">${G.ok}점</div><button class="hintb" id="hb">힌트</button></div><div class="bar"><i style="width:${G.i / n * 100}%"></i></div><div class="hint" id="hint"></div>`;
 }
-function bindBack() { $("#back").onclick = home }
+function bindBack() { $("#back").onclick = home; G.hint = null; const hb = $("#hb"); if (hb) hb.onclick = () => { if (G.hint) { G.hints++; G.hint() } } }
+function noHint() { G.hint = null; const hb = $("#hb"); if (hb) hb.disabled = true }
+function hintText(h) { $("#hint").innerHTML = h }
+const LAB = l => { const b = l.replace("′", ""); const n = {S: "주어", V: "동사", O: "목적어", C: "보어", OC: "목적격 보어", M: "수식어", "동격": "동격", "가S": "가주어", "진S": "진주어"}[b] || b; return (l.includes("′") ? "절 안의 " : "") + n };
+const pattern = t => t.split(/\s+/).map(w => w.replace(/([A-Za-z])([A-Za-z'’-]*)/, (m, a, b) => a + b.replace(/[A-Za-z]/g, "_"))).join("  ");
+function dropWrong(btns, isRight) { const w = btns.filter(b => !b.disabled && !b.classList.contains("gone") && !isRight(b)); if (w.length > 1) { const b = w[Math.random() * w.length | 0]; b.classList.add("gone"); b.disabled = true } }
 function show() {
   if (G.i >= G.items.length) return finish();
   ({blank1: blank, blank2: blank, blank3: blank, arrange, order, who, tf: tfq})[G.kind]();
@@ -225,6 +238,7 @@ function mark(ok, item) {
   }
 }
 function feedback(ok, en, ko, sp) {
+  noHint();
   const d = document.createElement("div");
   d.innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><span class="mk">${ok ? "맞았어요" : "틀렸어요"}</span><span class="en">${sp ? `<span class="sp">${sp}</span>` : ""}${esc(en)}</span>${esc(ko)}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
   $("#app").appendChild(d);
@@ -263,6 +277,10 @@ function blank() {
     bindBack();
     if (cur >= bl.length) { mark(ok, u); return feedback(ok, join(u.tk), u.ko, u.sp) }
     const idx = bl[cur];
+    const [ht, hl] = u.tk[idx], nw = ht.split(/\s+/).length;
+    G.hint = G.kind === "blank3"
+      ? () => hintText(`${LAB(hl)} 자리예요.<span class="pat en">${esc(pattern(ht))}</span>`)
+      : () => { hintText(`${LAB(hl)} 자리예요. 첫 글자는 <b class="en">${esc(ht.replace(/^[^A-Za-z]*/, "")[0] || ht[0])}</b>, ${nw}단어예요.`); dropWrong([...$("#ctl").querySelectorAll("button")], b => b.textContent === ht) };
     if (G.kind === "blank3") {
       $("#ctl").innerHTML = `<input class="type en" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="next" id="chk">확인</button>`;
       const go = () => { const r = norm($("#ty").value) === norm(u.tk[idx][0]); u["_r" + cur] = r; ok = ok && r; cur++; render() };
@@ -302,6 +320,7 @@ function arrange() {
   let pos = 0, miss = 0;
   $("#app").innerHTML = header() + `<div class="ko">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="ans en" id="ans"></div><div class="pool en" id="pool">${order.map((o, k) => `<button class="tile" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="ctl"></div>`;
   bindBack();
+  G.hint = () => { const b = [...$("#pool").querySelectorAll(".tile")].find(x => !x.classList.contains("used") && order[+x.dataset.k].t === ps[pos]); if (b) b.classList.add("hl") };
   $("#pool").querySelectorAll(".tile").forEach(b => b.onclick = () => {
     const o = order[+b.dataset.k];
     if (o.t === ps[pos]) {
@@ -324,12 +343,14 @@ function order() {
   let pos = 0, miss = 0;
   $("#app").innerHTML = header() + `<div class="ko">${esc(it.name)}</div><div class="lines" id="ls">${sh.map((o, k) => `<button class="line en" data-k="${k}"><span class="n"></span>${o.l.sp ? `<span class="sp">${o.l.sp}</span>` : ""}${esc(o.l.en)}</button>`).join("")}</div><div id="ctl"></div>`;
   bindBack();
+  G.hint = () => { const b = [...$("#ls").querySelectorAll(".line")].find(x => !x.classList.contains("done") && sh[+x.dataset.k].i === pos); if (b) b.classList.add("hl") };
   $("#ls").querySelectorAll(".line").forEach(b => b.onclick = () => {
     if (b.classList.contains("done")) return;
     const o = sh[+b.dataset.k];
     if (o.i === pos) {
       b.classList.add("done"); b.querySelector(".n").textContent = pos + 1; pos++;
       if (pos === ls.length) {
+        noHint();
         const r = miss === 0; if (r) G.ok++; else G.wrong.push({en: ls.map(l => (l.sp ? l.sp + ": " : "") + l.en).join("\n"), ko: it.name});
         const c = $("#ls"); c.innerHTML = ls.map((l, k) => `<div class="line done en"><span class="n">${k + 1}</span>${l.sp ? `<span class="sp">${l.sp}</span>` : ""}${esc(l.en)}<div class="lk">${esc(l.ko)}</div></div>`).join("");
         const d = document.createElement("div");
@@ -346,6 +367,7 @@ function who() {
   const names = ["Eckels", "Travis", "Mr. Parker"];
   $("#app").innerHTML = header() + `<div class="quote en">${esc(it.q)}</div><div class="opts" id="op">${names.map(n => `<button class="en">${n}</button>`).join("")}</div>`;
   bindBack();
+  G.hint = () => dropWrong([...$("#op").querySelectorAll("button")], b => b.textContent === it.a);
   $("#op").querySelectorAll("button").forEach((b, j) => b.onclick = () => {
     const r = names[j] === it.a;
     $("#op").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (names[k] === it.a) c.classList.add("ok") });
@@ -360,7 +382,9 @@ function tfq() {
   const it = G.items[G.i];
   $("#app").innerHTML = header() + `<div class="quote en">${esc(it.s)}</div><div class="tf" id="op"><button data-v="1">일치</button><button data-v="0">불일치</button></div>`;
   bindBack();
+  G.hint = () => hintText(`본문에서 이 부분을 찾아보세요.<span class="en ev">${esc(it.ev)}</span>`);
   $("#op").querySelectorAll("button").forEach(b => b.onclick = () => {
+    noHint();
     const pick = b.dataset.v === "1", r = pick === it.a;
     $("#op").querySelectorAll("button").forEach(c => { c.disabled = true; if ((c.dataset.v === "1") === it.a) c.classList.add("ok") });
     if (!r) b.classList.add("no");
@@ -376,7 +400,7 @@ function tfq() {
 function finish() {
   const n = G.items.length, score = Math.round(G.ok / n * 100);
   if (!G.retry) { const k = G.key; if (store.best[k] == null || score > store.best[k]) store.best[k] = score; save() }
-  $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개</div></div>
+  $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개${G.hints ? `, 힌트 ${G.hints}번` : ""}</div></div>
     ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}
     <div class="row2"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button></div>`;
   $("#hm").onclick = home;
