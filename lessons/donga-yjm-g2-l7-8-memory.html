@@ -47,6 +47,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo .dc.en{font-weight:700;color:var(--dark)}
 .demo .dc.back{background:var(--bg)}
 .demo .dc i{font-style:normal;color:var(--sub)}
+.demo.col{flex-direction:column;align-items:flex-start}
+.demo .ds{font-size:15px;color:var(--ink)}
+.demo .ds u{text-decoration:none;border-bottom:2px solid var(--dark);color:var(--dark);padding:0 3px}
+.demo .dr{display:flex;flex-wrap:wrap;gap:6px}
+.demo .dt{background:#fff;border:1.5px solid var(--dark);border-radius:8px;padding:4px 10px;min-width:110px;color:var(--ink)}
+.demo .dk{color:var(--sub)}
+.demo .dl{background:#fff;border-radius:8px;padding:4px 9px;color:var(--ink);font-size:14px}
+.demo .dl b{color:var(--dark);margin-right:6px}
 .demo .dq{font-weight:700;color:var(--dark);margin-right:2px}
 .demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
 .demo .do.ok{background:var(--mint);color:var(--mintd)}
@@ -186,11 +194,42 @@ function orderName(range) { return range === "d7" ? "대화 순서" : range === 
 
 // 홈
 function demo(k) {
-  if (k !== "flash" && k !== "word") return "";
+  if (k !== "flash" && k !== "word") return demoMore(k);
   const W = D.words[st.range], w = W.find(x => x[1] && x[0].length <= 10 && x[2].length <= 6) || W[0];
   if (k === "flash") return `<div class="demo"><span class="dc en">${esc(w[0])}</span><span class="dc back">${w[1] ? `<i>${esc(w[1])}</i> ` : ""}${esc(w[2])}</span></div>`;
   const others = W.filter(x => x !== w && x[1] === w[1]).slice(0, 3).map(x => x[2]);
   return `<div class="demo"><span class="dq en">${esc(w[0])}</span>${[others[0], w[2], ...others.slice(1)].map((o, i) => `<span class="do ${o === w[2] ? "ok" : ""}">${esc(o)}</span>`).join("")}</div>`;
+}
+function demoMore(k) {
+  const U = allUnits[st.range];
+  const u = U.find(x => { const t = join(x.tk); return t.length >= 18 && t.length <= 40 && !/[“”]/.test(t + x.ko) && x.tk.filter(y => y[1]).length >= 3 }) || U[0];
+  const bi = u.tk.findIndex(x => x[1] && /^[A-Za-z]{3,}$/.test(x[0]));
+  const ans = u.tk[bi][0];
+  const sent = fill => u.tk.map((x, i) => (x[2] && i ? " " : "") + (i === bi ? fill : esc(x[0]))).join("");
+  const chip = (t, ok) => `<span class="do ${ok ? "ok" : ""}">${esc(t)}</span>`;
+  if (k === "blank1") {
+    const op = distract(u, bi).slice(0, 3); if (!op.includes(ans)) op[0] = ans;
+    return `<div class="demo col"><span class="ds en">${sent(`<u>${esc(ans)}</u>`)}</span><span class="dr">${op.map(o => chip(o, o === ans)).join("")}</span></div>`;
+  }
+  if (k === "blank3") return `<div class="demo col"><span class="ds en">${sent("<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>")}</span><span class="dt en">${esc(ans)}</span></div>`;
+  if (k === "arrange") {
+    const ps = pieces(u.tk); const sh = ps.slice(1).concat(ps[0]).reverse();
+    return `<div class="demo col"><span class="dk">${esc(u.ko)}</span><span class="dr">${sh.map(p => `<span class="do en">${esc(p)}</span>`).join("")}</span></div>`;
+  }
+  if (k === "tf") {
+    const t = D.tf[st.range].filter(x => x.s.length < 60)[0] || D.tf[st.range][0];
+    return `<div class="demo col"><span class="ds en">${esc(t.s)}</span><span class="dr">${chip("일치", t.a)}${chip("불일치", !t.a)}</span></div>`;
+  }
+  if (k === "order") {
+    if (st.range === "r8") {
+      const w = D.who.filter(x => x.q.length < 50)[0] || D.who[0];
+      return `<div class="demo col"><span class="ds en">${esc(w.q)}</span><span class="dr">${["Eckels", "Travis", "Mr. Parker"].map(n => chip(n, n === w.a)).join("")}</span></div>`;
+    }
+    const ls = st.range === "d7" ? D.d7[0].lines.slice(0, 3).map(l => (l.sp ? l.sp + ": " : "") + join(l.tk)) : U.slice(0, 3).map(x => join(x.tk));
+    const ord = [2, 0, 1];
+    return `<div class="demo col">${ord.map(i => `<span class="dl en"><b>${i + 1}</b>${esc(ls[i].length > 46 ? ls[i].slice(0, 44) + "…" : ls[i])}</span>`).join("")}</div>`;
+  }
+  return "";
 }
 function wordMenu() {
   const best = k => store.best[`${st.range}|all|${k}`];
