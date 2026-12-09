@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-09";
+const VERSION = "2026-12-09-2";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -256,7 +256,7 @@ function applyZoom(){
     ZM.y = Math.min(T*(1-s), Math.max(B*(1-s), ZM.y));
     stage.style.transform = `matrix(${b.a*s},0,0,${b.d*s},${b.e*s+ZM.x},${b.f*s+ZM.y})`;
   }
-  zSet = stage.style.transform; bd.style.transform = zSet;
+  zSet = stage.style.transform; bd.style.transform = zSet; penCursor();
   const p = s < 1.005 ? 0 : Math.round(s*100);
   if(p!==zPct){ zPct = p; const zb = $("zoomBtn"); zb.style.display = p ? "" : "none"; if(p) zb.innerHTML = `<b>${p}%</b>원래 크기`; }
 }
@@ -434,11 +434,22 @@ function uiScale(){
   const a = p.getBoundingClientRect(), b = u.getBoundingClientRect();
   if(a.width && b.width && a.right > b.left - 8) p.classList.add("lift");
 }
-addEventListener("resize", uiScale); setTimeout(uiScale, 0); addEventListener("load", uiScale);
+addEventListener("resize", ()=>{ uiScale(); setTimeout(penCursor, 50); }); setTimeout(uiScale, 0); addEventListener("load", uiScale);
 function togglePen(on = !document.body.classList.contains("drawing")){
   document.body.classList.toggle("drawing", on); uiScale();
   $("penBtn").classList.toggle("on", on);
   if(!on){ $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open"); hideLaser(); ERING = null; }
+}
+/* 펜 커서: 지금 굵기·색 그대로의 점 (화면 배율 반영) */
+function penCursor(){
+  const el = $("ink"); if(!el) return;
+  const base = tool==="shape" ? drawBase : tool;
+  if(!["pen","pc","hl"].includes(base)){ el.style.cursor = ""; return; }
+  const r = stage.getBoundingClientRect(), sc = r.width/1280 || 1;
+  const d = Math.min(120, Math.max(3, SIZES[base][sel[base].s]*sc)), h = Math.ceil(d/2) + 2, n = h*2;
+  const c = colorOf(palOf(base)), op = base==="hl" ? .5 : 1;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}"><circle cx="${h}" cy="${h}" r="${d/2}" fill="${c}" fill-opacity="${op}" stroke="rgba(255,255,255,.8)" stroke-width="1"/></svg>`;
+  el.style.cursor = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${h} ${h}, crosshair`;
 }
 let shownK = "";
 function buildBar(){
@@ -467,7 +478,7 @@ function buildBar(){
   document.body.classList.toggle("laser", tool==="laser");
   $("eraseBtn").classList.toggle("on", tool==="er" || tool==="se"); $("eraseBtn").innerHTML = I[eraseMode];
   document.querySelectorAll("#eraseMenu [data-em]").forEach(b=>b.classList.toggle("on", b.dataset.em===eraseMode));
-  buildUndoState();
+  buildUndoState(); penCursor();
 }
 function setTool(t){
   if(t==="er" || t==="se") eraseMode = t;
