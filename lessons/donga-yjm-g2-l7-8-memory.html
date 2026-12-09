@@ -435,9 +435,9 @@ function order() {
   let sh = shuffle(ls.map((l, i) => ({l, i})));
   if (sh.every((o, k) => o.i === k)) sh = sh.reverse();
   let pos = 0, miss = 0;
-  $("#app").innerHTML = header() + `<div class="ko">${esc(it.name)}</div><div class="lines" id="ls">${sh.map((o, k) => `<button class="line en" data-k="${k}"><span class="n"></span>${o.l.sp ? `<span class="sp">${o.l.sp}</span>` : ""}${esc(o.l.en)}</button>`).join("")}</div><div id="ctl"></div>`;
+  $("#app").innerHTML = header() + `<div class="ko">${esc(it.name)}</div><div class="lines" id="ls">${sh.map((o, k) => `<button class="line en" data-k="${k}"><span class="n"></span>${o.l.sp ? `<span class="sp">${o.l.sp}</span>` : ""}${esc(o.l.en)}<div class="lk hk" style="display:none">${esc(o.l.ko)}</div></button>`).join("")}</div><div id="ctl"></div>`;
   bindBack();
-  G.hint = () => { const b = [...$("#ls").querySelectorAll(".line")].find(x => !x.classList.contains("done") && sh[+x.dataset.k].i === pos); if (b) b.classList.add("hl") };
+  G.hint = () => { const hk = [...$("#ls").querySelectorAll(".hk")]; if (hk.some(x => x.style.display)) { hk.forEach(x => x.style.display = ""); return } const b = [...$("#ls").querySelectorAll(".line")].find(x => !x.classList.contains("done") && sh[+x.dataset.k].i === pos); if (b) b.classList.add("hl") };
   $("#ls").querySelectorAll(".line").forEach(b => b.onclick = () => {
     if (b.classList.contains("done")) return;
     const o = sh[+b.dataset.k];
@@ -535,7 +535,7 @@ function tfq() {
   const it = G.items[G.i];
   $("#app").innerHTML = header() + `<div class="quote en">${esc(it.s)}</div><div class="tf" id="op"><button data-v="1">일치</button><button data-v="0">불일치</button></div>`;
   bindBack();
-  G.hint = () => hintText(`본문에서 이 부분을 찾아보세요.<span class="en ev">${esc(it.ev)}</span>`);
+  let hs = 0; G.hint = () => { hs++; hintText(`${esc(it.ko)}${hs > 1 ? `<span class="en ev">${esc(it.ev)}</span>` : ""}`) };
   $("#op").querySelectorAll("button").forEach(b => b.onclick = () => {
     noHint();
     const pick = b.dataset.v === "1", r = pick === it.a;
