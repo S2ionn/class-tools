@@ -487,6 +487,9 @@ body.hideKo .bk .kt{visibility:visible}
 .fitb{font-size:22px;justify-content:center}.fitb .qi2{line-height:1.45}.fitb .qp2{grid-template-columns:6.5em 1fr;gap:1em}.fitb .qp2 img{width:6.5em}
 .xtb td{white-space:nowrap}
 
+.sub2.il{display:inline;margin:0}.xw .kt.pop{font-size:.74em;line-height:1.4}
+.xw .xo{background:none!important;color:inherit!important}.xo .kt.pop{padding-left:2.4em}
+
 .bk .pg{display:none}
 </style>
 </head>
@@ -916,6 +919,65 @@ X(42, "두 문장의 빈칸에 공통으로 들어갈 단어로 가장 적절한
   OPT(["found","moved","made","touched","ran"], 2, 3), 240, "",
   HS("첫 문장은 ‘이사하다’(동사), 둘째 문장은 ‘감동한’(분사)"));
 
+
+/* 대비문제 해석: b = 상자 속 문장, o = 선택지 문장, p = 긴 지문(아래 [ 해석 ] 버튼) */
+const XK = {
+ 1:{p:"그는 Hannah의 이야기를 매우 주의 깊게 들었다. 그녀는 처음부터 끝까지 모든 것을 그에게 말했다. “정말 흥미로운 이야기구나.”라고 그는 말하며 미소 지었다."},
+ 2:{b:["그 가게에서 팔리는 옷들은 싸다.","저 사진들은 우리 엄마가 찍었다.","그들은 불장난을 하면 화상을 입을지도 모른다.","나는 회의에서 내 이름이 언급되는 것을 알아차렸다."]},
+ 3:{b:["그는 꽃을 좀 심고 있었다."],o:["독서는 어휘를 늘리는 데 도움이 된다.","해변에 가는 게 어때?","나는 Jane에 대해 생각하는 것을 멈췄다.","그녀는 부모님을 위해 쿠키를 만들고 있다.","그의 취미는 영화를 보는 것이다."]},
+ 4:{o:["관객들은 새 영화에 지루해했다.","학생들은 영어에 관심이 있다.","매니저는 Jane의 보고서에 만족했다.","그 연설은 너무 감동적이어서 나는 눈물을 흘렸다.","강당에 있던 모든 사람들이 그 소식에 놀랐다."]},
+ 5:{b:["Jane은 밖에서 자기 이름이 불리는 것을 들었다."]},
+ 6:{b:["나는 독일어를 배우는 것에 관심이 있다."],o:["나는 무대에서 춤추고 있는 그 소녀가 좋다.","그녀는 들판에서 그림을 그리고 있다.","그는 캐나다 친구와 영어로 이야기하는 것을 포기했다.","나는 대기실에서 엄마를 기다리고 있었다.","겨울에 몸을 따뜻하게 유지하는 것은 중요하다."]},
+ 7:{b:["이 셔츠는 다림질이 필요하니?","나는 팔을 뻗은 채 그에게 달려갔다.","그것은 우리 중 많은 사람을 눈물 흘리게 한 감동적인 이야기였다.","그 의사는 스트레스로 고통받는 환자들을 다루는 전문가이다.","그들은 제공된 지침을 따라야 한다."]},
+ 8:{b:["Bill은 방을 청소하면서 Cathy와 통화했다."]},
+ 9:{o:["Ben의 성적은 실망스러웠다.","지나친 운동은 나를 피곤하게 한다.","나는 그 사고에 충격을 받았다.","이 영화는 매우 감동적이었다.","Jenny는 자기 방이 청소되기를 원했다."]},
+ 11:{p:"Jason은 다섯 살 여동생과 함께 공원에 갔다. 하지만 화장실에 다녀온 후 여동생을 찾을 수 없었다. 그는 매우 걱정했다."},
+ 12:{o:["나리는 울지 않을 수 없었다.","나는 놀라운 소식을 들었다.","나는 부모님과 시간을 보내는 것을 즐긴다.","내 취미는 야구를 하는 것이다.","Ted는 주말마다 하이킹 가는 것을 좋아한다."]},
+ 13:{b:["Jane은 잔디 위에 누워 있었다. 나는 그녀를 보았다. = 나는 Jane이 잔디 위에 누워 있는 것을 보았다."]},
+ 14:{b:["A: 그 영화 환상적이었어.","B: 난 그렇게 생각 안 해. 배우들이 형편없었어.","A: 하지만 이야기는 정말 감동적이었어.","B: 아니, 정말 지루했어. 나 거의 잠들 뻔했어."]},
+ 15:{p:"제주도의 만장굴은 세계에서 가장 긴 용암 동굴 중 하나이다. 이곳은 독특한 용암 지형과 안정적인 온도로 유명하다. 동굴은 일 년 내내 약 11℃를 유지해서 여름에도 탐험하기 편안하다. 그 생태적 가치와 지질학적 특징은 연구자와 관광객 모두를 끌어들인다. 동굴의 일부 구역은 민감한 지역의 훼손을 막기 위해 출입이 제한되어 있다. 동굴의 자연미를 보존하고 지속 가능한 관광을 장려하려는 노력이 계속되고 있다."},
+ 16:{o:["모든 사람들이 신이 났다.","너는 사용한 종이를 재활용해야 한다.","이 책은 Thomas Hardy가 썼다.","나는 그 책이 매우 헷갈린다고 생각한다.","우리 정원의 꽃들은 물을 받았다."]},
+ 17:{b:["A: 너 그 소식에 놀랐니?","B: 응, 그 소식은 정말 놀라웠어."]},
+ 18:{o:["그녀의 연설은 나에게 충격적이었다.","나는 그 게임을 할 때 신이 났다.","우리 형은 놀라운 사람이다.","나는 집에 도착했을 때 피곤했다.","물을 많이 마시는 것은 건강에 좋다."]},
+ 19:{p:"Pete: 야, Kate. 저기 봐!<br>Kate: 사람들이 정말 많네. 무슨 소동이야?<br>Pete: 뭔가를 촬영하는 것 같아.<br>Kate: 와! 나 촬영하는 거 처음 봐.<br>Pete: 가 보자! 촬영장에 유명한 배우들이 있을지도 몰라.<br>Kate: 와! 파란 목도리를 하고 있는 저 여자 아름답다.<br>Pete: 세상에! 이가은이야! 나 그녀의 열혈 팬이야! 여기 오다니 우리 정말 운이 좋다!"},
+ 20:{p:"나는 강아지였을 때 애완동물 가게에 있었다. 새 주인을 기다리는 동물들이 많았다. 어느 날, 귀여운 소녀가 엄마와 함께 가게에 들어왔다. 그녀는 나를 집에 데려갔다. 처음에 그녀는 나를 잘 돌봐 주었다. 하지만 몇 달 후, 그녀는 바빠 보였고 심지어 내게 밥 주는 것을 잊어버렸다. 그녀의 일정은 숙제로 가득 차 있었다. 결국 나는 이 집으로 보내졌다. 다행히도 새 주인은 나를 잘 돌봐 준다. 어제 공원에 있을 때 아이들 몇 명이 내 곁에 왔다. 나는 그 어린 소녀가 생각났다. 나는 그녀가 잘 지내기를 바란다."},
+ 21:{o:["A: 너 체육관 가니? B: 아니, 운동을 너무 많이 하면 피곤해.","A: 초콜릿 케이크 정말 맛있었어! B: 맞아! 또 먹고 싶어.","A: Tom에게 무슨 일이 있었는지 들었니? B: 응, 우리는 그걸 듣고 충격을 받았어.","A: 그 다큐멘터리 흥미로웠니? B: 대왕고래에 관한 거 말하는 거야?","A: 엄마께 성적 보여 드렸니? B: 응. 엄마는 내 성적에 실망하셨어."]},
+ 23:{b:["그 여자는 우리 엄마이다. / 그 여자는 우리 아빠에게 손을 흔들고 있다."]},
+ 24:{b:["A: 지난 휴일에 뭐 했니?","B: 가족과 놀이공원에 갔어.","A: 어땠어?","B: ________였어."]},
+ 26:{p:"Sam: Kate, 어디 가?<br>Kate: 서울에서 열리는 콘서트에 가.<br>Sam: 누구 콘서트야?<br>Kate: Mike Liu. 중국 출신 가수야.<br>Sam: 네가 중국 가수 팬이라니 놀랍다. 콘서트에 통역사가 있을까?<br>Kate: 아니, 하지만 나는 몇 년 동안 중국에 살았었어. 그래서 중국어를 이해하는 게 어렵지 않아.<br>Sam: 와, 몰랐어. 그럼 나중에 나한테 중국어 좀 가르쳐 줄 수 있어?<br>Kate: 물론이지! 기꺼이."},
+ 27:{b:["Jay는 보통 점심 후에 농구를 한다.","팔짱을 낀 채, 엄마는 깊은 생각에 잠겨 있었다.","내 아들은 일 년에 책을 몇 권밖에 읽지 않는다.","그녀는 가장 좋아하는 가수를 보고 신이 났다.","어제 나는 넘어져서 팔이 부러졌다."]},
+ 28:{b:["Sora: 봐! 저기 인형들이 있어. 어떤 게 좋아?","Jenny: 음, 나는 모자를 쓰고 있는 게 좋아."]},
+ 30:{o:["해변에 가는 것은 신난다.","그 남자는 계속 나를 쳐다보았다.","나는 Linda가 길을 건너고 있는 것을 보았다.","나는 방금 설거지를 끝냈다.","나는 쿠키 먹는 것을 정말 좋아한다."]},
+ 31:{b:["여동생을 돌보면서, 그 소년은 지쳐 가고 있었다.","다리를 꼰 채, Sara는 그들 앞에 앉아 있었다.","빨간 넥타이를 맨 남자가 나의 상사인 임 씨이다.","그녀는 그 남자들이 자기 뒷담화를 하는 것을 알게 되었다.","하얗게 칠해진 문은 밝고 예뻐 보인다.","손흥민이 마침내 골을 넣었을 때, 관중은 매우 흥분했다."]},
+ 33:{p:"M: 그 영화 어땠어?<br>W: 정말 실망스러웠어. 원작 소설이 정말 좋아서 이 영화 개봉을 정말 기대하고 있었거든. 그런데 기대에 전혀 못 미쳤어.<br>M: 줄거리가 조금 바뀐 건 나도 동의해. 하지만 그렇게 나쁘다고 생각하진 않았어.<br>W: 왜 이래! Sophie는 그렇게 활발하면 안 됐어.<br>M: 하지만 그게 영화를 더 생기 있게 만들었잖아. 그렇게 거슬리지는 않았어."},
+ 34:{p:"등산객들은 숲속의 버려진 오두막으로 가는 길을 따라갔다. 그들은 폭풍 후 달라진 경치에 놀랐다. 흩어진 나뭇가지들이 길을 덮어서 걷기가 더 힘들어졌다."},
+ 35:{b:["내 여동생이 그린 그림들은 멋져 보인다.","안경을 쓰고 있는 소년은 내 사촌이다.","알람 소리를 듣고, 나는 침대에서 벌떡 일어났다.","나는 공상 과학 영화를 정말 좋아하는 친구가 있다.","어젯밤 끝낸 숙제는 꽤 어려웠다.","그 유명한 절이 있는 도시는 많은 관광객을 끌어들인다.","도서관에서 공부하는 학생들은 조용히 해야 한다.","매일 오후 지붕 위에서 자는 고양이"]},
+ 36:{p:"이글루<br>이글루는 눈으로 지은 집의 한 종류로, 원래 이누이트족이 지었다. 그 이름은 이누이트어 iglu에서 왔다. 이글루는 영어로 ‘눈으로 만든 집’을 뜻한다. 이글루에서 사는 것을 상상해 본 적 있니? 정말 신날 거야."},
+ 38:{b:["Mina: Jake, 뭐 하고 있어?","Jake: 만화를 그리고 있어. 내 취미는 만화를 그리는 거야.","Mina: 음, 뭘 그리고 있어?","Jake: 토끼를 그리고 있어.","Mina: 와. 정말 귀엽다. 만화를 그리는 건 정말 어렵지, 그렇지 않아?","Jake: 아니, 안 어려워."]},
+ 40:{b:["그녀는 친구와 수다를 떨면서 차에 기대 있었다.","나는 감정을 글로 적어서 표현할 수 있다.","나는 쓰레기를 줍고 있는 그 남자를 안다.","우리는 아기가 자는 것을 지켜보면서 침대 옆에 서 있었다.","James는 노래를 부르면서 나를 쳐다보았다."]},
+ 41:{b:["열심히 공부했지만, 그는 여전히 어려운 시험에 합격하는 데 애를 먹었다."]},
+ 42:{b:["나는 일 때문에 지난달 시골로 이사했다.","그는 서로 사랑하는 것에 관한 그녀의 연설에 감동받았다."]}
+};
+function xkLine(el, ko){
+  if(!el || !ko) return;
+  const sp = document.createElement("span"); sp.className = "sub2 il";
+  while(el.firstChild) sp.appendChild(el.firstChild);
+  el.appendChild(sp); el.insertAdjacentHTML("beforeend", KP(ko));
+}
+setTimeout(()=>{
+  slides.forEach(s=>{
+    const n = +((s.querySelector(".hx .xn")||{}).textContent||0), k = XK[n]; if(!k) return;
+    if(k.b){ const bx = s.querySelector(".xw .xbx"); if(bx){
+      const box = bx.classList.contains("xg") ? bx.querySelector(":scope > div") : bx;
+      const lines = [...box.children].filter(c=>c.tagName==="DIV");
+      if(lines.length) lines.forEach((l,i)=>xkLine(l, k.b[i])); else { const d = document.createElement("div"); while(box.firstChild) d.appendChild(box.firstChild); box.appendChild(d); xkLine(d, k.b[0]); }
+    } }
+    if(k.o) s.querySelectorAll(".xw .xo > div").forEach((d,i)=>xkLine(d, k.o[i]));
+    if(k.p){ let tp = s.querySelector(".xtp"); if(!tp){ tp = document.createElement("div"); tp.className = "xtp"; s.querySelector(".xw").after(tp); }
+      tp.insertAdjacentHTML("afterbegin", VT("해석", k.p)); }
+  });
+}, 0);
+
 /* 문장 옆 해석 버튼: 해석(.kt) 바로 앞 영어 문장 끝에 붙임 */
 function addKB(){
   document.querySelectorAll("#stage .kt").forEach(kt=>{
@@ -927,7 +989,7 @@ function addKB(){
 }
 setTimeout(addKB, 0);
 document.addEventListener("click", e=>{
-  const b = e.target.closest(".kb"); if(!b) return;
+  const b = e.target.closest(".kb"); if(!b) return; e.stopPropagation();
   const on = b._kt.classList.toggle("open"); b.classList.toggle("on", on);
 }, true);
 
@@ -974,7 +1036,9 @@ function fitC(s){
 }
 function fitX(s){
   const w = s.querySelector(".xw"); if(!w) return;
-  const fits = () => w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1;
+  const R = s.querySelector(".xw .kt") ? 40 : 0;
+  const fits = () => { let h = 0; for(const k of w.children) h += k.offsetHeight; h += parseFloat(getComputedStyle(w).rowGap||0)*(w.children.length-1);
+    return h <= w.clientHeight - R && w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1; };
   let lo = 18, hi = 32; w.style.fontSize = lo + "px"; if(!fits()){ lo = 14; }
   while(hi - lo > .5){ const m = (lo + hi)/2; w.style.fontSize = m + "px"; if(fits()) lo = m; else hi = m; }
   w.style.fontSize = lo + "px";
