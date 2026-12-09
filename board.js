@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-09-2";
+const VERSION = "2026-12-09-3";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -823,7 +823,9 @@ ink.addEventListener("pointerleave", ()=>{ if(tool==="laser" && !laserDown) lase
 /* 펜 지우개: 펜 뒤쪽 지우개(buttons 32)나 옆 버튼(buttons 2)을 누르는 순간 지우개로(펜을 대기 전 떠 있을 때, 긋는 도중에도),
    펜을 떼면 원래 도구로. 대지 않고 버튼만 놓아도 원래 도구로 */
 let penSwap = null, penDown = false;
-const penErase = e => e.pointerType==="pen" && ((e.buttons & 32) || (e.buttons & 2) || e.button===5 || e.button===2);
+/* 갤럭시탭 크롬은 S펜 옆 버튼을 누른 채 떠 있으면 buttons 1, 압력 0으로 보냄(대지 않은 상태에서만 판단) */
+const penErase = e => e.pointerType==="pen" && ((e.buttons & 32) || (e.buttons & 2) || e.button===5 || e.button===2 ||
+  (e.type==="pointermove" && !penDown && (e.buttons & 1) && !e.pressure));
 const swapIn = () => { if(penSwap || tool==="er" || tool==="se") return false; penSwap = tool; setTool(eraseMode); return true; };
 const penBack = e=>{ if(e && e.pointerType!=="pen") return; if(penSwap){ const t = penSwap; penSwap = null; setTool(t); ERING = null; kickFx(); } };
 ink.addEventListener("pointerdown", e=>{
