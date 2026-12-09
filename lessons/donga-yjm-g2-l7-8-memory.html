@@ -62,6 +62,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read .rl .en{font-size:17px;line-height:1.5}
 .read .rk{font-size:14px;color:var(--sub);margin-top:2px}
 .read.nok .rk{display:none}
+.rbtn{display:flex;gap:6px}
+.read .cl{display:none}
+.read.st .rl .en{line-height:2.4}
+.read.st .ck{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.35}
+.read.st .ct{border-bottom:1.5px solid var(--dark);padding:0 2px}
+.read.st .cl{display:block;font-size:12px;color:var(--dark);font-weight:700;line-height:1.2}
+.read.st .ck.sub .ct{border-bottom-style:dashed}
+.read.st .ck.sub .cl{font-weight:400}
 .opts.trs button{text-align:left;font-size:16px;line-height:1.45}
 .opts.trs button b{color:var(--dark);margin-right:2px}
 .opts.trs button.gone{text-decoration:line-through}
@@ -269,12 +277,14 @@ function subMenu(title, list) {
 // 전체 읽기
 function readAll() {
   const r = st.range, name = RANGES.find(x => x.key === r).name;
-  const line = (sp, tk, ko) => `<div class="rl"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${esc(join(tk))}</div><div class="rk">${esc(ko)}</div></div>`;
+  const chunks = tk => tk.map((x, i) => (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
+  const line = (sp, tk, ko) => `<div class="rl"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div>`;
   let body = "";
   if (r === "d7") body = D.d7.map(g => `<h3>${esc(g.name)}</h3>${g.lines.map(l => line(l.sp, l.tk, l.ko)).join("")}`).join("");
   else body = D[r].map(s => `<h3>${esc(s.name)}${s.ko ? ` <small>${esc(s.ko)}</small>` : ""}</h3>${s.paras.map(p => `<div class="rp">${p.map(u => line("", u.tk, u.ko)).join("")}</div>`).join("")}`).join("");
-  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><button class="hintb" id="tk">해석 숨기기</button></div><div class="read" id="rd">${body}</div>`;
+  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><span class="rbtn"><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></span></div><div class="read" id="rd">${body}</div>`;
   $("#back").onclick = home;
+  $("#sv").onclick = () => { const h = $("#rd").classList.toggle("st"); $("#sv").textContent = h ? "구조 숨기기" : "구조 보기" };
   $("#tk").onclick = () => { const h = $("#rd").classList.toggle("nok"); $("#tk").textContent = h ? "해석 보기" : "해석 숨기기" };
   window.scrollTo(0, 0);
 }
