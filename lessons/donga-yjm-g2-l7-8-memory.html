@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동아 윤정미 중2 7·8과 암기</title>
+<style>
+@font-face{font-family:Title;src:url(https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2) format("woff2")}
+@font-face{font-family:Body;font-weight:400;src:url(https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2) format("woff2")}
+@font-face{font-family:Body;font-weight:700;src:url(https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2) format("woff2")}
+:root{--blue:#1d6fa5;--sky:#d9edf9;--sky2:#eef7fd;--line:#dde3e8;--ok:#2e8b57;--okbg:#e3f4e9;--no:#c0392b;--nobg:#fbe5e2;--ink:#222}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink)}
+body{font-family:Body,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.app{max-width:560px;margin:0 auto;padding:14px 14px 40px;min-height:100vh}
+.en{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1{font-family:Title,Body,sans-serif;font-weight:400;font-size:22px;margin:4px 0 12px}
+h2{font-family:Title,Body,sans-serif;font-weight:400;font-size:17px;margin:18px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button{flex:1;padding:10px 4px;border:1px solid var(--line);background:#fff;border-radius:6px;font-weight:700;font-size:15px}
+.tabs button.on{background:var(--sky);border-color:#9cc9e6;color:#0f4e78}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips button{padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:14px}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.games{display:grid;gap:8px;margin-top:12px}
+.games button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:16px;font-weight:700}
+.games button small{font-weight:400;color:#666;font-size:13px}
+.games button.retry{background:var(--nobg);border-color:#f0c4bd}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top .back{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;font-size:14px}
+.top .ttl{font-weight:700;font-size:15px;flex:1}
+.top .sc{font-size:14px;color:#555}
+.bar{height:6px;background:#eef1f3;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.ko{background:var(--sky2);border-radius:8px;padding:10px 12px;font-size:15px;color:#333;margin-bottom:12px}
+.sp{display:inline-block;min-width:22px;font-weight:700;color:var(--blue);margin-right:4px}
+.sent{font-size:18px;line-height:2.1;margin:4px 0 14px}
+.blank{display:inline-block;min-width:70px;border-bottom:2px solid var(--blue);text-align:center;color:var(--blue);padding:0 4px;line-height:1.4}
+.blank.cur{background:var(--sky)}
+.blank.ok{color:var(--ok);border-color:var(--ok)}
+.blank.no{color:var(--no);border-color:var(--no)}
+.opts{display:grid;gap:8px}
+.opts button{padding:12px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:16px;text-align:left}
+.opts button.ok{background:var(--okbg);border-color:var(--ok)}
+.opts button.no{background:var(--nobg);border-color:var(--no)}
+.opts button:disabled{color:inherit}
+input.type{width:100%;font-size:17px;padding:11px 12px;border:1.5px solid #9cc9e6;border-radius:8px;outline:none}
+input.type:focus{border-color:var(--blue)}
+.ans{min-height:56px;border:1.5px dashed #b9d6ea;border-radius:8px;padding:8px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:1px solid #b9d6ea;background:#fff;border-radius:6px;padding:8px 10px;font-size:16px}
+.ans .tile{background:var(--sky);border-color:var(--sky);padding:5px 8px}
+.tile.used{display:none}
+.tile.shake{animation:sh .3s;border-color:var(--no);background:var(--nobg)}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lines{display:grid;gap:8px}
+.line{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;font-size:15.5px;text-align:left;width:100%}
+.line.done{background:var(--sky2);border-color:var(--sky2)}
+.line.shake{animation:sh .3s;border-color:var(--no);background:var(--nobg)}
+.line .n{display:inline-block;min-width:20px;font-weight:700;color:var(--blue)}
+.fb{margin:14px 0 0;padding:10px 12px;border-radius:8px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--nobg)}
+.fb .en{display:block;font-size:16px;margin-bottom:2px}
+.next{width:100%;margin-top:12px;padding:13px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
+.quote{font-size:19px;line-height:1.6;margin:8px 0 16px}
+.res{font-family:Title,Body,sans-serif;font-size:34px;margin:10px 0 2px}
+.wrong{border-top:1px solid var(--line);padding:10px 0}
+.wrong .en{font-size:16px}
+.wrong .k{font-size:14px;color:#555}
+.row2{display:flex;gap:8px}
+.row2 .next{flex:1}
+.next.sub{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = {"d7":[{"name":"A-1","lines":[{"sp":"B","tk":[["We","S",false],["can do","V",true],["face painting","O",true],["or",null,true],["play","V",true],["VR games","O",true],[".",null,false],["Which","O",true],["do",null,true],["you","S",true],["like","V",true],["more","M",true],["?",null,false]],"ko":"우리는 페이스 페인팅을 하거나 VR 게임을 할 수 있어. 너는 어느 것이 더 좋으니?"},{"sp":"G","tk":[["I","S",false],["like","V",true],["face painting","O",true],["more","M",true],[".",null,false],["What",null,true],["about",null,true],["you?",null,true]],"ko":"나는 페이스 페인팅이 더 좋아. 너는 어때?"},{"sp":"B","tk":[["I","S",false],["want","V",true],["to play VR games","O",true],[".",null,false],["I","S",true],["don’t want","V",true],["to wash my face","O",true],["again","M",true],[".",null,false]],"ko":"나는 VR 게임을 하고 싶어. 세수를 다시 하고 싶지 않거든."},{"sp":"G","tk":[["Playing VR games","S",false],["is","V",true],["OK","C",true],[",",null,false],["too","M",true],[".",null,false],["Let’s",null,true],["go play","V",true],["VR games","O",true],["together","M",true],[".",null,false]],"ko":"VR 게임을 해도 괜찮아. 같이 VR 게임하러 가자."}]},{"name":"A-2","lines":[{"sp":"B","tk":[["They","S",false],["have","V",true],["tteokbokki and gimbap","O",true],["here","M",true],[".",null,false],["Which of the two","O",true],["do",null,true],["you","S",true],["like","V",true],["better","M",true],["?",null,false]],"ko":"여기 떡볶이와 김밥이 있어. 둘 중에서 어느 것이 더 좋으니?"},{"sp":"G","tk":[["I","S",false],["like","V",true],["tteokbokki","O",true],["much better","M",true],[".",null,false],["I","S",true],["like","V",true],["spicy food","O",true],[".",null,false]],"ko":"나는 떡볶이가 훨씬 더 좋아. 매운 음식을 좋아하거든."},{"sp":"B","tk":[["Then","M",false],[",",null,false],["let’s",null,true],["order","V",true],["tteokbokki","O",true],[".",null,false],["It","S",true],["looks","V",true],["delicious","C",true],[".",null,false]],"ko":"그럼 떡볶이를 주문하자. 맛있어 보이네."},{"sp":"G","tk":[["OK.",null,false],["I","S",true],["’m","V",false],["so hungry","C",true],["!",null,false]],"ko":"좋아. 너무 배고파!"}]},{"name":"A-3","lines":[{"sp":"G","tk":[["Let’s",null,false],["get","V",true],["a souvenir","O",true],[".",null,false]],"ko":"기념품을 사자."},{"sp":"B","tk":[["Which","O",false],["do",null,true],["you","S",true],["like","V",true],["better","M",true],[",",null,false],["the",null,true],["T-shirt",null,true],["or",null,true],["the",null,true],["cap?",null,true]],"ko":"티셔츠와 모자 중에서 어느 것이 더 좋으니?"},{"sp":"G","tk":[["I","S",false],["like","V",true],["the T-shirt","O",true],["better","M",true],[".",null,false]],"ko":"나는 티셔츠가 더 좋아."},{"sp":"B","tk":[["Why?",null,false]],"ko":"왜?"},{"sp":"G","tk":[["There",null,false],["is","V",true],["a nice picture of the festival","S",true],["on it","M",true],[".",null,false]],"ko":"거기에 멋진 축제 그림이 있거든."}]},{"name":"A-4","lines":[{"sp":"G","tk":[["Look","V",false],["!",null,false],["There",null,true],["are","V",true],["lots of pretty flowers","S",true],["here","M",true],[".",null,false]],"ko":"봐! 여기 예쁜 꽃들이 많아."},{"sp":"B","tk":[["Which","O",false],["do",null,true],["you","S",true],["like","V",true],["more","M",true],[",",null,false],["the",null,true],["red",null,true],["flowers",null,true],["or",null,true],["the",null,true],["yellow",null,true],["flowers?",null,true]],"ko":"빨간 꽃과 노란 꽃 중에서 어느 것이 더 좋으니?"},{"sp":"G","tk":[["I","S",false],["like","V",true],["the yellow flowers","O",true],["more","M",true],[".",null,false]],"ko":"나는 노란 꽃이 더 좋아."},{"sp":"B","tk":[["Why","M",false],["do",null,true],["you","S",true],["like","V",true],["them","O",true],["more","M",true],["?",null,false]],"ko":"왜 노란 꽃이 더 좋은데?"},{"sp":"G","tk":[["Well,",null,false],["yellow","S",true],["is","V",true],["my favorite color","C",true],[".",null,false]],"ko":"음, 노란색이 내가 가장 좋아하는 색이거든."}]},{"name":"C","lines":[{"sp":"G","tk":[["Hi,",null,false],["Jihan.",null,true],["What",null,true],["a",null,true],["surprise!",null,true]],"ko":"안녕, 지한아. 정말 뜻밖이야!"},{"sp":"B","tk":[["Hey,",null,false],["Emma.",null,true],["Are","V",true],["you","S",true],["here","M",true],["to see the fireworks","M",true],[",",null,false],["too","M",true],["?",null,false]],"ko":"안녕, Emma. 너도 여기에 불꽃놀이 보러 왔니?"},{"sp":"G","tk":[["Yes.",null,false],["I","S",true],["hear","V",true],["China, Italy, and the USA","S′",true],["are participating","V′",true],["this year","M′",true],[".",null,false]],"ko":"응. 올해는 중국, 이탈리아, 그리고 미국이 참가한다고 들었어."},{"sp":"B","tk":[["Don’t forget","V",false],["Korea","O",true],[".",null,false]],"ko":"한국을 잊지 마."},{"sp":"G","tk":[["Of",null,false],["course,",null,true],["Korea,",null,true],["too.",null,true],["So,",null,true],["the fireworks","S",true],["start","V",true],["at 7 p.m.","M",true],["Right?",null,true]],"ko":"물론, 한국도 있지. 그런데 불꽃놀이는 오후 7시에 시작해. 맞지?"},{"sp":"B","tk":[["Yeah.",null,false],["Let’s",null,true],["do","V",true],["something","O",true],["together","M",true],["until then","M",true],[".",null,false]],"ko":"응. 그때까지 무언가 같이하자."},{"sp":"G","tk":[["I","S",false],["guess","V",true],["we","S′",true],["can ride","V′",true],["bikes","O′",true],["or",null,true],["go","V′",true],["for a boat ride","M′",true],[".",null,false],["Which","O",true],["do",null,true],["you","S",true],["like","V",true],["more","M",true],["?",null,false]],"ko":"자전거를 타거나 보트 타러 갈 수 있을 것 같아. 너는 어느 것이 더 좋으니?"},{"sp":"B","tk":[["Going",null,false],["for",null,true],["a",null,true],["boat",null,true],["ride.",null,true],["I","S",true],["think","V",true],["it","S′",true],["’ll be","V′",false],["more fun","C′",true],[".",null,false]],"ko":"보트 타러 가는 거. 그게 더 재미있을 것 같아."},{"sp":"G","tk":[["Then","M",false],[",",null,false],["let’s",null,true],["go","V",true],["for a boat ride","M",true],[".",null,false]],"ko":"그럼 보트 타러 가자."}]},{"name":"Listen Up","lines":[{"sp":"M","tk":[["Welcome",null,false],["to",null,true],["the",null,true],["ABC",null,true],["World",null,true],["Food",null,true],["Festival!",null,true],["Every year","M",true],[",",null,false],["we","S",true],["invite","V",true],["great chefs","O",true],["from around the world","M",true],[".",null,false],["This year","M",true],[",",null,false],["we","S",true],["invited","V",true],["Mr. Kumar","O",true],[",",null,false],["a world-famous Indian chef","동격",true],[".",null,false],["Do",null,true],["you","S",true],["like","V",true],["Indian food","O",true],["?",null,false],["Then","M",true],[",",null,false],["don’t miss","V",true],["his cooking class","O",true],[".",null,false],["You","S",true],["can also get","V",true],["his recipe book","O",true],["for free","M",true],[".",null,false]],"ko":"ABC 세계 음식 축제에 오신 것을 환영합니다! 매년 우리는 전 세계에서 훌륭한 요리사들을 초대합니다. 올해는 세계적으로 유명한 인도 요리사 Kumar 씨를 초대했습니다. 인도 음식을 좋아하시나요? 그렇다면 그의 요리 수업을 놓치지 마세요. 또한, 그의 요리책을 무료로 받으실 수 있습니다."}]},{"name":"Wrap Up 1","lines":[{"sp":"B","tk":[["Let’s",null,false],["go","V",true],["to the movies","M",true],["this weekend","M",true],[".",null,false]],"ko":"이번 주말에 영화 보러 가자."},{"sp":"G","tk":[["I","S",false],["’m","V",false],["sorry","C",true],[",",null,false],["but",null,true],["I","S",true],["can’t","V",true],[".",null,false],["I","S",true],["have","V",true],["an exam","O",true],["on Monday","M",true],[".",null,false]],"ko":"미안하지만 못 가. 월요일에 시험이 있어."},{"sp":"B","tk":[["So,",null,false],["you","S",true],["’re going to be","V",false],["in the library","M",true],["all weekend","M",true],["?",null,false]],"ko":"그럼 주말 내내 도서관에 있을 거니?"},{"sp":"G","tk":[["No.",null,false],["I","S",true],["’ll be","V",false],["home","M",true],[".",null,false],["I","S",true],["like","V",true],["studying at home","O",true],["more than at the library","M",true],[".",null,false]],"ko":"아니. 집에 있을 거야. 나는 도서관보다 집에서 공부하는 게 더 좋아."}]},{"name":"Wrap Up 2","lines":[{"sp":"B","tk":[["I","S",false],["’m looking for","V",false],["a gift","O",true],["for my grandmother","M",true],[".",null,false]],"ko":"할머니께 드릴 선물을 찾고 있어요."},{"sp":"W","tk":[["How",null,false],["about",null,true],["this",null,true],["bag?",null,true]],"ko":"이 가방은 어때요?"},{"sp":"B","tk":[["It","S",false],["’s","V",false],["too big","C",true],[".",null,false],["I","S",true],["think","V",true],["it","S′",true],["’ll be","V′",false],["heavy","C′",true],[",",null,false],["too","M",true],[".",null,false]],"ko":"너무 커요. 무거울 것도 같아요."},{"sp":"W","tk":[["Not",null,false],["at",null,true],["all.",null,true],["It","S",true],["’s","V",false],["big","C",true],["but",null,true],["very light","C",true],[".",null,false],["It","S",true],["’s","V",false],["perfect","C",true],["for older women","M",true],[".",null,false]],"ko":"전혀 그렇지 않아요. 크지만 아주 가벼워요. 나이 드신 여성 분들에게 딱 좋아요."},{"sp":"B","tk":[["Really?",null,false],["Then","M",true],[",",null,false],["I","S",true],["’ll take","V",false],["it","O",true],[".",null,false]],"ko":"정말요? 그럼 이것을 살게요."}]},{"name":"Wrap Up 3","lines":[{"sp":"B","tk":[["Alice,",null,false],["I","S",true],["’m","V",false],["hungry","C",true],[".",null,false],["Let’s",null,true],["have","V",true],["lunch","O",true],[".",null,false]],"ko":"Alice, 나 배고파. 점심 먹자."},{"sp":"G","tk":[["OK.",null,false],["Let’s",null,true],["order","V",true],["pizza or pasta","O",true],[".",null,false]],"ko":"좋아. 피자나 파스타를 주문하자."},{"sp":"B","tk":[["Which","O",false],["do",null,true],["you","S",true],["like","V",true],["more","M",true],["?",null,false]],"ko":"너는 어느 것이 더 좋으니?"}]}],"r7":[{"name":"Fallas Festival in Valencia, Spain","ko":"스페인 발렌시아의 파야스 축제","paras":[[{"tk":[["People in Valencia","S",false],["celebrate","V",true],["the coming of spring","O",true],["with the Fallas festival","M",true],[".",null,false]],"ko":"발렌시아 사람들은 파야스 축제로 봄의 시작을 축하한다."},{"tk":[["This festival","S",true],["takes place","V",true],["from March 15 to 19","M",true],[".",null,false]],"ko":"이 축제는 3월 15일부터 19일까지 열린다."},{"tk":[["During the festival","M",true],[",",null,false],["people","S",true],["enjoy","V",true],["parades and fireworks","O",true],[".",null,false]],"ko":"축제 기간 동안 사람들은 퍼레이드와 불꽃놀이를 즐긴다."}],[{"tk":[["The stars of the festival","S",false],["are","V",true],["fallas","C",true],[",",null,false],["giant wooden statues","동격",true],[".",null,false]],"ko":"축제의 주인공은 거대한 나무 조각상인 파야들이다."},{"tk":[["You","S",true],["can find","V",true],["hundreds of them","O",true],["all over the city","M",true],[".",null,false]],"ko":"도시 곳곳에서 수백 개의 파야들을 볼 수 있다."}],[{"tk":[["Surprisingly","M",false],[",",null,false],["the fallas","S",true],["are burned","V",true],["on the last day of the festival","M",true],[".",null,false]],"ko":"놀랍게도, 축제의 마지막 날에는 이 파야들이 불태워진다."},{"tk":[["Burning them","S",true],["symbolizes","V",true],["saying goodbye to old things and hello to a new start","O",true],[".",null,false]],"ko":"그것들을 태우는 것은 오래된 것들과 작별하고 새로운 시작을 맞이하는 것을 상징한다."}]]},{"name":"Midsummer Festival in Sweden","ko":"스웨덴의 한여름 축제","paras":[[{"tk":[["Winter in Sweden","S",false],["is","V",true],["long and dark","C",true],[",",null,false],["so",null,true],["the people there","S",true],["especially","M",true],["welcome","V",true],["summer","O",true],[".",null,false]],"ko":"스웨덴의 겨울은 길고 어두워서 그곳 사람들은 여름을 특히 환영한다."},{"tk":[["To celebrate the longest day of the year","M",true],[",",null,false],["they","S",true],["have","V",true],["a special festival","O",true],[".",null,false]],"ko":"일 년 중 낮이 가장 긴 날을 기념하기 위해 그들은 특별한 축제를 연다."},{"tk":[["They","S",true],["call","V",true],["it","O",true],["the Midsummer festival","OC",true],[".",null,false]],"ko":"이 축제를 한여름 축제라고 부른다."}],[{"tk":[["The festival","S",false],["starts","V",true],["on the Friday evening between June 19 and 25","M",true],["and",null,true],["ends","V",true],["on the Sunday","M",true],[".",null,false]],"ko":"축제는 6월 19일과 25일 사이의 금요일 저녁에 시작하여 일요일에 끝난다."},{"tk":[["During the festival","M",true],[",",null,false],["people","S",true],["decorate","V",true],["a tall pole","O",true],["with flowers and green leaves","M",true],["and",null,true],["enjoy","V",true],["traditional dances","O",true],["around it","M",true],[".",null,false]],"ko":"축제 기간 동안 사람들은 꽃과 초록색 잎으로 장대를 장식하고 그 주위를 돌며 전통 춤을 즐긴다."}],[{"tk":[["Because",null,false],["the sun","S′",true],["hardly","M′",true],["sets","V′",true],["at this time of year","M′",true],["in Sweden","M′",true],[",",null,false],["people","S",true],["can enjoy","V",true],["the festival","O",true],["all night long","M",true],[".",null,false]],"ko":"스웨덴에서 매년 이맘때면 해가 거의 지지 않기 때문에 사람들은 밤새도록 축제를 즐길 수 있다."}]]},{"name":"Day of the Dead Festival in Mexico","ko":"멕시코의 망자의 날 축제","paras":[[{"tk":[["Many Mexicans","S",false],["believe","V",true],["that",null,true],["once a year","M′",true],["dead people","S′",true],["come back","V′",true],["home","M′",true],["to meet their family and friends","M′",true],[".",null,false]],"ko":"많은 멕시코 사람들은 일 년에 한 번 죽은 사람들이 가족과 친구들을 만나기 위해 집으로 돌아온다고 믿는다."},{"tk":[["They","S",true],["call","V",true],["this day","O",true],["the Day of the Dead","OC",true],[".",null,false]],"ko":"이날을 망자의 날이라고 부른다."}],[{"tk":[["To welcome dead people","M",false],[",",null,false],["Mexicans","S",true],["hold","V",true],["a festival","O",true],["on November 1 and 2","M",true],[".",null,false]],"ko":"죽은 이들을 맞이하기 위해, 멕시코 사람들은 11월 1일과 2일에 축제를 연다."},{"tk":[["They","S",true],["believe","V",true],["it","가S′",true],["is","V′",true],["important","C′",true],["to remember dead people","진S′",true],[".",null,false]],"ko":"그들은 고인을 기억하는 것이 중요하다고 믿는다."}],[{"tk":[["So,",null,false],["people","S",true],["set up","V",true],["altars","O",true],["in their homes","M",true],["and",null,true],["have","V",true],["big parties","O",true],["in cemeteries","M",true],[".",null,false]],"ko":"그래서 사람들은 집에 제단을 차리고, 묘지에서 큰 파티를 연다."},{"tk":[["In some areas","M",true],[",",null,false],["people","S",true],["dress up","V",true],["like skeletons","M",true],["and",null,true],["hold","V",true],["big parades","O",true],[".",null,false]],"ko":"일부 지역에서는 사람들이 해골처럼 분장하고 대규모 퍼레이드를 벌인다."}]]},{"name":"Fur Rondy Festival in Alaska, USA","ko":"미국 알래스카의 퍼 론디 축제","paras":[[{"tk":[["At the end of February","M",false],[",",null,false],["people in Alaska","S",true],["hold","V",true],["the Fur Rondy festival","O",true],[",",null,false],["one of the biggest winter festivals in the world","동격",true],[".",null,false]],"ko":"2월 말, 알래스카 사람들은 세계에서 가장 큰 겨울 축제 중 하나인 퍼 론디 축제를 연다."},{"tk":[["During this festival","M",true],[",",null,false],["visitors","S",true],["can enjoy","V",true],["various winter sports and Alaskan traditional games","O",true],[".",null,false]],"ko":"이 축제 기간 동안 방문객들은 다양한 겨울 스포츠와 알래스카 전통 게임을 즐길 수 있다."}],[{"tk":[["They","S",false],["can also enjoy","V",true],["many special events","O",true],["such as the Running of the Reindeer","M",true],[".",null,false]],"ko":"또한, 순록 경주 같은 많은 특별한 행사도 즐길 수 있다."},{"tk":[["People","S",true],["who","S′",true],["participate","V′",true],["in this race","M′",true],["wear","V",true],["fun costumes","O",true],["and",null,true],["try","V",true],["to run faster than reindeer","O",true],[".",null,false]],"ko":"이 경주에 참가하는 사람들은 재미있는 복장을 입고 순록보다 더 빨리 달리려고 애쓴다."}],[{"tk":[["Is","V",false],["it","가S",true],["possible","C",true],["to do so","진S",true],["?",null,false]],"ko":"과연 그럴 수 있을까?"},{"tk":[["Not",null,true],["really,",null,true],["but",null,true],["it","S",true],["doesn’t matter","V",true],[".",null,false]],"ko":"그럴 거 같지는 않지만, 그것은 중요하지 않다."},{"tk":[["Everyone","S",true],["is just having","V",true],["fun","O",true],["!",null,false]],"ko":"모두가 그저 즐기고 있을 뿐이다!"}]]}],"r8":[{"name":"1부","ko":"","paras":[[{"tk":[["Eckels","S",false],["walked","V",true],["into the office of Time Travel","M",true],[".",null,false]],"ko":"Eckels는 Time Travel의 사무실로 걸어 들어갔다."},{"tk":[["The big sign on the wall","S",true],["said","V",true],[",",null,false],["“",null,true],["NAME","V",false],["ANY YEAR IN THE PAST","O",true],[".",null,false],["WE","S",true],["TAKE","V",true],["YOU","O",true],["THERE","M",true],[".”",null,false]],"ko":"벽에 걸린 큰 간판에는 “과거의 어느 연도든 말씀하세요. 우리가 당신을 그곳으로 모시겠습니다.”라고 쓰여 있었다."},{"tk":[["There",null,true],["was","V",true],["a TV","S",true],["on the wall","M",true],[",",null,false],["and",null,true],["Mr. Keith","S",true],[",",null,false],["the new president","동격",true],[",",null,false],["was","V",true],["on the news","M",true],[".",null,false]],"ko":"벽에는 TV가 있었고, 새 대통령인 Keith 씨가 뉴스에 나오고 있었다."}],[{"tk":[["“",null,false],["How","M",false],["can",null,true],["we","S",true],["help","V",true],["you","O",true],["?”",null,false],["said","V",true],["Mr. Parker","S",true],[",",null,false],["the founder of Time Travel","동격",true],[".",null,false]],"ko":"“무엇을 도와드릴까요?” Time Travel의 설립자인 Parker 씨가 말했다."}],[{"tk":[["“",null,false],["I","S",false],["’ve always wanted","V",false],["to see a dinosaur","O",true],[".",null,false],["Is","V",true],["it","S",true],["possible","C",true],["?”",null,false],["asked","V",true],["Eckels","S",true],[".",null,false]],"ko":"“저는 항상 공룡을 보고 싶었어요. 가능한가요?” Eckels가 물었다."}],[{"tk":[["“Sure,”",null,false],["said","V",true],["Mr. Parker","S",true],[".",null,false]],"ko":"“물론이죠.” Parker 씨가 대답했다."},{"tk":[["“",null,true],["We","S",false],["can take","V",true],["you","O",true],["back","M",true],["to the jungle of 60 million years ago","M",true],[".”",null,false]],"ko":"“당신을 6천만 년 전의 정글로 데려다줄 수 있습니다.”"}],[{"tk":[["“Great,”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“멋지군요.” Eckels가 말했다."},{"tk":[["“Can",null,true],["you","S",true],["take","V",true],["me","O",true],["there","M",true],["now","M",true],["?”",null,false]],"ko":"“지금 저를 그곳에 데려가 줄 수 있나요?”"}],[{"tk":[["“",null,false],["You","S",false],["’re","V",false],["lucky","C",true],[".",null,false],["There",null,true],["’s","V",false],["a time machine","S",true],["that","S′",true],["leaves","V′",true],["in 10 minutes","M′",true],[",”",null,false],["said","V",true],["Mr. Parker","S",true],[".",null,false]],"ko":"“운이 좋으시네요. 10분 후에 출발하는 타임머신이 있습니다.” Parker 씨가 말했다."}],[{"tk":[["“",null,false],["This","S",false],["is","V",true],["Travis","C",true],[",",null,false],["your travel guide","동격",true],[",”",null,false],["he","S",true],["continued","V",true],[".",null,false]],"ko":"“이분은 당신의 여행 안내원인 Travis입니다.” 그는 계속 말했다."},{"tk":[["“",null,true],["To stay safe","M",false],[",",null,false],["you","S",true],["must follow","V",true],["his instructions","O",true],[".”",null,false]],"ko":"“안전하려면 그의 지시를 반드시 따라야 합니다.”"}],[{"tk":[["Inside the time machine","M",false],[",",null,false],["there",null,true],["were","V",true],["two other travelers","S",true],[".",null,false]],"ko":"타임머신 안에는 다른 여행자 두 명이 있었다."},{"tk":[["Eckels","S",true],["sat down","V",true],["and",null,true],["closed","V",true],["his eyes","O",true],[".",null,false]],"ko":"Eckels는 자리에 앉아 눈을 감았다."},{"tk":[["He","S",true],["felt","V",true],["the machine","O",true],["moving","OC",true],["under his feet","M",true],[".",null,false]],"ko":"그는 발밑에서 타임머신이 움직이는 것을 느꼈다."},{"tk":[["After only a few minutes","M",true],[",",null,false],["the machine","S",true],["stopped","V",true],[".",null,false]],"ko":"불과 몇 분 지나지 않아 타임머신이 멈췄다."}],[{"tk":[["“",null,false],["We","S",false],["’ve just arrived","V",false],["in the jungle of 60 million years ago","M",true],[",”",null,false],["Travis","S",true],["explained","V",true],[".",null,false]],"ko":"“우리는 이제 막 6천만 년 전 정글에 도착했습니다.” Travis가 설명했다."},{"tk":[["“Do",null,true],["you","S",true],["see","V",true],["the path","O",true],["over there","M",true],["?",null,false],["You","S",true],["must not leave","V",true],["it","O",true],["at any time","M",true],[".",null,false],["Do not touch","V",true],["anything","O",true],[".",null,false],["You","S",true],["might kill","V",true],["something","O",true],["by accident","M",true],[".",null,false],["A little change here","S",true],["can cause","V",true],["something unthinkable","O",true],["in the future","M",true],[".”",null,false]],"ko":"“저쪽에 길이 보이십니까? 어떤 경우에도 저 길을 절대 벗어나면 안 됩니다. 아무것도 만지지 마세요. 여러분이 실수로 무언가를 죽일 수도 있습니다. 이곳에서의 작은 변화가 미래에 상상할 수 없는 일을 초래할 수 있습니다.”"}]]},{"name":"2부","ko":"","paras":[[{"tk":[["Slowly","M",false],[",",null,false],["everyone","S",true],["got out of","V",true],["the time machine","O",true],[".",null,false]],"ko":"모두 타임머신에서 천천히 내렸다."},{"tk":[["The jungle","S",true],["was covered","V",true],["in fog","M",true],[".",null,false]],"ko":"정글은 안개로 뒤덮여 있었다."},{"tk":[["It","S",true],["was","V",true],["very quiet","C",true],[".",null,false]],"ko":"그곳은 무척 고요했다."}],[{"tk":[["“",null,false],["I","S",false],["’m","V",false],["so excited","C",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“정말 신나요.” Eckels가 말했다."}],[{"tk":[["“",null,false],["Be","V",false],["careful","C",true],[".",null,false],["Some of the dinosaurs","S",true],["are","V",true],["hungry","C",true],[",”",null,false],["said","V",true],["Travis","S",true],[".",null,false]],"ko":"“조심하세요. 몇몇 공룡들이 배가 고플 수도 있습니다.” Travis가 말했다."},{"tk":[["“",null,true],["Just","M",false],["stay","V",true],["calm","C",true],[".",null,false],["I","S",true],["don’t want","V",true],["you","O",true],["to do anything foolish","OC",true],[".”",null,false]],"ko":"“침착하세요. 당신이 어리석은 어떤 행동도 하지 않기를 바랍니다.”"}],[{"tk":[["“",null,false],["Don’t worry","V",false],[".",null,false],["I","S",true],["’m not","V",false],["a fool","C",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“걱정하지 마세요. 저는 바보가 아니에요.” Eckels가 말했다."}],[{"tk":[["They all","S",false],["began","V",true],["to walk on the path","O",true],[".",null,false]],"ko":"그들은 모두 길을 걷기 시작했다."}],[{"tk":[["After some time","M",false],[",",null,false],["Travis","S",true],["whispered","V",true],[",",null,false],["“",null,true],["Look","V",false],["over there","M",true],[".",null,false],["There",null,true],["is","V",true],["a T. rex","S",true],[".”",null,false]],"ko":"얼마 후, Travis가 속삭였다. “저기 봐요. 티라노사우루스가 있어요.”"}],[{"tk":[["One hundred meters away","M",false],[",",null,false],["a T. rex","S",true],["slowly","M",true],["appeared","V",true],[".",null,false]],"ko":"100미터 떨어진 곳에서 티라노사우루스가 서서히 나타났다."}],[{"tk":[["“It,”",null,false],["whispered","V",true],["Eckels","S",true],[".",null,false]],"ko":"“저것은,” Eckels가 속삭였다."},{"tk":[["“It",null,true],["...”",null,true]],"ko":"“저것은 …”"}],[{"tk":[["“Sh!”",null,false]],"ko":"“쉿!”"}],[{"tk":[["“",null,false],["It","S",false],["...",null,true],["is","V",true],["huge","C",true],[".",null,false],["I","S",true],["’ve never seen","V",false],["such a huge thing","O",true],[".",null,false],["I","S",true],["’m","V",false],["so scared","C",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“저건 … 거대해요. 저렇게 거대한 것을 본 적이 없어요. 너무 무서워요.” Eckels가 말했다."}],[{"tk":[["“Sh",null,false],["...",null,true],["quiet!”",null,true],["Travis","S",true],["said","V",true],["angrily","M",true],[".",null,false]],"ko":"“쉿 … 조용히!” Travis가 화를 내며 말했다."},{"tk":[["“",null,true],["You","S",false],["don’t want","V",true],["it","O",true],["to see you","OC",true],[".”",null,false]],"ko":"“공룡이 당신을 보길 원하는 건 아니겠죠.”"}],[{"tk":[["“",null,false],["I","S",false],["can’t breathe","V",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“숨을 쉴 수가 없어요.” Eckels가 말했다."},{"tk":[["“",null,true],["Get","V",false],["me","O",true],["out of here","OC",true],["!”",null,false]],"ko":"“여기서 나가게 해 줘요!”"}],[{"tk":[["“",null,false],["Don’t panic","V",false],[",",null,false],["Eckels,”",null,true],["said","V",true],["Travis","S",true],[".",null,false]],"ko":"“겁먹지 마세요, Eckels.” Travis가 말했다."},{"tk":[["“",null,true],["Turn around","V",false],[",",null,false],["and",null,true],["walk","V",true],["quietly","M",true],["back to the machine","M",true],[".”",null,false]],"ko":"“뒤로 돌아서 조용히 타임머신으로 돌아가세요.”"}],[{"tk":[["Eckels","S",false],["turned around","V",true],["and",null,true],["started","V",true],["to run","O",true],[".",null,false]],"ko":"Eckels는 돌아서서 뛰기 시작했다."},{"tk":[["He","S",true],["was","V",true],["so terrified","C",true],["that",null,true],["he","S′",true],["left","V′",true],["the path","O′",true],["by accident","M′",true],[".",null,false]],"ko":"그는 너무 겁에 질려 실수로 길을 벗어나고 말았다."}],[{"tk":[["“Eckels!”",null,false],["shouted","V",true],["Travis","S",true],[".",null,false]],"ko":"“Eckels!” Travis가 외쳤다."},{"tk":[["“",null,true],["Don’t leave","V",false],["the path","O",true],["!”",null,false]],"ko":"“길을 벗어나지 말아요!”"}],[{"tk":[["The T. rex","S",false],["heard","V",true],["Travis","O",true],["and",null,true],["turned","V",true],["its head","O",true],["toward him and the other travelers","M",true],[".",null,false]],"ko":"티라노사우루스가 Travis의 소리를 듣고 그와 다른 여행자들을 향해 고개를 돌렸다."},{"tk":[["There",null,true],["was","V",true],["a moment of silence","S",true],[".",null,false]],"ko":"잠시 정적이 흘렀다."},{"tk":[["Then","M",true],[",",null,false],["it","S",true],["suddenly","M",true],["started","V",true],["to run toward them","O",true],["with a loud roar","M",true],[".",null,false]],"ko":"그리고 갑자기 티라노사우루스가 큰 포효와 함께 그들을 향해 달려오기 시작했다."}],[{"tk":[["“",null,false],["Run","V",false],[",",null,false],["everybody!",null,true],["Run","V",true],["!”",null,false],["shouted","V",true],["Travis","S",true],[".",null,false]],"ko":"“모두 뛰어요! 뛰어!” Travis가 외쳤다."}]]},{"name":"3부","ko":"","paras":[[{"tk":[["Travis and the other travelers","S",false],["returned","V",true],["safely","M",true],["to the machine","M",true],["and",null,true],["found","V",true],["Eckels","O",true],["inside","OC",true],[".",null,false]],"ko":"Travis와 다른 여행자들은 안전하게 타임머신으로 돌아와서 안에 있는 Eckels를 발견했다."}],[{"tk":[["“",null,false],["You","S",false],["put","V",true],["all of us","O",true],["in danger","M",true],[",”",null,false],["said","V",true],["Travis","S",true],["to Eckels","M",true],["in an angry voice","M",true],[".",null,false]],"ko":"“당신이 우리 모두를 위험에 빠뜨렸어요.” Travis가 화난 목소리로 Eckels에게 말했다."},{"tk":[["“",null,true],["You","S",false],["left","V",true],["the path","O",true],[".”",null,false]],"ko":"“당신이 길을 벗어났잖아요.”"}],[{"tk":[["“",null,false],["I","S",false],["’m","V",false],["sorry","C",true],[",",null,false],["but",null,true],["I","S",true],["didn’t kill","V",true],["anything","O",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“미안해요, 그렇지만 난 어떤 것도 죽이지 않았어요.” Eckels가 말했다."},{"tk":[["“There",null,true],["’s","V",false],["only a little mud","S",true],["on my shoes","M",true],[".”",null,false]],"ko":"“신발에 진흙이 조금 묻었을 뿐이에요.”"}],[{"tk":[["Travis","S",false],["stared at","V",true],["Eckels","O",true],["for a long time","M",true],["without saying anything","M",true],[".",null,false]],"ko":"Travis는 아무 말 없이 Eckels를 오랫동안 응시했다."}],[{"tk":[["“Let’s",null,false],["go","V",true],["home","M",true],[",”",null,false],["said","V",true],["Travis","S",true],["finally","M",true],[".",null,false]],"ko":"“집으로 갑시다.” 마침내 Travis가 말했다."}],[{"tk":[["The machine","S",false],["stopped","V",true],[".",null,false]],"ko":"타임머신이 멈췄다."},{"tk":[["They all","S",true],["returned","V",true],["to the present","M",true],["safely","M",true],[".",null,false]],"ko":"그들은 모두 안전하게 현재로 돌아왔다."}],[{"tk":[["“",null,false],["Is","V",false],["everything","S",true],["okay","C",true],["here","M",true],["?”",null,false],["asked","V",true],["Travis","S",true],[".",null,false]],"ko":"“이곳은 모든 것이 괜찮나요?” Travis가 물었다."}],[{"tk":[["“Fine.",null,false],["Welcome",null,true],["home!”",null,true],["said","V",true],["Mr. Parker","S",true],[".",null,false]],"ko":"“괜찮아요. 돌아오신 것을 환영합니다!” Parker 씨가 말했다."}],[{"tk":[["Eckels","S",false],["looked around","V",true],["the room","O",true],["carefully","M",true],[".",null,false]],"ko":"Eckels는 방을 주의 깊게 둘러보았다."},{"tk":[["Everything","S",true],["looked","V",true],["the same","C",true],[",",null,false],["except the big sign on the wall","M",true],[".",null,false]],"ko":"벽에 걸린 큰 간판만 빼고 모든 것이 똑같아 보였다."},{"tk":[["The sign","S",true],["now","M",true],["said","V",true],[",",null,false],["“NAIM",null,true],["ANY",null,true],["YEER",null,true],["EN",null,true],["THE",null,true],["PAST.",null,true],["WEE",null,true],["TAEK",null,true],["YU",null,true],["THAIR.”",null,true],["Eckels","S",true],["was","V",true],["confused","C",true],[".",null,false]],"ko":"간판에는 이제 이렇게 쓰여 있었다. “NAIM ANY YEER EN THE PAST. WEE TAEK YU THAIR.” Eckels는 혼란스러웠다."}],[{"tk":[["Then","M",false],[",",null,false],["he","S",true],["saw","V",true],["the TV","O",true],[".",null,false]],"ko":"그리고 그는 TV를 보았다."},{"tk":[["The new president","S",true],["was","V",true],["on the news","M",true],[",",null,false],["but",null,true],["it","S",true],["was not","V",true],["Mr. Keith","C",true],[".",null,false]],"ko":"뉴스에 새 대통령이 나오고 있었는데, Keith 씨가 아니었다."},{"tk":[["“",null,true],["What","S",false],["’s going on","V",false],["?”",null,false],["He","S",true],["got","V",true],["more confused","C",true],[".",null,false]],"ko":"“이게 대체 무슨 일이지?” 그는 더욱 혼란스러워졌다."}],[{"tk":[["He","S",false],["sat down","V",true],["and",null,true],["looked closely at","V",true],["the mud on his shoes","O",true],[".",null,false]],"ko":"그는 앉아서 신발에 묻은 진흙을 유심히 살펴보았다."}],[{"tk":[["“No,",null,false],["it","S",true],["can’t be","V",true],[",”",null,false],["said","V",true],["Eckels","S",true],[".",null,false]],"ko":"“안 돼, 이럴 리가 없어.” Eckels가 말했다."},{"tk":[["“",null,true],["It","S",false],["’s","V",false],["all","M",true],["because of this little thing","M",true],["?”",null,false],["He","S",true],["was","V",true],["shocked","C",true],[".",null,false]],"ko":"“이게 모두 이 작은 것 때문이라고?” 그는 충격을 받았다."},{"tk":[["In the mud on his right shoe","M",true],[",",null,false],["he","S",true],["found","V",true],["a small dead butterfly","O",true],[".",null,false]],"ko":"그는 자신의 오른쪽 신발에 묻은 진흙 속에서 죽어 있는 작은 나비 한 마리를 발견했다."}]]}],"who":[{"q":"“How can we help you?”","a":"Mr. Parker","en":"“How can we help you?” said Mr. Parker, the founder of Time Travel.","ko":"“무엇을 도와드릴까요?” Time Travel의 설립자인 Parker 씨가 말했다."},{"q":"“I’ve always wanted to see a dinosaur. Is it possible?”","a":"Eckels","en":"“I’ve always wanted to see a dinosaur. Is it possible?” asked Eckels.","ko":"“저는 항상 공룡을 보고 싶었어요. 가능한가요?” Eckels가 물었다."},{"q":"“Sure. We can take you back to the jungle of 60 million years ago.”","a":"Mr. Parker","en":"“Sure,” said Mr. Parker. “We can take you back to the jungle of 60 million years ago.”","ko":"“물론이죠.” Parker 씨가 대답했다. “당신을 6천만 년 전의 정글로 데려다줄 수 있습니다.”"},{"q":"“Great. Can you take me there now?”","a":"Eckels","en":"“Great,” said Eckels. “Can you take me there now?”","ko":"“멋지군요.” Eckels가 말했다. “지금 저를 그곳에 데려가 줄 수 있나요?”"},{"q":"“You’re lucky. There’s a time machine that leaves in 10 minutes.”","a":"Mr. Parker","en":"“You’re lucky. There’s a time machine that leaves in 10 minutes,” said Mr. Parker.","ko":"“운이 좋으시네요. 10분 후에 출발하는 타임머신이 있습니다.” Parker 씨가 말했다."},{"q":"“This is Travis, your travel guide. To stay safe, you must follow his instructions.”","a":"Mr. Parker","en":"“This is Travis, your travel guide,” he continued. “To stay safe, you must follow his instructions.”","ko":"“이분은 당신의 여행 안내원인 Travis입니다.” 그는 계속 말했다. “안전하려면 그의 지시를 반드시 따라야 합니다.”"},{"q":"“We’ve just arrived in the jungle of 60 million years ago. Do you see the path over there? You must not leave it at any time. Do not touch anything. You might kill something by accident. A little change here can cause something unthinkable in the future.”","a":"Travis","en":"“We’ve just arrived in the jungle of 60 million years ago,” Travis explained. “Do you see the path over there? You must not leave it at any time. Do not touch anything. You might kill something by accident. A little change here can cause something unthinkable in the future.”","ko":"“우리는 이제 막 6천만 년 전 정글에 도착했습니다.” Travis가 설명했다. “저쪽에 길이 보이십니까? 어떤 경우에도 저 길을 절대 벗어나면 안 됩니다. 아무것도 만지지 마세요. 여러분이 실수로 무언가를 죽일 수도 있습니다. 이곳에서의 작은 변화가 미래에 상상할 수 없는 일을 초래할 수 있습니다.”"},{"q":"“I’m so excited.”","a":"Eckels","en":"“I’m so excited,” said Eckels.","ko":"“정말 신나요.” Eckels가 말했다."},{"q":"“Be careful. Some of the dinosaurs are hungry. Just stay calm. I don’t want you to do anything foolish.”","a":"Travis","en":"“Be careful. Some of the dinosaurs are hungry,” said Travis. “Just stay calm. I don’t want you to do anything foolish.”","ko":"“조심하세요. 몇몇 공룡들이 배가 고플 수도 있습니다.” Travis가 말했다. “침착하세요. 당신이 어리석은 어떤 행동도 하지 않기를 바랍니다.”"},{"q":"“Don’t worry. I’m not a fool.”","a":"Eckels","en":"“Don’t worry. I’m not a fool,” said Eckels.","ko":"“걱정하지 마세요. 저는 바보가 아니에요.” Eckels가 말했다."},{"q":"“Look over there. There is a T. rex.”","a":"Travis","en":"After some time, Travis whispered, “Look over there. There is a T. rex.”","ko":"얼마 후, Travis가 속삭였다. “저기 봐요. 티라노사우루스가 있어요.”"},{"q":"“It. It ...”","a":"Eckels","en":"“It,” whispered Eckels. “It ...”","ko":"“저것은,” Eckels가 속삭였다. “저것은 …”"},{"q":"“Sh!”","a":"Travis","en":"“Sh!”","ko":"“쉿!”"},{"q":"“It ... is huge. I’ve never seen such a huge thing. I’m so scared.”","a":"Eckels","en":"“It ... is huge. I’ve never seen such a huge thing. I’m so scared,” said Eckels.","ko":"“저건 … 거대해요. 저렇게 거대한 것을 본 적이 없어요. 너무 무서워요.” Eckels가 말했다."},{"q":"“Sh ... quiet! You don’t want it to see you.”","a":"Travis","en":"“Sh ... quiet!” Travis said angrily. “You don’t want it to see you.”","ko":"“쉿 … 조용히!” Travis가 화를 내며 말했다. “공룡이 당신을 보길 원하는 건 아니겠죠.”"},{"q":"“I can’t breathe. Get me out of here!”","a":"Eckels","en":"“I can’t breathe,” said Eckels. “Get me out of here!”","ko":"“숨을 쉴 수가 없어요.” Eckels가 말했다. “여기서 나가게 해 줘요!”"},{"q":"“Don’t panic, Eckels. Turn around, and walk quietly back to the machine.”","a":"Travis","en":"“Don’t panic, Eckels,” said Travis. “Turn around, and walk quietly back to the machine.”","ko":"“겁먹지 마세요, Eckels.” Travis가 말했다. “뒤로 돌아서 조용히 타임머신으로 돌아가세요.”"},{"q":"“Eckels! Don’t leave the path!”","a":"Travis","en":"“Eckels!” shouted Travis. “Don’t leave the path!”","ko":"“Eckels!” Travis가 외쳤다. “길을 벗어나지 말아요!”"},{"q":"“Run, everybody! Run!”","a":"Travis","en":"“Run, everybody! Run!” shouted Travis.","ko":"“모두 뛰어요! 뛰어!” Travis가 외쳤다."},{"q":"“You put all of us in danger. You left the path.”","a":"Travis","en":"“You put all of us in danger,” said Travis to Eckels in an angry voice. “You left the path.”","ko":"“당신이 우리 모두를 위험에 빠뜨렸어요.” Travis가 화난 목소리로 Eckels에게 말했다. “당신이 길을 벗어났잖아요.”"},{"q":"“I’m sorry, but I didn’t kill anything. There’s only a little mud on my shoes.”","a":"Eckels","en":"“I’m sorry, but I didn’t kill anything,” said Eckels. “There’s only a little mud on my shoes.”","ko":"“미안해요, 그렇지만 난 어떤 것도 죽이지 않았어요.” Eckels가 말했다. “신발에 진흙이 조금 묻었을 뿐이에요.”"},{"q":"“Let’s go home.”","a":"Travis","en":"“Let’s go home,” said Travis finally.","ko":"“집으로 갑시다.” 마침내 Travis가 말했다."},{"q":"“Is everything okay here?”","a":"Travis","en":"“Is everything okay here?” asked Travis.","ko":"“이곳은 모든 것이 괜찮나요?” Travis가 물었다."},{"q":"“Fine. Welcome home!”","a":"Mr. Parker","en":"“Fine. Welcome home!” said Mr. Parker.","ko":"“괜찮아요. 돌아오신 것을 환영합니다!” Parker 씨가 말했다."},{"q":"“What’s going on?”","a":"Eckels","en":"Then, he saw the TV. The new president was on the news, but it was not Mr. Keith. “What’s going on?” He got more confused.","ko":"그리고 그는 TV를 보았다. 뉴스에 새 대통령이 나오고 있었는데, Keith 씨가 아니었다. “이게 대체 무슨 일이지?” 그는 더욱 혼란스러워졌다."},{"q":"“No, it can’t be. It’s all because of this little thing?”","a":"Eckels","en":"“No, it can’t be,” said Eckels. “It’s all because of this little thing?” He was shocked. In the mud on his right shoe, he found a small dead butterfly.","ko":"“안 돼, 이럴 리가 없어.” Eckels가 말했다. “이게 모두 이 작은 것 때문이라고?” 그는 충격을 받았다. 그는 자신의 오른쪽 신발에 묻은 진흙 속에서 죽어 있는 작은 나비 한 마리를 발견했다."}]};
+const KEY = "donga-yjm-g2-l78-memory";
+const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })();
+store.best = store.best || {}; store.wrong = store.wrong || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch (e) {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
+const join = tk => tk.reduce((s, x) => s + (x[2] && s ? " " : "") + x[0], "");
+const norm = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”".,!?…]/g, "").replace(/\s+/g, " ").trim();
+
+const RANGES = [
+  {key: "d7", name: "7과 대화문"},
+  {key: "r7", name: "7과 본문"},
+  {key: "r8", name: "8과 본문"},
+];
+let st = {range: store.range || "d7", scope: "all"};
+
+// 문항 단위 모으기
+function units(range, scope) {
+  const out = [];
+  if (range === "d7") {
+    D.d7.forEach((g, gi) => { if (scope !== "all" && scope != gi) return;
+      g.lines.forEach((l, li) => { if (l.tk.some(x => x[1])) out.push({id: `d7-${gi}-${li}`, tk: l.tk, ko: l.ko, sp: l.sp}) }) });
+  } else {
+    D[range].forEach((s, si) => { if (scope !== "all" && scope != si) return;
+      s.paras.forEach((p, pi) => p.forEach((u, ui) => { if (u.tk.some(x => x[1])) out.push({id: `${range}-${si}-${pi}-${ui}`, tk: u.tk, ko: u.ko}) })) });
+  }
+  return out;
+}
+const allUnits = {};
+RANGES.forEach(r => allUnits[r.key] = units(r.key, "all"));
+const byId = {};
+RANGES.forEach(r => allUnits[r.key].forEach(u => byId[u.id] = u));
+
+function scopes(range) {
+  if (range === "d7") return D.d7.map((g, i) => ({v: i, n: g.name}));
+  return D[range].map((s, i) => ({v: i, n: range === "r7" ? s.name.replace(/ Festival.*/, "") : s.name}));
+}
+function orderName(range) { return range === "d7" ? "대화 순서" : range === "r7" ? "문장 순서" : "누가 말했나" }
+
+// 홈
+function home() {
+  store.range = st.range; save();
+  const sc = scopes(st.range);
+  const g = [
+    ["blank1", "빈칸 채우기 1단계", "고르기"],
+    ["blank2", "빈칸 채우기 2단계", "빈칸 두 개"],
+    ["blank3", "빈칸 채우기 3단계", "직접 쓰기"],
+    ["arrange", "문장 배열", ""],
+    ["order", orderName(st.range), ""],
+  ];
+  const wr = (store.wrong[st.range] || []).filter(id => byId[id]);
+  $("#app").innerHTML = `
+    <h1>동아 윤정미 중2 7·8과</h1>
+    <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
+    <div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>
+    <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
+      return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small>${b != null ? `최고 ${b}점` : ""}</small></button>` }).join("")}
+      ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
+    </div>`;
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => start(b.dataset.g));
+}
+
+// 게임 진행 공통
+let G = null;
+function start(kind) {
+  let pool, total = 10;
+  if (kind === "retry") {
+    pool = shuffle((store.wrong[st.range] || []).filter(id => byId[id]).map(id => byId[id]));
+    G = {kind: "arrange", retry: true, items: pool.slice(0, 10)};
+  } else if (kind === "order") {
+    if (st.range === "r8") {
+      let w = D.who;
+      if (st.scope !== "all") { const ids = new Set(units("r8", st.scope).map(u => u.ko)); w = w.filter(x => D.r8[st.scope].paras.some(p => p.some(u => x.ko.includes(u.ko) || u.ko.includes(x.ko)))) }
+      G = {kind: "who", items: shuffle(w).slice(0, 12)};
+    } else if (st.range === "d7") {
+      const gs = D.d7.map((g, i) => ({g, i})).filter(x => x.g.lines.length >= 3 && (st.scope === "all" || st.scope == x.i));
+      G = {kind: "order", items: shuffle(gs).map(x => ({name: x.g.name, lines: x.g.lines.map(l => ({sp: l.sp, en: join(l.tk), ko: l.ko}))}))};
+    } else {
+      const ss = D.r7.map((s, i) => ({s, i})).filter(x => st.scope === "all" || st.scope == x.i);
+      G = {kind: "order", items: shuffle(ss).map(x => ({name: x.s.name, lines: x.s.paras.flat().map(u => ({en: join(u.tk), ko: u.ko}))}))};
+    }
+  } else {
+    pool = shuffle(units(st.range, st.scope));
+    G = {kind, items: pool.slice(0, total)};
+  }
+  if (!G.items.length) return home();
+  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: []});
+  show();
+}
+function header() {
+  const n = G.items.length;
+  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${G.i + 1} / ${n}</div><div class="sc">${G.ok}점</div></div><div class="bar"><i style="width:${G.i / n * 100}%"></i></div>`;
+}
+function bindBack() { $("#back").onclick = home }
+function show() {
+  if (G.i >= G.items.length) return finish();
+  ({blank1: blank, blank2: blank, blank3: blank, arrange, order, who})[G.kind]();
+}
+function mark(ok, item) {
+  if (ok) G.ok++;
+  else G.wrong.push(item);
+  const id = item && item.id;
+  if (id) {
+    const w = new Set(store.wrong[st.range] || []);
+    ok ? (G.retry && w.delete(id)) : w.add(id);
+    store.wrong[st.range] = [...w]; save();
+  }
+}
+function feedback(ok, en, ko, sp) {
+  const d = document.createElement("div");
+  d.innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><span class="en">${sp ? `<span class="sp">${sp}</span>` : ""}${esc(en)}</span>${esc(ko)}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
+  $("#app").appendChild(d);
+  $("#nx").onclick = () => { G.i++; show() };
+  $("#nx").scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+// 빈칸
+function pickBlanks(u, n) {
+  const c = u.tk.map((x, i) => ({x, i})).filter(o => o.x[1] && o.x[0].replace(/[^A-Za-z]/g, "").length >= 2);
+  const pref = c.filter(o => o.x[0].length >= 3);
+  return shuffle(pref.length >= n ? pref : c).slice(0, n).map(o => o.i).sort((a, b) => a - b);
+}
+function distract(u, idx) {
+  const [t, lab] = u.tk[idx];
+  const seen = new Set([norm(t)]);
+  const same = [], other = [];
+  allUnits[st.range].forEach(v => v.tk.forEach(x => { if (!x[1]) return; const k = norm(x[0]); if (seen.has(k) || !k) return; seen.add(k);
+    (x[1].replace("′", "") === lab.replace("′", "") ? same : other).push(x[0]) }));
+  return shuffle([t, ...shuffle(same).concat(shuffle(other)).slice(0, 3)]);
+}
+function blank() {
+  const u = G.items[G.i];
+  const n = G.kind === "blank2" ? 2 : 1;
+  if (!u._b || u._k !== G.kind) { u._b = pickBlanks(u, n); u._k = G.kind }
+  const bl = u._b; let cur = 0, ok = true;
+  const sentHTML = () => u.tk.map((x, i) => {
+    const s = x[2] && i ? " " : "";
+    const k = bl.indexOf(i);
+    if (k < 0) return s + esc(x[0]);
+    const done = k < cur;
+    return s + `<span class="blank ${k === cur ? "cur" : ""} ${done ? (u["_r" + k] ? "ok" : "no") : ""}">${done ? esc(x[0]) : "&nbsp;"}</span>`;
+  }).join("");
+  const render = () => {
+    $("#app").innerHTML = header() + `<div class="ko">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="sent en">${sentHTML()}</div><div id="ctl"></div>`;
+    bindBack();
+    if (cur >= bl.length) { mark(ok, u); return feedback(ok, join(u.tk), u.ko, u.sp) }
+    const idx = bl[cur];
+    if (G.kind === "blank3") {
+      $("#ctl").innerHTML = `<input class="type en" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="next" id="chk">확인</button>`;
+      const go = () => { const r = norm($("#ty").value) === norm(u.tk[idx][0]); u["_r" + cur] = r; ok = ok && r; cur++; render() };
+      $("#chk").onclick = go; $("#ty").onkeydown = e => { if (e.key === "Enter") go() };
+      $("#ty").focus();
+    } else {
+      const op = distract(u, idx);
+      $("#ctl").innerHTML = `<div class="opts">${op.map(o => `<button class="en">${esc(o)}</button>`).join("")}</div>`;
+      $("#ctl").querySelectorAll("button").forEach((b, j) => b.onclick = () => {
+        const r = op[j] === u.tk[idx][0];
+        $("#ctl").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (op[k] === u.tk[idx][0]) c.classList.add("ok") });
+        if (!r) b.classList.add("no");
+        u["_r" + cur] = r; ok = ok && r; cur++;
+        setTimeout(render, r ? 350 : 900);
+      });
+    }
+  };
+  render();
+}
+
+// 문장 배열
+function pieces(tk) {
+  const out = [];
+  tk.forEach((x, i) => {
+    const t = x[0], punct = !/[A-Za-z0-9]/.test(t);
+    if (punct && out.length && !(t.startsWith("“") && x[2])) { out[out.length - 1].t += (x[2] ? " " : "") + t; return }
+    if (out.length && out[out.length - 1].open) { out[out.length - 1].t += t; out[out.length - 1].open = false; return }
+    out.push({t, open: punct});
+  });
+  return out.map(o => o.t);
+}
+function arrange() {
+  const u = G.items[G.i];
+  const ps = pieces(u.tk);
+  let order = shuffle(ps.map((t, i) => ({t, i})));
+  if (ps.length > 1 && order.every((o, k) => o.i === k)) order = order.reverse();
+  let pos = 0, miss = 0;
+  $("#app").innerHTML = header() + `<div class="ko">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="ans en" id="ans"></div><div class="pool en" id="pool">${order.map((o, k) => `<button class="tile" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="ctl"></div>`;
+  bindBack();
+  $("#pool").querySelectorAll(".tile").forEach(b => b.onclick = () => {
+    const o = order[+b.dataset.k];
+    if (o.t === ps[pos]) {
+      b.classList.add("used");
+      const t = document.createElement("span"); t.className = "tile"; t.textContent = o.t; $("#ans").appendChild(t);
+      pos++;
+      if (pos === ps.length) { const r = miss === 0; mark(r, u); feedback(r, join(u.tk), u.ko, u.sp) }
+    } else {
+      miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    }
+  });
+}
+
+// 순서 맞추기
+function order() {
+  const it = G.items[G.i];
+  const ls = it.lines;
+  let sh = shuffle(ls.map((l, i) => ({l, i})));
+  if (sh.every((o, k) => o.i === k)) sh = sh.reverse();
+  let pos = 0, miss = 0;
+  $("#app").innerHTML = header() + `<div class="ko">${esc(it.name)}</div><div class="lines" id="ls">${sh.map((o, k) => `<button class="line en" data-k="${k}"><span class="n"></span>${o.l.sp ? `<span class="sp">${o.l.sp}</span>` : ""}${esc(o.l.en)}</button>`).join("")}</div><div id="ctl"></div>`;
+  bindBack();
+  $("#ls").querySelectorAll(".line").forEach(b => b.onclick = () => {
+    if (b.classList.contains("done")) return;
+    const o = sh[+b.dataset.k];
+    if (o.i === pos) {
+      b.classList.add("done"); b.querySelector(".n").textContent = pos + 1; pos++;
+      if (pos === ls.length) {
+        const r = miss === 0; if (r) G.ok++; else G.wrong.push({en: ls.map(l => (l.sp ? l.sp + ": " : "") + l.en).join("\n"), ko: it.name});
+        const c = $("#ls"); c.innerHTML = ls.map((l, k) => `<div class="line done en"><span class="n">${k + 1}</span>${l.sp ? `<span class="sp">${l.sp}</span>` : ""}${esc(l.en)}<div style="font-family:Body,sans-serif;font-size:13.5px;color:#555;margin-top:2px">${esc(l.ko)}</div></div>`).join("");
+        const d = document.createElement("div");
+        d.innerHTML = `<div class="fb ${r ? "ok" : "no"}">${r ? "한 번에 성공" : `${miss}번 틀림`}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
+        $("#app").appendChild(d); $("#nx").onclick = () => { G.i++; show() };
+      }
+    } else { miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake") }
+  });
+}
+
+// 누가 말했나
+function who() {
+  const it = G.items[G.i];
+  const names = ["Eckels", "Travis", "Mr. Parker"];
+  $("#app").innerHTML = header() + `<div class="quote en">${esc(it.q)}</div><div class="opts" id="op">${names.map(n => `<button class="en">${n}</button>`).join("")}</div>`;
+  bindBack();
+  $("#op").querySelectorAll("button").forEach((b, j) => b.onclick = () => {
+    const r = names[j] === it.a;
+    $("#op").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (names[k] === it.a) c.classList.add("ok") });
+    if (!r) b.classList.add("no");
+    if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.ko});
+    feedback(r, it.en, it.ko);
+  });
+}
+
+function finish() {
+  const n = G.items.length, score = Math.round(G.ok / n * 100);
+  if (!G.retry) { const k = G.key; if (store.best[k] == null || score > store.best[k]) store.best[k] = score; save() }
+  $("#app").innerHTML = `<div class="top"><div class="ttl">결과</div></div><div class="res">${score}점</div><div style="color:#555;margin-bottom:14px">${n}개 중 ${G.ok}개</div>
+    ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}
+    <div class="row2"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button></div>`;
+  $("#hm").onclick = home;
+  $("#ag").onclick = () => start(G.retry ? "retry" : G.key.split("|")[2]);
+}
+home();
+</script>
+</body>
+</html>
