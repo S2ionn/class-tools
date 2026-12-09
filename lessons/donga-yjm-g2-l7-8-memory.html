@@ -106,6 +106,19 @@ input.type:focus{border-color:var(--dark)}
 #ctl #chk{margin-top:10px}
 .word-q{font-size:26px;text-align:center;padding:22px 12px}
 .word-q .pos{display:block;font-size:15px;color:var(--sub);margin-top:4px}
+.card{display:block;width:100%;min-height:260px;border:0;border-radius:18px;background:var(--card);padding:26px 18px;margin-bottom:14px;text-align:center;font:inherit;color:inherit}
+.card .w{font-size:32px;font-weight:700;color:var(--dark)}
+.card .p{font-size:15px;color:var(--sub);margin-top:6px}
+.card .backside{display:none}
+.card.flip{background:var(--lite)}
+.card.flip .front{display:none}
+.card.flip .backside{display:block}
+.card .backside .w{font-size:24px}
+.card .m{font-size:24px;margin-top:10px}
+.card .m .p{font-size:15px}
+.card .ex{margin-top:18px;font-size:15px;color:var(--sub);text-align:left;border-top:1px solid var(--main);padding-top:12px}
+.card .ex .en{display:block;font-size:17px;color:#333;margin-bottom:3px}
+.again{text-align:center;color:var(--sub);font-size:14px;margin-top:8px}
 .quote{font-size:21px;line-height:1.6;margin:8px 0 16px;background:var(--card);border-radius:14px;padding:14px 16px}
 .resbox{background:var(--lite);border-radius:16px;padding:18px;margin:6px 0 12px;text-align:center}
 .res{font-weight:700;font-size:46px;color:var(--dark);line-height:1.2}
@@ -168,6 +181,7 @@ function home() {
   store.range = st.range; save(); document.body.dataset.r = st.range; window.scrollTo(0, 0);
   const sc = scopes(st.range);
   const g = [
+    ["flash", "단어 카드", ""],
     ["word", "단어", ""],
     ["blank1", "빈칸 채우기", ""],
     ["blank3", "빈칸 쓰기", ""],
@@ -196,6 +210,8 @@ function start(kind) {
   if (kind === "retry") {
     pool = shuffle((store.wrong[st.range] || []).filter(id => byId[id]).map(id => byId[id]));
     G = {kind: "arrange", retry: true, items: pool.slice(0, 10)};
+  } else if (kind === "flash") {
+    G = {kind: "flash", items: shuffle(D.words[st.range].map(([en, pos, ko]) => ({en, pos, ko})))};
   } else if (kind === "word") {
     G = {kind: "word", items: shuffle(D.words[st.range].map(([en, pos, ko]) => ({en, pos, ko}))).map((w, i) => Object.assign(w, {dir: i % 2}))};
   } else if (kind === "tf") {
@@ -232,7 +248,7 @@ const pattern = t => t.split(/\s+/).map(w => w.replace(/([A-Za-z])([A-Za-z'’-]
 function dropWrong(btns, isRight) { const w = btns.filter(b => !b.disabled && !b.classList.contains("gone") && !isRight(b)); if (w.length > 1) { const b = w[Math.random() * w.length | 0]; b.classList.add("gone"); b.disabled = true } }
 function show() {
   if (G.i >= G.items.length) return finish();
-  ({blank1: blank, blank2: blank, blank3: blank, arrange, order, who, tf: tfq, word})[G.kind]();
+  ({blank1: blank, blank2: blank, blank3: blank, arrange, order, who, tf: tfq, word, flash})[G.kind]();
 }
 function mark(ok, item) {
   if (ok) G.ok++;
@@ -432,6 +448,27 @@ function word() {
   });
 }
 
+// 단어 카드
+function flash() {
+  const it = G.items[G.i];
+  const ex = exampleFor(it.en);
+  const n = G.items.length;
+  $("#app").innerHTML = header() + `<button class="card" id="cd"><div class="front"><div class="w en">${esc(it.en)}</div>${it.pos ? `<div class="p">${esc(it.pos)}</div>` : ""}</div><div class="backside"><div class="w en">${esc(it.en)}</div><div class="m">${it.pos ? `<span class="p">${esc(it.pos)}</span> ` : ""}${esc(it.ko)}</div>${ex ? `<div class="ex"><span class="en">${esc(ex.s)}</span>${esc(ex.ko)}</div>` : ""}</div></button><div class="row2" id="kn" style="visibility:hidden"><button class="next sub" data-k="0">몰라요</button><button class="next" data-k="1">알아요</button></div>${it.again ? `<div class="again">다시 나온 카드</div>` : ""}`;
+  bindBack();
+  noHint(); $("#hb").style.visibility = "hidden";
+  const flip = () => { $("#cd").classList.add("flip"); $("#kn").style.visibility = "visible" };
+  $("#cd").onclick = () => $("#cd").classList.contains("flip") ? $("#cd").classList.remove("flip") : flip();
+  $("#kn").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k === "1";
+    if (k) { if (!it.again) G.ok++ }
+    else {
+      if (!it.again) G.wrong.push({en: it.en, ko: (it.pos ? it.pos + " " : "") + it.ko});
+      G.items.push(Object.assign({}, it, {again: true}));
+    }
+    G.i++; show();
+  });
+}
+
 // 내용 일치
 function tfq() {
   const it = G.items[G.i];
@@ -453,7 +490,7 @@ function tfq() {
 }
 
 function finish() {
-  const n = G.items.length, score = Math.round(G.ok / n * 100);
+  const n = G.items.filter(x => !x.again).length, score = Math.round(G.ok / n * 100);
   if (!G.retry) { const k = G.key; if (store.best[k] == null || score > store.best[k]) store.best[k] = score; save() }
   $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개${G.hints ? `, 힌트 ${G.hints}번` : ""}</div></div>
     ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}
