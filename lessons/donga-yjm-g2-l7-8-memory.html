@@ -316,7 +316,16 @@ function start(kind) {
   } else if (kind === "word") {
     G = {kind: "word", items: shuffle(D.words[st.range].map(([en, pos, ko]) => ({en, pos, ko}))).map((w, i) => Object.assign(w, {dir: i % 2}))};
   } else if (kind === "tf" || kind === "tfk") {
-    G = {kind, items: shuffle(D.tf[st.range].filter(x => st.scope === "all" || st.scope == x.g)).slice(0, 10)};
+    const all = D.tf[st.range].filter(x => st.scope === "all" || st.scope == x.g);
+    const T = shuffle(all.filter(x => x.a)), F = shuffle(all.filter(x => !x.a));
+    const nt = Math.min(5, T.length), nf = Math.min(10 - nt, F.length);
+    let seq;
+    for (let t = 0; t < 200; t++) {
+      seq = shuffle([...Array(nt).fill(1), ...Array(nf).fill(0)]);
+      if (!seq.some((v, i) => i >= 2 && v === seq[i - 1] && v === seq[i - 2])) break;
+    }
+    let ti = 0, fi = 0;
+    G = {kind, items: seq.map(v => v ? T[ti++] : F[fi++])};
   } else if (kind === "order") {
     if (st.range === "r8") {
       let w = D.who;
