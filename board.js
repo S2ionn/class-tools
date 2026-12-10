@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-09-4";
+const VERSION = "2026-12-10";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -103,6 +103,7 @@ const I = {
   pen: ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
   pc: ic('<path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5Z"/><path d="M15 5l4 4"/>'),
   hl: ic('<path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'),
+  mm: ic('<rect x="3" y="8" width="18" height="8" rx="1.5" fill="currentColor" stroke="none" opacity=".85"/><path d="M3 20h18"/>'),
   er: ic('<path d="M7 21l-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M22 21H7"/><path d="M5 11l9 9"/>'),
   se: ic('<path d="M3 15c2.5-4 5 1 7.5-3S16 13 21 8"/><path d="M14 14l6 6M20 14l-6 6"/>'),
   laser: ic('<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
@@ -131,6 +132,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="ic on" data-t="pen" title="펜">${I.pen}</button>
   <button class="ic" data-t="pc" title="색연필">${I.pc}</button>
   <button class="ic" data-t="hl" title="형광펜 (곧은 선)">${I.hl}</button>
+  <button class="ic" data-t="mm" title="암기펜: 칠한 곳을 가리고, 콕 누르면 보였다 가렸다 (M)">${I.mm}</button>
   <button class="ic" id="eraseBtn" title="지우개 — 눌러서 종류 고르기 (E)">${I.er}</button>
   <button class="ic" data-t="laser" title="레이저 포인터 (L)">${I.laser}</button>
   <button class="ic" data-t="shape" id="shapeBtn" title="도형">${I.circle}</button>
@@ -185,6 +187,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>형광펜</b> 곧은 선, 거의 수평이면 딱 수평 · <b>지우개</b> <kbd>E</kbd> — 지우개 버튼을 누르면 <b>지우개</b>(문지른 곳만) / <b>획 지우개</b>(<kbd>S</kbd>, 닿은 선을 통째로) 고르기. 크기는 점 크기 버튼</li>
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
+  <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
   <li><b>레이저</b> <kbd>L</kbd> 평소엔 빨간 점이 커서 대신 따라다니고, 누르고 움직이면 꼬리가 생겨요 (상대 화면에도 보여요)</li>
   <li><b>도형</b> 직선·원·세모·하트·별 — 끌어서 그려요. 색연필로 쓰면 손으로 그린 느낌</li>
   <li>색: 동그라미 / 무지개 동그라미로 아무 색이나 · 굵기: 점 크기 버튼</li></ul>
@@ -412,15 +415,15 @@ function goKey(k){ const i = indexOfKey(k); if(i>=0 && i!==cur){ remoteGo = true
 
 /* ---------- 판서 상태 ---------- */
 const INK = {}, REDO = {};                         /* 슬라이드 이름 → 획 목록 / 내가 되돌린 획 */
-const PAL = {pen:["#e5322d","#2563eb","#16a34a","#111827"], pc:["#d93a2b","#ee7f1f","#2f66cf","#2f8f52","#4d515a"], hl:["#ffe14d","#7ee08a","#ff8fc7","#7cc8ff"]};
-const SIZES = {pen:[2,4,7,11], pc:[3,6,10], hl:[14,24,36], er:[10,20,36,60,100], se:[3,10,22]};   /* se = 선에 닿았다고 보는 거리 */
-const sel = {pen:{c:0,s:0}, pc:{c:0,s:1}, hl:{c:0,s:1}, er:{s:2}, se:{s:1}};
+const PAL = {pen:["#e5322d","#2563eb","#16a34a","#111827"], pc:["#d93a2b","#ee7f1f","#2f66cf","#2f8f52","#4d515a"], hl:["#ffe14d","#7ee08a","#ff8fc7","#7cc8ff"], mm:["#fce59a","#fbc7d7","#ffcdb4","#c6eec0","#bdebe8","#d9c6f5"]};
+const SIZES = {pen:[2,4,7,11], pc:[3,6,10], hl:[14,24,36], mm:[16,26,40], er:[10,20,36,60,100], se:[3,10,22]};   /* se = 선에 닿았다고 보는 거리 */
+const sel = {pen:{c:0,s:0}, pc:{c:0,s:1}, hl:{c:0,s:1}, mm:{c:0,s:1}, er:{s:2}, se:{s:1}};
 let eraseMode = "se";                              /* 처음 지우개는 획 지우개 */
 const CUSTOM = {};
 let tool = "pen", drawBase = "pen", shapeKind = "circle", stroke = null;
 const ME = Math.random().toString(36).slice(2,8);
 const CID = (()=>{ try{ let c = localStorage.getItem("boardCid"); if(!c){ c = Math.random().toString(36).slice(2,10); localStorage.setItem("boardCid", c); } return c; }catch(e){ return "t" + ME; } })();
-const palOf = t => t==="hl" || t==="pc" ? t : "pen";
+const palOf = t => t==="hl" || t==="pc" || t==="mm" ? t : "pen";
 const sizeOf = t => t==="shape" || t==="laser" ? drawBase : t;   /* 도형은 마지막에 쓴 펜/색연필 모양을 따름 */
 const colorOf = k => sel[k].c < PAL[k].length ? PAL[k][sel[k].c] : (CUSTOM[k] || PAL[k][0]);
 
@@ -444,7 +447,7 @@ function togglePen(on = !document.body.classList.contains("drawing")){
 function penCursor(){
   const el = $("ink"); if(!el) return;
   const base = tool==="shape" ? drawBase : tool;
-  if(!["pen","pc","hl"].includes(base)){ el.style.cursor = ""; return; }
+  if(!["pen","pc","hl","mm"].includes(base)){ el.style.cursor = ""; return; }
   const r = stage.getBoundingClientRect(), sc = r.width/1280 || 1;
   const d = Math.min(120, Math.max(3, SIZES[base][sel[base].s]*sc)), h = Math.ceil(d/2) + 2, n = h*2;
   const c = colorOf(palOf(base)), op = base==="hl" ? .5 : 1;
@@ -466,7 +469,7 @@ function buildBar(){
   const ws = SIZES[st], cc = colorOf(k);
   $("sizes").innerHTML = ws.map((w,i)=>{
     const d = Math.round(4 + i*12/(ws.length-1));
-    const look = st==="hl" ? `width:18px;height:${Math.max(4,d-3)}px;border-radius:2px;background:${cc}`
+    const look = st==="hl" || st==="mm" ? `width:18px;height:${Math.max(4,d-3)}px;border-radius:2px;background:${cc}`
                : st==="er" || st==="se" ? `width:${d}px;height:${d}px;background:none;border:2px ${st==="se" ? "dashed" : "solid"} #fff`
                : `width:${d}px;height:${d}px;background:${cc};box-shadow:0 0 0 1px rgba(255,255,255,.35)`;
     return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="굵기 ${i+1}"><i style="${look}"></i></button>`;
@@ -587,9 +590,9 @@ function paint(st, g = ctx){
   const p = st.pts;
   g.save();
   g.globalCompositeOperation = st.t==="er" ? "destination-out" : "source-over";
-  g.globalAlpha = st.t==="hl" ? .45 : 1;
+  g.globalAlpha = st.t==="hl" ? .45 : st.t==="mm" && st.op ? .22 : 1;   /* 암기펜: 가리면 꽉 차게, 열면 옅게 */
   g.strokeStyle = st.c; g.lineWidth = st.w;
-  g.lineCap = st.t==="hl" ? "butt" : "round"; g.lineJoin = "round";
+  g.lineCap = st.t==="hl" || st.t==="mm" ? "butt" : "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(p[0][0], p[0][1]);
   if(p.length===1) g.lineTo(p[0][0]+.1, p[0][1]);
   for(let i=1;i<p.length-1;i++){ const mx=(p[i][0]+p[i+1][0])/2, my=(p[i][1]+p[i+1][1])/2; g.quadraticCurveTo(p[i][0],p[i][1],mx,my); }
@@ -788,7 +791,7 @@ ink.addEventListener("pointermove", e=>{
     stroke.pts = underline(a, stroke.free ? q : hv(a, q, 90));
   }
   else if(stroke.shape){ const sp = shapePts(stroke.shape, stroke.x0, stroke.y0, q[0], q[1], stroke.t); stroke.pts = sp.length > 1 ? sp : [[stroke.x0, stroke.y0, .5]]; }
-  else if(stroke.t==="hl"){
+  else if(stroke.t==="hl" || stroke.t==="mm"){
     const [x0,y0] = stroke.pts[0]; let [x,y] = q;
     if(Math.abs(y-y0) < Math.abs(x-x0)*0.27) y = y0;
     stroke.pts = [[x0,y0],[x,y]];
@@ -813,7 +816,7 @@ const endStroke = e=>{
     for(let i=1;i<=3;i++) stroke.pts.push([L[0]+(q[0]-L[0])*i/3, L[1]+(q[1]-L[1])*i/3, L[2] ?? .5]);
     delete stroke.raw;
   }
-  const keep = stroke.t==="hl" || stroke.shape ? stroke.pts.length>1 : true;   /* 형광펜·도형은 클릭만 하면 버림 */
+  const keep = stroke.t==="hl" || stroke.t==="mm" || stroke.shape ? stroke.pts.length>1 : true;   /* 형광펜·도형은 클릭만 하면 버림 */
   if(keep){ touched = true; (INK[stroke.k] ||= []).push(stroke); pushAct(stroke.k, {a:"add", st:stroke}); send({type:"add", who:ME, st:stroke}); }
   stroke = null; drawInk();
 };
@@ -862,10 +865,28 @@ ink.addEventListener("pointermove", e=>{ const p = tapAt; if(p && e.pointerType!
 ink.addEventListener("pointerup", e=>{
   if(e.pointerType==="touch") return;
   const p = tapAt; tapAt = null;
+  if(p && performance.now()-p.t <= 300 && (p.m||0) <= 6 && mmToggleAt(e.clientX, e.clientY)){
+    if(stroke){ stroke = null; clearTimeout(holdT); holdAt = null; send({type:"live", who:ME, st:{k:null}}); drawInk(); }
+    return;
+  }
   if(!p || !p.el || performance.now()-p.t > 300 || (p.m||0) > 6 || Math.hypot(e.clientX-p.x, e.clientY-p.y) > 6) return;   /* 움직인 거리 전체로 판단: 빈칸에 o를 쓰고 제자리로 와도 그림으로 남음 */
   if(stroke){ stroke = null; clearTimeout(holdT); holdAt = null; send({type:"live", who:ME, st:{k:null}}); drawInk(); }
   p.el.click();
 }, true);                                          /* 그리기 끝내기(endStroke)보다 먼저 */
+/* 암기펜: 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 켰을 때도, 껐을 때도). 같이 쓰기 상대에게도 맞춰짐 */
+function mmHit(x, y){
+  const r = ink.getBoundingClientRect(); if(!r.width) return null;
+  const q = [(x - r.left) / r.width * 1280, (y - r.top) / r.height * 720], arr = INK[skey()] || [];
+  for(let j=arr.length-1;j>=0;j--){ const st = arr[j]; if(st.t!=="mm") continue;
+    const p = st.pts; for(let i=1;i<p.length;i++) if(segDist(q[0], q[1], p[i-1], p[i]) <= st.w/2) return st; }
+  return null;
+}
+function mmSet(st, op){ st.op = op; doneSig = ""; touched = true; drawInk(); }
+function mmToggleAt(x, y){ const st = mmHit(x, y); if(!st) return false; mmSet(st, !st.op); send({type:"mm", k:skey(), id:st.id, op:st.op}); return true; }
+document.addEventListener("click", e=>{
+  if(document.body.classList.contains("drawing") || !stage.contains(e.target)) return;
+  if(mmToggleAt(e.clientX, e.clientY)){ e.preventDefault(); e.stopPropagation(); }
+}, true);
 /* 지우개 크기 고리: 지우개를 쓸 때 커서 자리에 지워질 크기만큼 동그라미(획 지우개는 점선) */
 let ERING = null;
 ink.addEventListener("pointermove", e=>{
@@ -1110,6 +1131,7 @@ function apply(msg, from){
   else if(t==="live"){ LIVE[msg.who] = msg.st; }
   else if(t==="add"){ delete LIVE[msg.who]; const a = INK[msg.st.k] ||= []; if(!a.some(s=>s.id===msg.st.id)) a.push(msg.st); }
   else if(t==="del"){ const a = INK[msg.k]||[]; const j = a.findIndex(s=>s.id===msg.id); if(j>=0) a.splice(j,1); }
+  else if(t==="mm"){ const st = (INK[msg.k]||[]).find(s=>s.id===msg.id); if(st) mmSet(st, !!msg.op); }
   else if(t==="clear"){ INK[msg.k] = []; }
   else if(t==="go"){
     if(LOCK && msg.from!==LOCK){ if(LOCK===CID) send({type:"go", k:skey()}); }   /* 잠금 주인이 아니면 무시하고 내 위치로 되돌림 */
@@ -1247,7 +1269,7 @@ addEventListener("pagehide", ()=>{ if(peer) peer.destroy(); });
 /* ---------- 필기 PDF 저장 : 판서를 장마다 그림으로 얹고 인쇄(→ PDF로 저장) ---------- */
 let savedSig = "", prepared = false;
 const inkCount = () => Object.values(INK).reduce((s,a)=>s + a.length, 0);
-const inkSig = () => Object.entries(INK).map(([k,a])=>k + a.length + (a.length ? a[a.length-1].id : "")).join("|");
+const inkSig = () => Object.entries(INK).map(([k,a])=>k + a.length + (a.length ? a[a.length-1].id : "") + "o" + a.filter(s=>s.op).length).join("|");   /* 암기펜 열림도 저장되게 */
 const unsaved = () => inkCount() > 0 && inkSig() !== savedSig;
 function preparePrint(onlyInk){
   cleanupPrint();
@@ -1409,6 +1431,7 @@ addEventListener("keydown", e=>{
     if(k==="e"||k==="E"){ setTool(tool==="er" || tool==="se" ? drawBase : eraseMode); return; }
     if(k==="l"||k==="L"){ setTool(tool==="laser" ? drawBase : "laser"); return; }
     if(k==="s"||k==="S"){ setTool(tool==="se" ? drawBase : "se"); return; }
+    if(k==="m"||k==="M"){ setTool(tool==="mm" ? drawBase : "mm"); return; }
     if(k==="Delete"){ clearInk(); return; }
     if(k==="Escape"){ togglePen(false); return; }
   }
