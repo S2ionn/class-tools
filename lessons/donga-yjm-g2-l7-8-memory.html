@@ -765,7 +765,7 @@ const markTimers = {};
 function logMarks(r) {
   const ls = lineList(r), hard = new Set((store.hard || {})[r] || []), done = new Set((store.done || {})[r] || []);
   const msg = {type: "mark", range: rangeName(r), total: ls.length, done: ls.filter(x => done.has(x.id)).length,
-    hard: ls.filter(x => hard.has(x.id)).map(x => x.text)};
+    hard: ls.filter(x => hard.has(x.id)).map(x => x.text), doneList: ls.filter(x => done.has(x.id)).map(x => x.text)};
   clearTimeout(markTimers[r]);
   markTimers[r] = setTimeout(() => logSend(msg), 2500);
 }
