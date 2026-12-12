@@ -40,7 +40,10 @@ td.n{text-align:right}
 .ln.done .b button[data-m=done]{background:var(--doned);border-color:var(--doned);color:#fff}
 h3{font-size:16px;margin:18px 0 6px}
 h4{font-size:15px;color:var(--sub);margin:14px 0 2px}
-.ov{margin-bottom:10px}
+.ovw{overflow-x:auto;margin-bottom:10px}
+.ov{font-size:13px}
+.ov th,.ov td{padding:6px 5px;white-space:nowrap}
+.ov td.nm{white-space:normal;min-width:4em}
 .ov tr[data-n]{cursor:pointer}
 .ov tr.on td{background:var(--y)}
 .ov td.nm{font-weight:700}
@@ -147,10 +150,10 @@ function load() {
 function overview() {
   const ps = people();
   if (!ps.length) return `<div class="empty">아직 학생 기록이 없습니다.</div>`;
-  return `<table class="ov"><tr><th>이름</th><th>마지막 접속</th><th>오늘 할 것</th><th>7과 대화문</th><th>7과 본문</th><th>8과 본문</th></tr>${ps.map(n => {
+  return `<div class="ovw"><table class="ov"><tr><th>이름</th><th>접속</th><th>오늘</th><th>7과 대화</th><th>7과 본문</th><th>8과 본문</th></tr>${ps.map(n => {
     const s = A.students[n] || {}, t = todayStatus(n);
     return `<tr data-n="${esc(n)}" class="${n === who ? "on" : ""}"><td class="nm">${esc(n)}</td><td>${s.last ? fmt(s.last) : "없음"}</td><td class="${t.n && t.d >= t.n ? "full" : ""}">${t.n ? `${t.d}/${t.n}` : ""}</td><td class="n">${markCount(n, "d7")}</td><td class="n">${markCount(n, "r7")}</td><td class="n">${markCount(n, "r8")}</td></tr>`;
-  }).join("")}</table>`;
+  }).join("")}</table></div>`;
 }
 function trend(name) {
   const rows = A.scores.filter(x => x[1] === name);
