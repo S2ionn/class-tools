@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>암기 게임 선생님</title>
+<style>
+@font-face{font-family:Hy;font-weight:400;src:url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Regular.woff2) format("woff2")}
+@font-face{font-family:Hy;font-weight:700;src:url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2) format("woff2")}
+:root{--ink:#3d3540;--sub:#7a6f7d;--bg:#fffaf2;--line:#eadfce;--y:#fff3c4;--hard:#fdeaea;--hardd:#c0505a;--done:#eaf7ef;--doned:#3f8f62;--dark:#b07a2a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:Hy,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.app{max-width:820px;margin:0 auto;padding:14px 16px 60px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:18px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.stu button,.rg button{padding:7px 14px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:700}
+.stu button.on,.rg button.on{background:var(--y);border-color:var(--dark)}
+.stu small{font-weight:400;color:var(--sub);margin-left:4px}
+.info{color:var(--sub);font-size:14px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+th{background:#fff;font-weight:700}
+td.n{text-align:right}
+.games label{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.games label.on{background:var(--y);border-color:var(--dark)}
+.games input{margin:0}
+.cnt{font-size:14px;color:var(--sub);margin:4px 0 8px}
+.ln{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.ln.hard{background:var(--hard)}
+.ln.done{background:var(--done)}
+.ln .t{font-weight:700}
+.ln .sp{color:var(--sub);font-weight:400;margin-right:4px}
+.ln .b{display:flex;gap:4px}
+.ln .b button{padding:4px 8px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;white-space:nowrap}
+.ln.hard .b button[data-m=hard]{background:var(--hardd);border-color:var(--hardd);color:#fff}
+.ln.done .b button[data-m=done]{background:var(--doned);border-color:var(--doned);color:#fff}
+h3{font-size:15px;color:var(--sub);margin:14px 0 2px}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:10px 0;margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.save{padding:10px 22px;border:0;background:var(--dark);color:#fff;border-radius:10px;font-weight:700}
+.reset{padding:10px 14px;border:2px solid var(--hardd);background:#fff;color:var(--hardd);border-radius:10px;font-weight:700}
+.msg{font-size:14px;color:var(--sub)}
+.empty{color:var(--sub);padding:8px 0}
+</style>
+</head>
+<body>
+<div class="app" id="app"><h1>암기 게임 선생님</h1><div class="empty" id="ld">불러오는 중</div></div>
+<script>
+const T = {"d7":[{"name":"A-1","lines":[{"id":"0-0","sp":"B","text":"We can do face painting or play VR games. Which do you like more?"},{"id":"0-1","sp":"G","text":"I like face painting more. What about you?"},{"id":"0-2","sp":"B","text":"I want to play VR games. I don’t want to wash my face again."},{"id":"0-3","sp":"G","text":"Playing VR games is OK, too. Let’s go play VR games together."}]},{"name":"A-2","lines":[{"id":"1-0","sp":"B","text":"They have tteokbokki and gimbap here. Which of the two do you like better?"},{"id":"1-1","sp":"G","text":"I like tteokbokki much better. I like spicy food."},{"id":"1-2","sp":"B","text":"Then, let’s order tteokbokki. It looks delicious."},{"id":"1-3","sp":"G","text":"OK. I’m so hungry!"}]},{"name":"A-3","lines":[{"id":"2-0","sp":"G","text":"Let’s get a souvenir."},{"id":"2-1","sp":"B","text":"Which do you like better, the T-shirt or the cap?"},{"id":"2-2","sp":"G","text":"I like the T-shirt better."},{"id":"2-3","sp":"B","text":"Why?"},{"id":"2-4","sp":"G","text":"There is a nice picture of the festival on it."}]},{"name":"A-4","lines":[{"id":"3-0","sp":"G","text":"Look! There are lots of pretty flowers here."},{"id":"3-1","sp":"B","text":"Which do you like more, the red flowers or the yellow flowers?"},{"id":"3-2","sp":"G","text":"I like the yellow flowers more."},{"id":"3-3","sp":"B","text":"Why do you like them more?"},{"id":"3-4","sp":"G","text":"Well, yellow is my favorite color."}]},{"name":"C","lines":[{"id":"4-0","sp":"G","text":"Hi, Jihan. What a surprise!"},{"id":"4-1","sp":"B","text":"Hey, Emma. Are you here to see the fireworks, too?"},{"id":"4-2","sp":"G","text":"Yes. I hear China, Italy, and the USA are participating this year."},{"id":"4-3","sp":"B","text":"Don’t forget Korea."},{"id":"4-4","sp":"G","text":"Of course, Korea, too. So, the fireworks start at 7 p.m. Right?"},{"id":"4-5","sp":"B","text":"Yeah. Let’s do something together until then."},{"id":"4-6","sp":"G","text":"I guess we can ride bikes or go for a boat ride. Which do you like more?"},{"id":"4-7","sp":"B","text":"Going for a boat ride. I think it’ll be more fun."},{"id":"4-8","sp":"G","text":"Then, let’s go for a boat ride."}]},{"name":"Listen Up","lines":[{"id":"5-0","sp":"M","text":"Welcome to the ABC World Food Festival! Every year, we invite great chefs from around the world. This year, we invited Mr. Kumar, a world-famous Indian chef. Do you like Indian food? Then, don’t miss his cooking class. You can also get his recipe book for free."}]},{"name":"Wrap Up 1","lines":[{"id":"6-0","sp":"B","text":"Let’s go to the movies this weekend."},{"id":"6-1","sp":"G","text":"I’m sorry, but I can’t. I have an exam on Monday."},{"id":"6-2","sp":"B","text":"So, you’re going to be in the library all weekend?"},{"id":"6-3","sp":"G","text":"No. I’ll be home. I like studying at home more than at the library."}]},{"name":"Wrap Up 2","lines":[{"id":"7-0","sp":"B","text":"I’m looking for a gift for my grandmother."},{"id":"7-1","sp":"W","text":"How about this bag?"},{"id":"7-2","sp":"B","text":"It’s too big. I think it’ll be heavy, too."},{"id":"7-3","sp":"W","text":"Not at all. It’s big but very light. It’s perfect for older women."},{"id":"7-4","sp":"B","text":"Really? Then, I’ll take it."}]},{"name":"Wrap Up 3","lines":[{"id":"8-0","sp":"B","text":"Alice, I’m hungry. Let’s have lunch."},{"id":"8-1","sp":"G","text":"OK. Let’s order pizza or pasta."},{"id":"8-2","sp":"B","text":"Which do you like more?"}]}],"r7":[{"name":"Fallas Festival in Valencia, Spain","lines":[{"id":"0-0-0","sp":"","text":"People in Valencia celebrate the coming of spring with the Fallas festival."},{"id":"0-0-1","sp":"","text":"This festival takes place from March 15 to 19."},{"id":"0-0-2","sp":"","text":"During the festival, people enjoy parades and fireworks."},{"id":"0-1-0","sp":"","text":"The stars of the festival are fallas, giant wooden statues."},{"id":"0-1-1","sp":"","text":"You can find hundreds of them all over the city."},{"id":"0-2-0","sp":"","text":"Surprisingly, the fallas are burned on the last day of the festival."},{"id":"0-2-1","sp":"","text":"Burning them symbolizes saying goodbye to old things and hello to a new start."}]},{"name":"Midsummer Festival in Sweden","lines":[{"id":"1-0-0","sp":"","text":"Winter in Sweden is long and dark, so the people there especially welcome summer."},{"id":"1-0-1","sp":"","text":"To celebrate the longest day of the year, they have a special festival."},{"id":"1-0-2","sp":"","text":"They call it the Midsummer festival."},{"id":"1-1-0","sp":"","text":"The festival starts on the Friday evening between June 19 and 25 and ends on the Sunday."},{"id":"1-1-1","sp":"","text":"During the festival, people decorate a tall pole with flowers and green leaves and enjoy traditional dances around it."},{"id":"1-2-0","sp":"","text":"Because the sun hardly sets at this time of year in Sweden, people can enjoy the festival all night long."}]},{"name":"Day of the Dead Festival in Mexico","lines":[{"id":"2-0-0","sp":"","text":"Many Mexicans believe that once a year dead people come back home to meet their family and friends."},{"id":"2-0-1","sp":"","text":"They call this day the Day of the Dead."},{"id":"2-1-0","sp":"","text":"To welcome dead people, Mexicans hold a festival on November 1 and 2."},{"id":"2-1-1","sp":"","text":"They believe it is important to remember dead people."},{"id":"2-2-0","sp":"","text":"So, people set up altars in their homes and have big parties in cemeteries."},{"id":"2-2-1","sp":"","text":"In some areas, people dress up like skeletons and hold big parades."}]},{"name":"Fur Rondy Festival in Alaska, USA","lines":[{"id":"3-0-0","sp":"","text":"At the end of February, people in Alaska hold the Fur Rondy festival, one of the biggest winter festivals in the world."},{"id":"3-0-1","sp":"","text":"During this festival, visitors can enjoy various winter sports and Alaskan traditional games."},{"id":"3-1-0","sp":"","text":"They can also enjoy many special events such as the Running of the Reindeer."},{"id":"3-1-1","sp":"","text":"People who participate in this race wear fun costumes and try to run faster than reindeer."},{"id":"3-2-0","sp":"","text":"Is it possible to do so?"},{"id":"3-2-1","sp":"","text":"Not really, but it doesn’t matter."},{"id":"3-2-2","sp":"","text":"Everyone is just having fun!"}]}],"r8":[{"name":"사무실과 출발","lines":[{"id":"0-0-0","sp":"","text":"Eckels walked into the office of Time Travel."},{"id":"0-0-1","sp":"","text":"The big sign on the wall said, “NAME ANY YEAR IN THE PAST. WE TAKE YOU THERE.”"},{"id":"0-0-2","sp":"","text":"There was a TV on the wall, and Mr. Keith, the new president, was on the news."},{"id":"0-1-0","sp":"","text":"“How can we help you?” said Mr. Parker, the founder of Time Travel."},{"id":"0-2-0","sp":"","text":"“I’ve always wanted to see a dinosaur."},{"id":"0-2-1","sp":"","text":"Is it possible?” asked Eckels."},{"id":"0-3-0","sp":"","text":"“Sure,” said Mr. Parker."},{"id":"0-3-1","sp":"","text":"“We can take you back to the jungle of 60 million years ago.”"},{"id":"0-4-0","sp":"","text":"“Great,” said Eckels."},{"id":"0-4-1","sp":"","text":"“Can you take me there now?”"},{"id":"0-5-0","sp":"","text":"“You’re lucky."},{"id":"0-5-1","sp":"","text":"There’s a time machine that leaves in 10 minutes,” said Mr. Parker."},{"id":"0-6-0","sp":"","text":"“This is Travis, your travel guide,” he continued."},{"id":"0-6-1","sp":"","text":"“To stay safe, you must follow his instructions.”"},{"id":"0-7-0","sp":"","text":"Inside the time machine, there were two other travelers."},{"id":"0-7-1","sp":"","text":"Eckels sat down and closed his eyes."},{"id":"0-7-2","sp":"","text":"He felt the machine moving under his feet."},{"id":"0-7-3","sp":"","text":"After only a few minutes, the machine stopped."},{"id":"0-8-0","sp":"","text":"“We’ve just arrived in the jungle of 60 million years ago,” Travis explained."},{"id":"0-8-1","sp":"","text":"“Do you see the path over there?"},{"id":"0-8-2","sp":"","text":"You must not leave it at any time."},{"id":"0-8-3","sp":"","text":"Do not touch anything."},{"id":"0-8-4","sp":"","text":"You might kill something by accident."},{"id":"0-8-5","sp":"","text":"A little change here can cause something unthinkable in the future.”"}]},{"name":"정글과 티라노사우루스","lines":[{"id":"1-0-0","sp":"","text":"Slowly, everyone got out of the time machine."},{"id":"1-0-1","sp":"","text":"The jungle was covered in fog."},{"id":"1-0-2","sp":"","text":"It was very quiet."},{"id":"1-1-0","sp":"","text":"“I’m so excited,” said Eckels."},{"id":"1-2-0","sp":"","text":"“Be careful."},{"id":"1-2-1","sp":"","text":"Some of the dinosaurs are hungry,” said Travis."},{"id":"1-2-2","sp":"","text":"“Just stay calm."},{"id":"1-2-3","sp":"","text":"I don’t want you to do anything foolish.”"},{"id":"1-3-0","sp":"","text":"“Don’t worry."},{"id":"1-3-1","sp":"","text":"I’m not a fool,” said Eckels."},{"id":"1-4-0","sp":"","text":"They all began to walk on the path."},{"id":"1-5-0","sp":"","text":"After some time, Travis whispered, “Look over there. There is a T. rex.”"},{"id":"1-6-0","sp":"","text":"One hundred meters away, a T. rex slowly appeared."},{"id":"1-7-0","sp":"","text":"“It,” whispered Eckels."},{"id":"1-7-1","sp":"","text":"“It ...”"},{"id":"1-8-0","sp":"","text":"“Sh!”"},{"id":"1-9-0","sp":"","text":"“It ... is huge."},{"id":"1-9-1","sp":"","text":"I’ve never seen such a huge thing."},{"id":"1-9-2","sp":"","text":"I’m so scared,” said Eckels."},{"id":"1-10-0","sp":"","text":"“Sh ... quiet!” Travis said angrily."},{"id":"1-10-1","sp":"","text":"“You don’t want it to see you.”"},{"id":"1-11-0","sp":"","text":"“I can’t breathe,” said Eckels."},{"id":"1-11-1","sp":"","text":"“Get me out of here!”"},{"id":"1-12-0","sp":"","text":"“Don’t panic, Eckels,” said Travis."},{"id":"1-12-1","sp":"","text":"“Turn around, and walk quietly back to the machine.”"},{"id":"1-13-0","sp":"","text":"Eckels turned around and started to run."},{"id":"1-13-1","sp":"","text":"He was so terrified that he left the path by accident."},{"id":"1-14-0","sp":"","text":"“Eckels!” shouted Travis."},{"id":"1-14-1","sp":"","text":"“Don’t leave the path!”"},{"id":"1-15-0","sp":"","text":"The T. rex heard Travis and turned its head toward him and the other travelers."},{"id":"1-15-1","sp":"","text":"There was a moment of silence."},{"id":"1-15-2","sp":"","text":"Then, it suddenly started to run toward them with a loud roar."},{"id":"1-16-0","sp":"","text":"“Run, everybody!"},{"id":"1-16-1","sp":"","text":"Run!” shouted Travis."}]},{"name":"귀환과 나비","lines":[{"id":"2-0-0","sp":"","text":"Travis and the other travelers returned safely to the machine and found Eckels inside."},{"id":"2-1-0","sp":"","text":"“You put all of us in danger,” said Travis to Eckels in an angry voice."},{"id":"2-1-1","sp":"","text":"“You left the path.”"},{"id":"2-2-0","sp":"","text":"“I’m sorry, but I didn’t kill anything,” said Eckels."},{"id":"2-2-1","sp":"","text":"“There’s only a little mud on my shoes.”"},{"id":"2-3-0","sp":"","text":"Travis stared at Eckels for a long time without saying anything."},{"id":"2-4-0","sp":"","text":"“Let’s go home,” said Travis finally."},{"id":"2-5-0","sp":"","text":"The machine stopped."},{"id":"2-5-1","sp":"","text":"They all returned to the present safely."},{"id":"2-6-0","sp":"","text":"“Is everything okay here?” asked Travis."},{"id":"2-7-0","sp":"","text":"“Fine."},{"id":"2-7-1","sp":"","text":"Welcome home!” said Mr. Parker."},{"id":"2-8-0","sp":"","text":"Eckels looked around the room carefully."},{"id":"2-8-1","sp":"","text":"Everything looked the same, except the big sign on the wall."},{"id":"2-8-2","sp":"","text":"The sign now said, “NAIM ANY YEER EN THE PAST. WEE TAEK YU THAIR.” Eckels was confused."},{"id":"2-9-0","sp":"","text":"Then, he saw the TV."},{"id":"2-9-1","sp":"","text":"The new president was on the news, but it was not Mr. Keith."},{"id":"2-9-2","sp":"","text":"“What’s going on?”"},{"id":"2-9-3","sp":"","text":"He got more confused."},{"id":"2-10-0","sp":"","text":"He sat down and looked closely at the mud on his shoes."},{"id":"2-11-0","sp":"","text":"“No, it can’t be,” said Eckels."},{"id":"2-11-1","sp":"","text":"“It’s all because of this little thing?”"},{"id":"2-11-2","sp":"","text":"He was shocked."},{"id":"2-11-3","sp":"","text":"In the mud on his right shoe, he found a small dead butterfly."}]}],"games":{"d7":["전체 읽기","단어 플래시카드","단어 4지선다","빈칸 채우기","빈칸 쓰기","문장 배열","내용 일치(영어)","내용 일치(한국어)","문장 해석","대화 순서","어려운 문장 빈칸","어려운 문장 배열"],"r7":["전체 읽기","단어 플래시카드","단어 4지선다","빈칸 채우기","빈칸 쓰기","문장 배열","내용 일치(영어)","내용 일치(한국어)","문장 해석","문장 순서","어려운 문장 빈칸","어려운 문장 배열"],"r8":["전체 읽기","단어 플래시카드","단어 4지선다","빈칸 채우기","빈칸 쓰기","문장 배열","내용 일치(영어)","내용 일치(한국어)","문장 해석","누가 말했나","어려운 문장 빈칸","어려운 문장 배열"]}};
+const URL0 = "https://script.google.com/macros/s/AKfycbwZDCY8FkvwTXYtJBHh8XUamJQgGDWDuz-sUB5ZC-iGECAYnT1xR749SgXVWoYGcQrX/exec";
+const KEY = (location.hash.match(/k=([\w-]+)/) || [])[1] || "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”".,!?…]/g, "").replace(/\s+/g, " ").trim();
+const RN = {d7: "7과 대화문", r7: "7과 본문", r8: "8과 본문"};
+const fmt = ms => { const d = new Date(ms); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` };
+let A = null, who = "", rg = "r7", cur = null, dirty = false;
+
+function lines(r) { return T[r].flatMap(s => s.lines) }
+function idsOf(r, cell) {
+  const s = norm(cell);
+  if (s === "전부") return lines(r).map(x => x.id);
+  if (!s || s === "없음") return [];
+  const ls = lines(r).map(x => Object.assign({n: norm(x.text)}, x)), out = new Set();
+  String(cell).split(/\n+/).map(norm).filter(x => x.length >= 4).forEach(q => {
+    const hit = ls.find(x => x.n === q) || ls.find(x => x.n.includes(q) || q.includes(x.n));
+    if (hit) out.add(hit.id);
+  });
+  return [...out];
+}
+// 학생이 보낸 표시와 선생님이 정한 설정 중 나중 것
+function stateFor(name, r) {
+  const m = A.marks.find(x => x[1] === name && x[2] === RN[r]);
+  const s = A.sets.find(x => x[0] === name && x[1] === RN[r]);
+  const mt = m ? +m[0] : 0, stt = s && typeof s[6] === "number" ? s[6] : 0;
+  let hard = [], done = [];
+  if (s && stt >= mt) { hard = idsOf(r, s[2]); done = idsOf(r, s[3]) }
+  else if (m) { hard = idsOf(r, m[6]); done = m[7] ? idsOf(r, m[7]) : [] }
+  const today = s ? String(s[5] || "").split(/[,，\n]+/).map(x => x.trim()).filter(Boolean) : [];
+  return {hard: new Set(hard), done: new Set(done), today: new Set(today), fromStudent: m && !(s && stt >= mt), doneCount: m ? m[3] : null};
+}
+function load() {
+  if (!KEY) { $("#ld").textContent = "열쇠가 들어간 주소로 열어 주세요."; return }
+  fetch(`${URL0}?admin=${encodeURIComponent(KEY)}`).then(r => r.json()).then(j => {
+    if (j.error) { $("#ld").textContent = "열쇠가 맞지 않습니다."; return }
+    A = j;
+    if (!who) who = A.names[0] || "전체";
+    render();
+  }).catch(() => { $("#ld").textContent = "불러오지 못했습니다." });
+}
+function render() {
+  const names = A.names;
+  cur = stateFor(who, rg); dirty = false;
+  const st = A.students[who] || {};
+  const sc = (A.scores || []).filter(x => x[1] === who).slice(-12).reverse();
+  const games = T.games[rg];
+  const secs = T[rg];
+  $("#app").innerHTML = `<h1>암기 게임 선생님</h1>
+  <div class="row stu">${[...names, "전체"].map(n => `<button data-n="${esc(n)}" class="${n === who ? "on" : ""}">${n === "전체" ? "전체 학생" : esc(n)}${A.students[n] ? `<small>${fmt(A.students[n].last)}</small>` : ""}</button>`).join("")}</div>
+  ${who === "전체" ? `<div class="info">여기서 고른 오늘 할 놀이는 모든 학생에게 보입니다.</div>` : `<div class="info">${st.n ? `접속 ${st.n}번, 마지막 ${fmt(st.last)}` : "아직 접속 기록이 없습니다."}</div>`}
+  ${who === "전체" ? "" : `<h2>최근 점수</h2>${sc.length ? `<table><tr><th>시간</th><th>범위</th><th>놀이</th><th>점수</th><th>힌트</th></tr>${sc.map(x => `<tr><td>${fmt(x[0])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td class="n">${esc(x[4])}</td><td class="n">${esc(x[7])}</td></tr>`).join("")}</table>` : `<div class="empty">아직 없습니다.</div>`}`}
+  <h2>범위</h2>
+  <div class="row rg">${["d7", "r7", "r8"].map(r => `<button data-r="${r}" class="${r === rg ? "on" : ""}">${RN[r]}</button>`).join("")}</div>
+  <h2>오늘 할 놀이</h2>
+  <div class="row games">${games.map(g => `<label class="${cur.today.has(g) ? "on" : ""}"><input type="checkbox" value="${esc(g)}" ${cur.today.has(g) ? "checked" : ""}>${esc(g)}</label>`).join("")}</div>
+  ${who === "전체" ? "" : `<h2>문장 표시</h2><div class="cnt" id="cnt"></div>
+  ${secs.map(s => `<h3>${esc(s.name)}</h3>${s.lines.map(l => `<div class="ln ${cur.hard.has(l.id) ? "hard" : ""} ${cur.done.has(l.id) ? "done" : ""}" data-id="${l.id}"><div class="t">${l.sp ? `<span class="sp">${esc(l.sp)}</span>` : ""}${esc(l.text)}</div><div class="b"><button data-m="hard">어려워요</button><button data-m="done">외웠어요</button></div></div>`).join("")}`).join("")}`}
+  <div class="bar"><button class="save" id="sv">저장</button>${who === "전체" ? "" : `<button class="reset" id="rs">${RN[rg]} 기록 지우기</button>`}<span class="msg" id="msg"></span></div>`;
+  const cnt = () => { if ($("#cnt")) $("#cnt").textContent = `어려운 문장 ${cur.hard.size}개, 외운 문장 ${cur.done.size}개 / 전체 ${lines(rg).length}개` };
+  cnt();
+  const leave = f => () => { if (dirty && !confirm("저장하지 않은 내용이 있습니다. 넘어갈까요?")) return; f() };
+  document.querySelectorAll(".stu [data-n]").forEach(b => b.onclick = leave(() => { who = b.dataset.n; render() }));
+  document.querySelectorAll(".rg [data-r]").forEach(b => b.onclick = leave(() => { rg = b.dataset.r; render() }));
+  document.querySelectorAll(".games input").forEach(c => c.onchange = () => { c.checked ? cur.today.add(c.value) : cur.today.delete(c.value); c.parentNode.classList.toggle("on", c.checked); dirty = true; $("#msg").textContent = "" });
+  document.querySelectorAll(".ln .b button").forEach(b => b.onclick = () => {
+    const ln = b.closest(".ln"), id = ln.dataset.id, m = b.dataset.m, o = m === "hard" ? "done" : "hard";
+    if (cur[m].has(id)) { cur[m].delete(id); ln.classList.remove(m) }
+    else { cur[m].add(id); cur[o].delete(id); ln.classList.add(m); ln.classList.remove(o) }
+    dirty = true; cnt(); $("#msg").textContent = "";
+  });
+  $("#sv").onclick = () => send(false);
+  if ($("#rs")) $("#rs").onclick = () => { if (confirm(`${who} 학생의 ${RN[rg]} 점수, 틀린 문장, 문장 표시를 지울까요?`)) send(true) };
+}
+function send(reset) {
+  const txt = set => lines(rg).filter(x => set.has(x.id)).map(x => x.text).join("\n");
+  const all = lines(rg).length;
+  const body = {type: "set", key: KEY, name: who, range: RN[rg], reset,
+    hard: who === "전체" ? "" : reset ? "없음" : (cur.hard.size ? txt(cur.hard) : "없음"),
+    done: who === "전체" ? "" : reset ? "없음" : (cur.done.size === all ? "전부" : cur.done.size ? txt(cur.done) : "없음"),
+    today: [...cur.today].join(", ")};
+  $("#msg").textContent = "저장하는 중";
+  fetch(URL0, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)})
+    .then(() => fetch(`${URL0}?admin=${encodeURIComponent(KEY)}`)).then(r => r.json()).then(j => {
+      A = j; render(); $("#msg").textContent = reset ? "지웠습니다. 학생이 게임을 다시 열면 반영됩니다." : "저장했습니다. 학생이 게임을 다시 열면 반영됩니다.";
+    }).catch(() => { $("#msg").textContent = "저장하지 못했습니다." });
+}
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = "" } });
+load();
+</script>
+</body>
+</html>
