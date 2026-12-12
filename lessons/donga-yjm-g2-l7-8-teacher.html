@@ -82,9 +82,10 @@ function stateFor(name, r) {
   const today = s ? String(s[5] || "").split(/[,，\n]+/).map(x => x.trim()).filter(Boolean) : [];
   return {hard: new Set(hard), done: new Set(done), today: new Set(today), fromStudent: m && !(s && stt >= mt), doneCount: m ? m[3] : null};
 }
+const getJ = () => { const c = new AbortController(); setTimeout(() => c.abort(), 25000); return fetch(`${URL0}?admin=${encodeURIComponent(KEY)}&r=${Date.now()}`, {credentials: "omit", cache: "no-store", signal: c.signal}).then(r => r.json()) };
 function load() {
   if (!KEY) { $("#ld").textContent = "열쇠가 들어간 주소로 열어 주세요."; return }
-  fetch(`${URL0}?admin=${encodeURIComponent(KEY)}`).then(r => r.json()).then(j => {
+  getJ().then(j => {
     if (j.error) { $("#ld").textContent = "열쇠가 맞지 않습니다."; return }
     A = j;
     if (!who) who = A.names[0] || "전체";
@@ -132,8 +133,8 @@ function send(reset) {
     done: who === "전체" ? "" : reset ? "없음" : (cur.done.size === all ? "전부" : cur.done.size ? txt(cur.done) : "없음"),
     today: [...cur.today].join(", ")};
   $("#msg").textContent = "저장하는 중";
-  fetch(URL0, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)})
-    .then(() => fetch(`${URL0}?admin=${encodeURIComponent(KEY)}`)).then(r => r.json()).then(j => {
+  fetch(URL0, {method: "POST", mode: "no-cors", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)})
+    .then(() => getJ()).then(j => {
       A = j; render(); $("#msg").textContent = reset ? "지웠습니다. 학생이 게임을 다시 열면 반영됩니다." : "저장했습니다. 학생이 게임을 다시 열면 반영됩니다.";
     }).catch(() => { $("#msg").textContent = "저장하지 못했습니다." });
 }
