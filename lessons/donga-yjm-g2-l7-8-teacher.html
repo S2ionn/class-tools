@@ -8,7 +8,7 @@
 <style>
 @font-face{font-family:Hy;font-weight:400;src:url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Regular.woff2) format("woff2")}
 @font-face{font-family:Hy;font-weight:700;src:url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2) format("woff2")}
-:root{--ink:#3d3540;--sub:#7a6f7d;--bg:#fffaf2;--line:#eadfce;--y:#fff3c4;--hard:#fdeaea;--hardd:#c0505a;--done:#eaf7ef;--doned:#3f8f62;--dark:#b07a2a}
+:root{--ink:#3d3540;--sub:#7a6f7d;--bg:#fffaf2;--line:#eadfce;--y:#fff3c4;--hard:#fff3cf;--hardd:#c99a1f;--red:#c0505a;--done:#eaf7ef;--doned:#3f8f62;--dark:#b07a2a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:Hy,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
@@ -36,12 +36,33 @@ td.n{text-align:right}
 .ln .sp{color:var(--sub);font-weight:400;margin-right:4px}
 .ln .b{display:flex;gap:4px}
 .ln .b button{padding:4px 8px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;white-space:nowrap}
-.ln.hard .b button[data-m=hard]{background:var(--hardd);border-color:var(--hardd);color:#fff}
+.ln.hard .b button[data-m=hard]{background:#f2c14e;border-color:var(--hardd);color:#4a3300;font-weight:700}
 .ln.done .b button[data-m=done]{background:var(--doned);border-color:var(--doned);color:#fff}
-h3{font-size:15px;color:var(--sub);margin:14px 0 2px}
+h3{font-size:16px;margin:18px 0 6px}
+h4{font-size:15px;color:var(--sub);margin:14px 0 2px}
+.ov{margin-bottom:10px}
+.ov tr[data-n]{cursor:pointer}
+.ov tr.on td{background:var(--y)}
+.ov td.nm{font-weight:700}
+.ov td.full{color:var(--doned);font-weight:700}
+td.sc{letter-spacing:.5px}
+tr.quit td{color:var(--red)}
+.dt input{font:inherit;padding:5px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px}
+.rs{display:grid;gap:4px}
+.rsr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.rsr.off span{color:var(--sub);text-decoration:line-through}
+.rsr button,.add button{padding:5px 12px;border:2px solid var(--line);background:#fff;border-radius:8px}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1;font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:8px}
+.ln .b button{min-height:34px}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:10px 0;margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .save{padding:10px 22px;border:0;background:var(--dark);color:#fff;border-radius:10px;font-weight:700}
-.reset{padding:10px 14px;border:2px solid var(--hardd);background:#fff;color:var(--hardd);border-radius:10px;font-weight:700}
+.reset{padding:9px 14px;border:2px solid var(--red);background:#fff;color:var(--red);border-radius:10px;font-weight:700}
+.save:disabled{background:#d9cbb4}
+.resetrow{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h4 .all{display:flex;gap:4px}
+h4 .all button{padding:4px 9px;border:2px solid var(--line);background:#fff;border-radius:8px;font-size:13px;color:var(--ink)}
 .msg{font-size:14px;color:var(--sub)}
 .empty{color:var(--sub);padding:8px 0}
 </style>
@@ -58,6 +79,9 @@ const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[�
 const RN = {d7: "7과 대화문", r7: "7과 본문", r8: "8과 본문"};
 const fmt = ms => { const d = new Date(ms); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` };
 let A = null, who = "", rg = "r7", cur = null, dirty = false;
+const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
+const dur = s => !s ? "" : s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`;
+const sq = s => { const v = String(s).replace(/[()\s]/g, ""); return /순서$/.test(v) ? "순서맞추기" : v };
 
 function lines(r) { return T[r].flatMap(s => s.lines) }
 function idsOf(r, cell) {
@@ -71,6 +95,12 @@ function idsOf(r, cell) {
   });
   return [...out];
 }
+// 오늘 할 놀이 칸: "2026-12-13: 빈칸 채우기, 문장 배열"
+function parseToday(v) {
+  const m = String(v || "").match(/^\s*(\d{4}-\d{2}-\d{2})\s*:\s*([\s\S]*)$/);
+  const list = (m ? m[2] : String(v || "")).split(/[,，\n]+/).map(x => x.trim()).filter(Boolean);
+  return {date: m ? m[1] : "", list};
+}
 // 학생이 보낸 표시와 선생님이 정한 설정 중 나중 것
 function stateFor(name, r) {
   const m = A.marks.find(x => x[1] === name && x[2] === RN[r]);
@@ -79,64 +109,138 @@ function stateFor(name, r) {
   let hard = [], done = [];
   if (s && stt >= mt) { hard = idsOf(r, s[2]); done = idsOf(r, s[3]) }
   else if (m) { hard = idsOf(r, m[6]); done = m[7] ? idsOf(r, m[7]) : [] }
-  const today = s ? String(s[5] || "").split(/[,，\n]+/).map(x => x.trim()).filter(Boolean) : [];
-  return {hard: new Set(hard), done: new Set(done), today: new Set(today), fromStudent: m && !(s && stt >= mt), doneCount: m ? m[3] : null};
+  const t = s ? parseToday(s[5]) : {date: "", list: []};
+  return {hard: new Set(hard), done: new Set(done), today: new Set(t.list), date: t.date || A.today};
+}
+const hidden = () => new Set(A.roster.filter(r => r[1]).map(r => r[0]));
+function people() {
+  const h = hidden(), out = [];
+  A.roster.forEach(r => { if (!r[1] && !out.includes(r[0])) out.push(r[0]) });
+  A.names.forEach(n => { if (!h.has(n) && !out.includes(n)) out.push(n) });
+  return out;
+}
+// 오늘 할 것: 오늘 날짜로 정한 놀이 중 끝낸 것
+function todayStatus(name) {
+  const tasks = [];
+  A.sets.filter(s => (s[0] === name || s[0] === "전체") && s[5]).forEach(s => {
+    const t = parseToday(s[5]); if (t.date && t.date !== A.today) return;
+    t.list.filter(g => sq(g) !== "전체읽기").forEach(g => tasks.push({r: s[1], g}));
+  });
+  const did = tasks.filter(t => A.scores.some(x => x[1] === name && x[2] === t.r && sq(x[3]) === sq(t.g) && x[10] !== "중단" && ymd(x[0]) === A.today));
+  return {n: tasks.length, d: did.length};
+}
+function markCount(name, r) {
+  const st = stateFor(name, r);
+  return `${st.done.size}/${lines(r).length}`;
 }
 const getJ = () => { const c = new AbortController(); setTimeout(() => c.abort(), 25000); return fetch(`${URL0}?admin=${encodeURIComponent(KEY)}&r=${Date.now()}`, {credentials: "omit", cache: "no-store", signal: c.signal}).then(r => r.json()) };
+const post = body => fetch(URL0, {method: "POST", mode: "no-cors", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({key: KEY}, body))});
 function load() {
   if (!KEY) { $("#ld").textContent = "열쇠가 들어간 주소로 열어 주세요."; return }
   getJ().then(j => {
     if (j.error) { $("#ld").textContent = "열쇠가 맞지 않습니다."; return }
-    A = j;
-    if (!who) who = A.names[0] || "전체";
+    A = j; A.roster = A.roster || []; A.today = A.today || ymd(Date.now());
+    if (!who || (who !== "전체" && !people().includes(who))) who = people()[0] || "전체";
     render();
   }).catch(() => { $("#ld").textContent = "불러오지 못했습니다." });
 }
+function overview() {
+  const ps = people();
+  if (!ps.length) return `<div class="empty">아직 학생 기록이 없습니다.</div>`;
+  return `<table class="ov"><tr><th>이름</th><th>마지막 접속</th><th>오늘 할 것</th><th>7과 대화문</th><th>7과 본문</th><th>8과 본문</th></tr>${ps.map(n => {
+    const s = A.students[n] || {}, t = todayStatus(n);
+    return `<tr data-n="${esc(n)}" class="${n === who ? "on" : ""}"><td class="nm">${esc(n)}</td><td>${s.last ? fmt(s.last) : "없음"}</td><td class="${t.n && t.d >= t.n ? "full" : ""}">${t.n ? `${t.d}/${t.n}` : ""}</td><td class="n">${markCount(n, "d7")}</td><td class="n">${markCount(n, "r7")}</td><td class="n">${markCount(n, "r8")}</td></tr>`;
+  }).join("")}</table>`;
+}
+function trend(name) {
+  const rows = A.scores.filter(x => x[1] === name);
+  if (!rows.length) return `<div class="empty">아직 없습니다.</div>`;
+  const g = {};
+  rows.forEach(x => { const k = `${x[2]}|${x[3]}`; (g[k] = g[k] || []).push(x) });
+  const keys = Object.keys(g).sort((a, b) => Math.max(...g[b].map(x => +x[0])) - Math.max(...g[a].map(x => +x[0])));
+  return `<table><tr><th>범위</th><th>놀이</th><th>횟수</th><th>최근 점수</th><th>평균 시간</th><th>중단</th></tr>${keys.map(k => {
+    const xs = g[k], fin = xs.filter(x => x[10] !== "중단"), q = xs.length - fin.length;
+    const secs = fin.map(x => +x[9]).filter(Boolean), avg = secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : 0;
+    return `<tr><td>${esc(xs[0][2])}</td><td>${esc(xs[0][3])}</td><td class="n">${fin.length}</td><td class="sc">${fin.slice(-5).map(x => esc(x[4])).join(" ")}</td><td class="n">${dur(avg)}</td><td class="n">${q || ""}</td></tr>`;
+  }).join("")}</table>`;
+}
+function rosterBox() {
+  const h = hidden(), all = [];
+  A.roster.forEach(r => { if (!all.includes(r[0])) all.push(r[0]) });
+  A.names.forEach(n => { if (!all.includes(n)) all.push(n) });
+  return `<div class="rs">${all.map(n => `<div class="rsr ${h.has(n) ? "off" : ""}"><span>${esc(n)}</span><button data-h="${esc(n)}">${h.has(n) ? "보이기" : "숨기기"}</button></div>`).join("")}</div>
+  <div class="add"><input id="nn" maxlength="20" autocomplete="off"><button id="na">추가</button></div>`;
+}
+function saveRoster(rows, msg) {
+  $("#rmsg").textContent = "저장하는 중";
+  post({type: "roster", rows}).then(() => getJ()).then(j => { A = j; A.roster = A.roster || []; render(); $("#rmsg").textContent = msg }).catch(() => { $("#rmsg").textContent = "저장하지 못했습니다." });
+}
+let snap = "";
+const sig = c => [[...c.hard].sort(), [...c.done].sort(), [...c.today].sort(), c.date].join("|");
 function render() {
-  const names = A.names;
-  cur = stateFor(who, rg); dirty = false;
+  cur = stateFor(who, rg); dirty = false; snap = sig(cur);
   const st = A.students[who] || {};
-  const sc = (A.scores || []).filter(x => x[1] === who).slice(-12).reverse();
+  const recent = A.scores.filter(x => x[1] === who).slice(-8).reverse();
   const games = T.games[rg];
   const secs = T[rg];
+  const y = window.scrollY;
   $("#app").innerHTML = `<h1>암기 게임 선생님</h1>
-  <div class="row stu">${[...names, "전체"].map(n => `<button data-n="${esc(n)}" class="${n === who ? "on" : ""}">${n === "전체" ? "전체 학생" : esc(n)}${A.students[n] ? `<small>${fmt(A.students[n].last)}</small>` : ""}</button>`).join("")}</div>
-  ${who === "전체" ? `<div class="info">여기서 고른 오늘 할 놀이는 모든 학생에게 보입니다.</div>` : `<div class="info">${st.n ? `접속 ${st.n}번, 마지막 ${fmt(st.last)}` : "아직 접속 기록이 없습니다."}</div>`}
-  ${who === "전체" ? "" : `<h2>최근 점수</h2>${sc.length ? `<table><tr><th>시간</th><th>범위</th><th>놀이</th><th>점수</th><th>힌트</th></tr>${sc.map(x => `<tr><td>${fmt(x[0])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td class="n">${esc(x[4])}</td><td class="n">${esc(x[7])}</td></tr>`).join("")}</table>` : `<div class="empty">아직 없습니다.</div>`}`}
-  <h2>범위</h2>
+  ${overview()}
+  <div class="row stu"><button data-n="전체" class="${who === "전체" ? "on" : ""}">전체 학생</button></div>
+  <h2>${who === "전체" ? "전체 학생" : esc(who)}</h2>
+  ${who === "전체" ? "" : `<div class="info">${st.n ? `접속 ${st.n}번, 마지막 ${fmt(st.last)}` : "아직 접속 기록이 없습니다."}</div>
+  <h3>놀이별 기록</h3>${trend(who)}
+  ${recent.length ? `<h3>최근 기록</h3><table><tr><th>시간</th><th>범위</th><th>놀이</th><th>점수</th><th>힌트</th><th>걸린 시간</th></tr>${recent.map(x => `<tr class="${x[10] === "중단" ? "quit" : ""}"><td>${fmt(x[0])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td class="n">${x[10] === "중단" ? `중단(${esc(x[6])}문제)` : esc(x[4])}</td><td class="n">${esc(x[7])}</td><td class="n">${dur(+x[9])}</td></tr>`).join("")}</table>` : ""}`}
+  <h3>범위</h3>
   <div class="row rg">${["d7", "r7", "r8"].map(r => `<button data-r="${r}" class="${r === rg ? "on" : ""}">${RN[r]}</button>`).join("")}</div>
-  <h2>오늘 할 놀이</h2>
+  <h3>할 놀이</h3>
+  <div class="row dt"><input type="date" id="dt" value="${esc(cur.date)}"></div>
   <div class="row games">${games.map(g => `<label class="${cur.today.has(g) ? "on" : ""}"><input type="checkbox" value="${esc(g)}" ${cur.today.has(g) ? "checked" : ""}>${esc(g)}</label>`).join("")}</div>
-  ${who === "전체" ? "" : `<h2>문장 표시</h2><div class="cnt" id="cnt"></div>
-  ${secs.map(s => `<h3>${esc(s.name)}</h3>${s.lines.map(l => `<div class="ln ${cur.hard.has(l.id) ? "hard" : ""} ${cur.done.has(l.id) ? "done" : ""}" data-id="${l.id}"><div class="t">${l.sp ? `<span class="sp">${esc(l.sp)}</span>` : ""}${esc(l.text)}</div><div class="b"><button data-m="hard">어려워요</button><button data-m="done">외웠어요</button></div></div>`).join("")}`).join("")}`}
-  <div class="bar"><button class="save" id="sv">저장</button>${who === "전체" ? "" : `<button class="reset" id="rs">${RN[rg]} 기록 지우기</button>`}<span class="msg" id="msg"></span></div>`;
-  const cnt = () => { if ($("#cnt")) $("#cnt").textContent = `어려운 문장 ${cur.hard.size}개, 외운 문장 ${cur.done.size}개 / 전체 ${lines(rg).length}개` };
+  ${who === "전체" ? "" : `<h3>문장 표시</h3><div class="cnt" id="cnt"></div>
+  ${secs.map((s, si) => `<h4><span>${esc(s.name)}</span><span class="all"><button data-a="done" data-s="${si}">모두 외웠어요</button><button data-a="clear" data-s="${si}">표시 지우기</button></span></h4>${s.lines.map(l => `<div class="ln ${cur.hard.has(l.id) ? "hard" : ""} ${cur.done.has(l.id) ? "done" : ""}" data-id="${l.id}"><div class="t">${l.sp ? `<span class="sp">${esc(l.sp)}</span>` : ""}${esc(l.text)}</div><div class="b"><button data-m="hard">어려워요</button><button data-m="done">외웠어요</button></div></div>`).join("")}`).join("")}`}
+  <div class="bar"><button class="save" id="sv" disabled>저장</button><span class="msg" id="msg"></span></div>
+  ${who === "전체" ? "" : `<div class="resetrow"><button class="reset" id="rs">${RN[rg]} 기록 지우기</button></div>`}
+  <h2>학생 명단</h2>${rosterBox()}<div class="msg" id="rmsg"></div>`;
+  window.scrollTo(0, y);
+  const cnt = () => { if ($("#cnt")) $("#cnt").textContent = `어려운 문장 ${cur.hard.size}개, 외운 문장 ${cur.done.size}개 / 전체 ${lines(rg).length}개`; dirty = sig(cur) !== snap; $("#sv").disabled = !dirty; $("#sv").textContent = dirty ? "저장" : "저장됨" };
   cnt();
   const leave = f => () => { if (dirty && !confirm("저장하지 않은 내용이 있습니다. 넘어갈까요?")) return; f() };
-  document.querySelectorAll(".stu [data-n]").forEach(b => b.onclick = leave(() => { who = b.dataset.n; render() }));
+  document.querySelectorAll(".ov tr[data-n], .stu [data-n]").forEach(b => b.onclick = leave(() => { who = b.dataset.n; render() }));
   document.querySelectorAll(".rg [data-r]").forEach(b => b.onclick = leave(() => { rg = b.dataset.r; render() }));
-  document.querySelectorAll(".games input").forEach(c => c.onchange = () => { c.checked ? cur.today.add(c.value) : cur.today.delete(c.value); c.parentNode.classList.toggle("on", c.checked); dirty = true; $("#msg").textContent = "" });
+  $("#dt").onchange = () => { cur.date = $("#dt").value; cnt(); $("#msg").textContent = "" };
+  document.querySelectorAll(".games input").forEach(c => c.onchange = () => { c.checked ? cur.today.add(c.value) : cur.today.delete(c.value); c.parentNode.classList.toggle("on", c.checked); cnt(); $("#msg").textContent = "" });
   document.querySelectorAll(".ln .b button").forEach(b => b.onclick = () => {
     const ln = b.closest(".ln"), id = ln.dataset.id, m = b.dataset.m, o = m === "hard" ? "done" : "hard";
     if (cur[m].has(id)) { cur[m].delete(id); ln.classList.remove(m) }
     else { cur[m].add(id); cur[o].delete(id); ln.classList.add(m); ln.classList.remove(o) }
-    dirty = true; cnt(); $("#msg").textContent = "";
+    cnt(); $("#msg").textContent = "";
+  });
+  document.querySelectorAll("h4 .all button").forEach(b => b.onclick = () => {
+    secs[+b.dataset.s].lines.forEach(l => {
+      const ln = document.querySelector(`.ln[data-id="${l.id}"]`);
+      cur.hard.delete(l.id); ln.classList.remove("hard");
+      if (b.dataset.a === "done") { cur.done.add(l.id); ln.classList.add("done") } else { cur.done.delete(l.id); ln.classList.remove("done") }
+    });
+    cnt(); $("#msg").textContent = "";
   });
   $("#sv").onclick = () => send(false);
   if ($("#rs")) $("#rs").onclick = () => { if (confirm(`${who} 학생의 ${RN[rg]} 점수, 틀린 문장, 문장 표시를 지울까요?`)) send(true) };
+  const rows = () => { const h = hidden(), all = []; A.roster.forEach(r => { if (!all.some(a => a[0] === r[0])) all.push([r[0], r[1]]) }); A.names.forEach(n => { if (!all.some(a => a[0] === n)) all.push([n, h.has(n)]) }); return all };
+  document.querySelectorAll(".rs [data-h]").forEach(b => b.onclick = () => { const n = b.dataset.h; saveRoster(rows().map(r => r[0] === n ? [r[0], !r[1]] : r), "바꿨습니다.") });
+  const addN = () => { const v = $("#nn").value.trim().slice(0, 20); if (!v) return; const rs = rows(); if (!rs.some(r => r[0] === v)) rs.push([v, false]); saveRoster(rs, "추가했습니다.") };
+  $("#na").onclick = addN; $("#nn").onkeydown = e => { if (e.key === "Enter") addN() };
 }
 function send(reset) {
   const txt = set => lines(rg).filter(x => set.has(x.id)).map(x => x.text).join("\n");
   const all = lines(rg).length;
-  const body = {type: "set", key: KEY, name: who, range: RN[rg], reset,
+  const body = {type: "set", name: who, range: RN[rg], reset,
     hard: who === "전체" ? "" : reset ? "없음" : (cur.hard.size ? txt(cur.hard) : "없음"),
     done: who === "전체" ? "" : reset ? "없음" : (cur.done.size === all ? "전부" : cur.done.size ? txt(cur.done) : "없음"),
-    today: [...cur.today].join(", ")};
+    today: cur.today.size ? `${cur.date || A.today}: ${[...cur.today].join(", ")}` : ""};
   $("#msg").textContent = "저장하는 중";
-  fetch(URL0, {method: "POST", mode: "no-cors", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)})
-    .then(() => getJ()).then(j => {
-      A = j; render(); $("#msg").textContent = reset ? "지웠습니다. 학생이 게임을 다시 열면 반영됩니다." : "저장했습니다. 학생이 게임을 다시 열면 반영됩니다.";
-    }).catch(() => { $("#msg").textContent = "저장하지 못했습니다." });
+  post(body).then(() => getJ()).then(j => {
+    A = j; A.roster = A.roster || []; render(); $("#msg").textContent = reset ? "지웠습니다. 학생이 게임을 다시 열면 반영됩니다." : "저장했습니다. 학생이 게임을 다시 열면 반영됩니다.";
+  }).catch(() => { $("#msg").textContent = "저장하지 못했습니다." });
 }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = "" } });
 load();
