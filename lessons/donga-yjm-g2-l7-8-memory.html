@@ -64,12 +64,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read.st .cl{font-weight:400}
 .read .rk{font-size:14px;color:var(--sub);margin-top:2px}
 .read.nok .rk{display:none}
-.rbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px}
+.rbtn .hintb{padding:9px 6px;font-size:14px}
 .read .rl{display:flex;gap:8px;align-items:flex-start;border-radius:10px;margin:0 -6px;padding:7px 6px}
 .read .rl .tx{flex:1;min-width:0}
 .read .rl .hm{flex:none;border:1.5px solid var(--main);background:#fff;color:var(--sub);border-radius:8px;padding:3px 7px;font-size:12px;margin-top:2px}
 .read .rl.hard{background:#fff3cf}
-.read .rl.hard .hm{background:#f2c14e;border-color:#f2c14e;color:#fff;font-weight:700}
+.read .rl.done{background:#e3f4ea}
+.read .rl.done .hm[data-m=done]{background:var(--mintd);border-color:var(--mintd);color:#fff;font-weight:700}
+.read .rl .mks{flex:none;display:flex;flex-direction:column;gap:4px}
+.read.nodone .rl.done{display:none}
+.read.nodone .rp:not(:has(.rl:not(.done))){display:none}
+.prog{position:relative;font-size:14px;color:var(--sub);background:var(--card);border-radius:10px;padding:6px 10px;margin:8px 0 4px;overflow:hidden}
+.prog b{color:var(--mintd)}
+.prog i{position:absolute;left:0;bottom:0;height:4px;background:var(--mintd)}
+.read .rl.hard .hm[data-m=hard]{background:#f2c14e;border-color:#f2c14e;color:#fff;font-weight:700}
 .read.only .rl:not(.hard){display:none}
 .read.only .rp:not(:has(.hard)),.read.only h3{display:none}
 .read.only .rp{background:none;padding:0}
@@ -89,6 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo .dq{font-weight:700;color:var(--dark);margin-right:2px}
 .demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
 .demo .do.ok{background:var(--mint);color:var(--mintd)}
+.games button.hardg{background:#fff3cf;color:#9a6b12}
 .games button.retry{background:var(--rosel);color:var(--rosed)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .top .back{border:0;background:var(--lite);color:var(--dark);border-radius:10px;padding:7px 12px;font-size:15px;font-weight:700}
@@ -279,6 +289,10 @@ function demoMore(k) {
   }
   return "";
 }
+function hardUnits(r) {
+  const ids = ((store.hard || {})[r]) || [];
+  return allUnits[r].filter(u => ids.some(id => r === "d7" ? u.id.startsWith(`d7-${id}-`) : u.id === `${r}-${id}`));
+}
 function subMenu(title, list) {
   const best = k => store.best[`${st.range}|all|${k}`];
   $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${title}</div><div></div></div>
@@ -305,20 +319,25 @@ function readAll() {
     return false;
   };
   const chunks = tk => tk.map((x, i) => (x[1] && cut(tk, i) ? `<span class="sl"> /</span>` : "") + (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
-  const hard = new Set((store.hard || {})[r] || []);
-  const line = (id, sp, tk, ko) => `<div class="rl ${hard.has(id) ? "hard" : ""}" data-id="${id}"><div class="tx"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div><button class="hm">어려워요</button></div>`;
+  const hard = new Set((store.hard || {})[r] || []), done = new Set((store.done || {})[r] || []);
+  const line = (id, sp, tk, ko) => `<div class="rl ${hard.has(id) ? "hard" : ""} ${done.has(id) ? "done" : ""}" data-id="${id}"><div class="tx"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div><span class="mks"><button class="hm" data-m="hard">어려워요</button><button class="hm" data-m="done">외웠어요</button></span></div>`;
   let body = "";
   if (r === "d7") body = D.d7.map((g, gi) => `<h3>${esc(g.name)}</h3>${g.lines.map((l, li) => line(`${gi}-${li}`, l.sp, l.tk, l.ko)).join("")}`).join("");
   else body = D[r].map((s, si) => `<h3>${esc(s.name)}${s.ko ? ` <small>${esc(s.ko)}</small>` : ""}</h3>${s.paras.map((p, pi) => `<div class="rp">${p.map((u, ui) => line(`${si}-${pi}-${ui}`, "", u.tk, u.ko)).join("")}</div>`).join("")}`).join("");
-  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><span class="rbtn"><button class="hintb" id="ho">어려운 문장만</button><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></span></div><div class="read" id="rd">${body}</div>`;
+  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><div></div></div><div class="rbtn"><button class="hintb" id="ho">어려운 문장만</button><button class="hintb" id="dn">외운 문장 빼기</button><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></div><div class="prog" id="pg"></div><div class="read" id="rd">${body}</div>`;
   $("#back").onclick = home;
   const hcount = () => { const n = $("#rd").querySelectorAll(".rl.hard").length; $("#ho").disabled = !n && !$("#rd").classList.contains("only"); };
+  const prog = () => { const all = $("#rd").querySelectorAll(".rl").length, n = $("#rd").querySelectorAll(".rl.done").length; $("#pg").innerHTML = `외운 문장 <b>${n}</b> / ${all}<i style="width:${n / all * 100}%"></i>` };
   $("#rd").querySelectorAll(".rl .hm").forEach(b => b.onclick = () => {
-    const rl = b.closest(".rl"), on = rl.classList.toggle("hard");
-    store.hard = store.hard || {};
-    const set = new Set(store.hard[r] || []); on ? set.add(rl.dataset.id) : set.delete(rl.dataset.id);
-    store.hard[r] = [...set]; save(); hcount();
+    const rl = b.closest(".rl"), m = b.dataset.m, other = m === "hard" ? "done" : "hard", id = rl.dataset.id;
+    const on = rl.classList.toggle(m);
+    store.hard = store.hard || {}; store.done = store.done || {};
+    const a = new Set(store[m][r] || []), o = new Set(store[other][r] || []);
+    if (on) { a.add(id); o.delete(id); rl.classList.remove(other) } else a.delete(id);
+    store[m][r] = [...a]; store[other][r] = [...o]; save(); hcount(); prog();
   });
+  $("#dn").onclick = () => { const h = $("#rd").classList.toggle("nodone"); $("#dn").textContent = h ? "외운 문장 보기" : "외운 문장 빼기" };
+  prog();
   $("#ho").onclick = () => { const h = $("#rd").classList.toggle("only"); $("#ho").textContent = h ? "전체 문장" : "어려운 문장만"; hcount(); window.scrollTo(0, 0) };
   hcount();
   $("#sv").onclick = () => { const h = $("#rd").classList.toggle("st"); $("#sv").textContent = h ? "구조 숨기기" : "구조 보기" };
@@ -347,24 +366,28 @@ function home() {
     ["order", orderName(st.range), ""],
   ];
   const wr = (store.wrong[st.range] || []).filter(id => byId[id]);
+  const hu = hardUnits(st.range);
   $("#app").innerHTML = `
     <h1>동아 윤정미 중2 7·8과</h1>
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
       return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small>${demo(k)}</button>` }).join("")}
+      ${hu.length ? `<button data-g="hards" class="hardg"><span>어려운 문장</span><small>${hu.length}문장</small></button>` : ""}
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
     </div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
   document.querySelectorAll(".chips [data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
-  document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll})[b.dataset.g] ? ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll})[b.dataset.g]() : start(b.dataset.g));
+  document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g] ? ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g]() : start(b.dataset.g));
 }
 
 // 게임 진행 공통
 let G = null;
 function start(kind) {
   let pool, total = 10;
-  if (kind === "retry") {
+  if (kind === "hardb" || kind === "harda") {
+    G = {kind: kind === "hardb" ? "blank1" : "arrange", items: shuffle(hardUnits(st.range))};
+  } else if (kind === "retry") {
     pool = shuffle((store.wrong[st.range] || []).filter(id => byId[id]).map(id => byId[id]));
     G = {kind: "arrange", retry: true, items: pool.slice(0, 10)};
   } else if (kind === "flash") {
