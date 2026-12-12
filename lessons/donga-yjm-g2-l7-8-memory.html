@@ -727,7 +727,7 @@ function finish() {
   logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length});
 }
 // 사용 기록 (구글 시트)
-const LOG_URL = "";
+const LOG_URL = "https://script.google.com/macros/s/AKfycbwZDCY8FkvwTXYtJBHh8XUamJQgGDWDuz-sUB5ZC-iGECAYnT1xR749SgXVWoYGcQrX/exec";
 const GAME_NAME = {flash: "단어 플래시카드", word: "단어 4지선다", blank1: "빈칸 채우기", blank3: "빈칸 쓰기", arrange: "문장 배열", tf: "내용 일치(영어)", tfk: "내용 일치(한국어)", trans: "문장 해석", order: "순서 맞추기", who: "누가 말했나", retry: "틀린 문장 다시", hardb: "어려운 문장 빈칸", harda: "어려운 문장 배열"};
 const rangeName = r => (RANGES.find(x => x.key === r) || {}).name || r;
 function logSend(o) {
