@@ -98,6 +98,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo .dq{font-weight:700;color:var(--dark);margin-right:2px}
 .demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
 .demo .do.ok{background:var(--mint);color:var(--mintd)}
+.nmb{border:0;background:var(--lite);color:var(--dark);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:700;vertical-align:middle;margin-left:6px}
+.namebox{display:grid;gap:10px;margin-top:30px}
+.namebox label{font-size:18px;font-weight:700}
 .games button.hardg{background:#fff3cf;color:#9a6b12}
 .games button.retry{background:var(--rosel);color:var(--rosed)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -334,7 +337,7 @@ function readAll() {
     store.hard = store.hard || {}; store.done = store.done || {};
     const a = new Set(store[m][r] || []), o = new Set(store[other][r] || []);
     if (on) { a.add(id); o.delete(id); rl.classList.remove(other) } else a.delete(id);
-    store[m][r] = [...a]; store[other][r] = [...o]; save(); hcount(); prog();
+    store[m][r] = [...a]; store[other][r] = [...o]; save(); hcount(); prog(); logMarks(r);
   });
   $("#dn").onclick = () => { const h = $("#rd").classList.toggle("nodone"); $("#dn").textContent = h ? "외운 문장 보기" : "외운 문장 빼기" };
   prog();
@@ -368,7 +371,7 @@ function home() {
   const wr = (store.wrong[st.range] || []).filter(id => byId[id]);
   const hu = hardUnits(st.range);
   $("#app").innerHTML = `
-    <h1>동아 윤정미 중2 7·8과</h1>
+    <h1>동아 윤정미 중2 7·8과${LOG_URL.startsWith("https://") && store.name ? ` <button class="nmb" id="nmb">${esc(store.name)}</button>` : ""}</h1>
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
@@ -377,6 +380,7 @@ function home() {
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
     </div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
+  if ($("#nmb")) $("#nmb").onclick = () => askName(home);
   document.querySelectorAll(".chips [data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
   document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g] ? ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g]() : start(b.dataset.g));
 }
@@ -719,8 +723,42 @@ function finish() {
     <div class="row2"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button></div>`;
   $("#hm").onclick = home;
   $("#ag").onclick = () => start(G.retry ? "retry" : G.key.split("|")[2]);
+  const gk = G.retry ? "retry" : G.key.split("|")[2];
+  logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length});
 }
-home();
+// 사용 기록 (구글 시트)
+const LOG_URL = "";
+const GAME_NAME = {flash: "단어 플래시카드", word: "단어 4지선다", blank1: "빈칸 채우기", blank3: "빈칸 쓰기", arrange: "문장 배열", tf: "내용 일치(영어)", tfk: "내용 일치(한국어)", trans: "문장 해석", order: "순서 맞추기", who: "누가 말했나", retry: "틀린 문장 다시", hardb: "어려운 문장 빈칸", harda: "어려운 문장 배열"};
+const rangeName = r => (RANGES.find(x => x.key === r) || {}).name || r;
+function logSend(o) {
+  if (!LOG_URL.startsWith("https://") || !store.name) return;
+  try {
+    fetch(LOG_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(Object.assign({name: store.name}, o))});
+  } catch (e) {}
+}
+let markTimer = null;
+function logMarks(r) {
+  const txt = el => { const c = el.cloneNode(true); c.querySelectorAll(".cl,.sl,.sp").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim() };
+  const rd = $("#rd"); if (!rd) return;
+  const msg = {type: "mark", range: rangeName(r), total: rd.querySelectorAll(".rl").length,
+    done: rd.querySelectorAll(".rl.done").length,
+    hard: [...rd.querySelectorAll(".rl.hard .tx .en")].map(txt)};
+  clearTimeout(markTimer);
+  markTimer = setTimeout(() => logSend(msg), 2500);
+}
+function askName(next) {
+  $("#app").innerHTML = `<h1>동아 윤정미 중2 7·8과</h1><div class="namebox"><label for="nm">이름</label><input id="nm" class="type" autocomplete="off" value="${esc(store.name || "")}"><button class="next" id="nmok">확인</button></div>`;
+  const go = () => { const v = $("#nm").value.trim(); if (!v) return; store.name = v.slice(0, 20); save(); next() };
+  $("#nmok").onclick = go; $("#nm").onkeydown = e => { if (e.key === "Enter") go() };
+  $("#nm").focus();
+}
+function boot() {
+  const visit = () => { if (!sessionStorage.getItem("visited")) { sessionStorage.setItem("visited", "1"); logSend({type: "visit"}) } };
+  if (LOG_URL.startsWith("https://") && !store.name) askName(() => { visit(); home() });
+  else { visit(); home() }
+}
+boot();
 </script>
 </body>
 </html>
