@@ -98,6 +98,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo .dq{font-weight:700;color:var(--dark);margin-right:2px}
 .demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
 .demo .do.ok{background:var(--mint);color:var(--mintd)}
+.today{margin:4px 0 14px;display:grid;gap:8px}
+.todayh{font-size:15px;font-weight:700;color:var(--dark)}
+.today button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:13px 16px;border:2px solid var(--dark);background:#fff;border-radius:12px;font-size:17px;font-weight:700}
+.today button.did{border-color:var(--lite);color:#888}
+.today button small{font-size:14px}
 .nmb{border:0;background:var(--lite);color:var(--dark);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:700;vertical-align:middle;margin-left:6px}
 .namebox{display:grid;gap:10px;margin-top:30px}
 .namebox label{font-size:18px;font-weight:700}
@@ -372,6 +377,7 @@ function home() {
   const hu = hardUnits(st.range);
   $("#app").innerHTML = `
     <h1>동아 윤정미 중2 7·8과${LOG_URL.startsWith("https://") && store.name ? ` <button class="nmb" id="nmb">${esc(store.name)}</button>` : ""}</h1>
+    ${todayHtml()}
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
@@ -381,6 +387,7 @@ function home() {
     </div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
   if ($("#nmb")) $("#nmb").onclick = () => askName(home);
+  bindToday();
   document.querySelectorAll(".chips [data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
   document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g] ? ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g]() : start(b.dataset.g));
 }
@@ -725,6 +732,7 @@ function finish() {
   $("#ag").onclick = () => start(G.retry ? "retry" : G.key.split("|")[2]);
   const gk = G.retry ? "retry" : G.key.split("|")[2];
   logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length});
+  store.todayDone = store.todayDone || {}; store.todayDone[`${st.range}|${gk}`] = dayStr(); save();
 }
 // 사용 기록 (구글 시트)
 const LOG_URL = "https://script.google.com/macros/s/AKfycbwZDCY8FkvwTXYtJBHh8XUamJQgGDWDuz-sUB5ZC-iGECAYnT1xR749SgXVWoYGcQrX/exec";
@@ -737,16 +745,6 @@ function logSend(o) {
       body: JSON.stringify(Object.assign({name: store.name}, o))});
   } catch (e) {}
 }
-let markTimer = null;
-function logMarks(r) {
-  const txt = el => { const c = el.cloneNode(true); c.querySelectorAll(".cl,.sl,.sp").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim() };
-  const rd = $("#rd"); if (!rd) return;
-  const msg = {type: "mark", range: rangeName(r), total: rd.querySelectorAll(".rl").length,
-    done: rd.querySelectorAll(".rl.done").length,
-    hard: [...rd.querySelectorAll(".rl.hard .tx .en")].map(txt)};
-  clearTimeout(markTimer);
-  markTimer = setTimeout(() => logSend(msg), 2500);
-}
 function askName(next) {
   $("#app").innerHTML = `<h1>동아 윤정미 중2 7·8과</h1><div class="namebox"><label for="nm">이름</label><input id="nm" class="type" autocomplete="off" value="${esc(store.name || "")}"><button class="next" id="nmok">확인</button></div>`;
   const go = () => { const v = $("#nm").value.trim(); if (!v) return; store.name = v.slice(0, 20); save(); next() };
@@ -754,9 +752,109 @@ function askName(next) {
   $("#nm").focus();
 }
 function boot() {
-  const visit = () => { if (!sessionStorage.getItem("visited")) { sessionStorage.setItem("visited", "1"); logSend({type: "visit"}) } };
+  const visit = () => { if (!sessionStorage.getItem("visited")) { sessionStorage.setItem("visited", "1"); logSend({type: "visit"}) } syncTeacher() };
   if (LOG_URL.startsWith("https://") && !store.name) askName(() => { visit(); home() });
   else { visit(); home() }
+}
+// 선생님 설정 (구글 시트에서 읽어 옴)
+function lineList(r) {
+  if (r === "d7") return D.d7.flatMap((g, gi) => g.lines.map((l, li) => ({id: `${gi}-${li}`, text: join(l.tk)})));
+  return D[r].flatMap((s, si) => s.paras.flatMap((p, pi) => p.map((u, ui) => ({id: `${si}-${pi}-${ui}`, text: join(u.tk)}))));
+}
+const markTimers = {};
+function logMarks(r) {
+  const ls = lineList(r), hard = new Set((store.hard || {})[r] || []), done = new Set((store.done || {})[r] || []);
+  const msg = {type: "mark", range: rangeName(r), total: ls.length, done: ls.filter(x => done.has(x.id)).length,
+    hard: ls.filter(x => hard.has(x.id)).map(x => x.text)};
+  clearTimeout(markTimers[r]);
+  markTimers[r] = setTimeout(() => logSend(msg), 2500);
+}
+const squash = s => norm(String(s)).replace(/[()\s]/g, "");
+function rangeKey(s) {
+  const q = squash(s);
+  if (!q) return "";
+  const hit = RANGES.find(x => squash(x.name) === q || x.key === q);
+  if (hit) return hit.key;
+  if (q.includes("대화")) return "d7";
+  if (q.includes("8")) return "r8";
+  if (q.includes("7")) return "r7";
+  return "";
+}
+function gameKey(s, r) {
+  const q = squash(s);
+  if (!q) return "";
+  const names = Object.assign({}, GAME_NAME, {read: "전체 읽기", order: orderName(r)});
+  for (const k in names) if (squash(names[k]) === q) return k;
+  const alias = {"플래시카드": "flash", "단어": "flash", "4지선다": "word", "단어4지선다": "word", "내용일치": "tf", "영어내용일치": "tf", "한국어내용일치": "tfk", "해석": "trans", "순서": "order", "대화순서": "order", "문장순서": "order", "누가말했나": "order", "어려운문장": "hardb", "본문읽기": "read", "읽기": "read"};
+  return alias[q] || "";
+}
+function matchLines(r, cell) {
+  const ls = lineList(r).map(x => Object.assign({n: norm(x.text)}, x));
+  const out = new Set();
+  String(cell).split(/\n+/).map(norm).filter(x => x.length >= 4).forEach(q => {
+    const hit = ls.find(x => x.n === q) || ls.find(x => x.n.includes(q) || q.includes(x.n));
+    if (hit) out.add(hit.id);
+  });
+  return [...out];
+}
+function applyTeacher(rows) {
+  let changed = false;
+  store.applied = store.applied || {}; store.hard = store.hard || {}; store.done = store.done || {};
+  const today = [];
+  rows.forEach(row => {
+    const r = rangeKey(row.range);
+    const tag = `${row.name}|${row.range}`;
+    if (row.stamp && store.applied[tag] !== row.stamp) {
+      store.applied[tag] = row.stamp;
+      const rs = r ? [r] : RANGES.map(x => x.key);
+      if (row.reset) rs.forEach(k => {
+        Object.keys(store.best).forEach(b => { if (b.startsWith(k + "|")) delete store.best[b] });
+        delete store.wrong[k]; delete store.hard[k]; delete store.done[k];
+        Object.keys(store.todayDone || {}).forEach(b => { if (b.startsWith(k + "|")) delete store.todayDone[b] });
+      });
+      if (r) {
+        const h = squash(row.hard), d = squash(row.done);
+        if (h === "없음") store.hard[r] = [];
+        else if (h) store.hard[r] = matchLines(r, row.hard);
+        if (d === "없음") store.done[r] = [];
+        else if (d === "전부") store.done[r] = lineList(r).map(x => x.id);
+        else if (d) store.done[r] = matchLines(r, row.done);
+        if (h || d) { const hs = new Set(store.hard[r] || []); store.done[r] = (store.done[r] || []).filter(id => !hs.has(id)) }
+      }
+      rs.forEach(logMarks);
+      changed = true;
+    }
+    if (r) String(row.today).split(/[,，\n]+/).forEach(g => { const k = gameKey(g, r); if (k && !today.some(t => t.r === r && t.k === k)) today.push({r, k}) });
+  });
+  if (JSON.stringify(today) !== JSON.stringify(store.today || [])) { store.today = today; changed = true }
+  if (changed) save();
+  return changed;
+}
+let syncAt = 0;
+function syncTeacher() {
+  if (!LOG_URL.startsWith("https://") || !store.name || Date.now() - syncAt < 30000) return;
+  syncAt = Date.now();
+  fetch(`${LOG_URL}?name=${encodeURIComponent(store.name)}`).then(r => r.json()).then(j => {
+    if (applyTeacher(j.rows || []) && $(".tabs")) home();
+  }).catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncTeacher() });
+const dayStr = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` };
+const todayList = () => (store.today || []).filter(x => (x.k === "read" || GAME_NAME[x.k] || x.k === "order") && !((x.k === "hardb" || x.k === "harda") && !hardUnits(x.r).length));
+function todayHtml() {
+  const t = todayList();
+  if (!t.length) return "";
+  const nm = x => x.k === "read" ? "전체 읽기" : x.k === "order" ? orderName(x.r) : GAME_NAME[x.k];
+  const did = x => (store.todayDone || {})[`${x.r}|${x.k}`] === dayStr();
+  return `<div class="today"><div class="todayh">오늘 할 것</div>${t.map((x, i) => `<button data-t="${i}" class="${did(x) ? "did" : ""}"><span>${esc(rangeName(x.r))} ${esc(nm(x))}</span><small>${did(x) ? "했어요" : ""}</small></button>`).join("")}</div>`;
+}
+function bindToday() {
+  const t = todayList();
+  document.querySelectorAll(".today [data-t]").forEach(b => b.onclick = () => {
+    const x = t[+b.dataset.t]; st.range = x.r; st.scope = "all"; store.range = x.r; save(); document.body.dataset.r = x.r;
+    if (x.k === "read") { store.todayDone = store.todayDone || {}; store.todayDone[`${x.r}|read`] = dayStr(); save(); readAll() }
+    else start(x.k);
+  });
 }
 boot();
 </script>
