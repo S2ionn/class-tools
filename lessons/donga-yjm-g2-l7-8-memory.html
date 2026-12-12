@@ -64,7 +64,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read.st .cl{font-weight:400}
 .read .rk{font-size:14px;color:var(--sub);margin-top:2px}
 .read.nok .rk{display:none}
-.rbtn{display:flex;gap:6px}
+.rbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.read .rl{display:flex;gap:8px;align-items:flex-start;border-radius:10px;margin:0 -6px;padding:7px 6px}
+.read .rl .tx{flex:1;min-width:0}
+.read .rl .hm{flex:none;border:1.5px solid var(--main);background:#fff;color:var(--sub);border-radius:8px;padding:3px 7px;font-size:12px;margin-top:2px}
+.read .rl.hard{background:#fff3cf}
+.read .rl.hard .hm{background:#f2c14e;border-color:#f2c14e;color:#fff;font-weight:700}
+.read.only .rl:not(.hard){display:none}
+.read.only .rp:not(:has(.hard)),.read.only h3{display:none}
+.read.only .rp{background:none;padding:0}
 .read .cl{display:none}
 .read .sl{display:none}
 .read.st .sl{display:inline;color:#d98a8a;font-weight:700}
@@ -297,12 +305,22 @@ function readAll() {
     return false;
   };
   const chunks = tk => tk.map((x, i) => (x[1] && cut(tk, i) ? `<span class="sl"> /</span>` : "") + (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
-  const line = (sp, tk, ko) => `<div class="rl"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div>`;
+  const hard = new Set((store.hard || {})[r] || []);
+  const line = (id, sp, tk, ko) => `<div class="rl ${hard.has(id) ? "hard" : ""}" data-id="${id}"><div class="tx"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div><button class="hm">어려워요</button></div>`;
   let body = "";
-  if (r === "d7") body = D.d7.map(g => `<h3>${esc(g.name)}</h3>${g.lines.map(l => line(l.sp, l.tk, l.ko)).join("")}`).join("");
-  else body = D[r].map(s => `<h3>${esc(s.name)}${s.ko ? ` <small>${esc(s.ko)}</small>` : ""}</h3>${s.paras.map(p => `<div class="rp">${p.map(u => line("", u.tk, u.ko)).join("")}</div>`).join("")}`).join("");
-  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><span class="rbtn"><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></span></div><div class="read" id="rd">${body}</div>`;
+  if (r === "d7") body = D.d7.map((g, gi) => `<h3>${esc(g.name)}</h3>${g.lines.map((l, li) => line(`${gi}-${li}`, l.sp, l.tk, l.ko)).join("")}`).join("");
+  else body = D[r].map((s, si) => `<h3>${esc(s.name)}${s.ko ? ` <small>${esc(s.ko)}</small>` : ""}</h3>${s.paras.map((p, pi) => `<div class="rp">${p.map((u, ui) => line(`${si}-${pi}-${ui}`, "", u.tk, u.ko)).join("")}</div>`).join("")}`).join("");
+  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><span class="rbtn"><button class="hintb" id="ho">어려운 문장만</button><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></span></div><div class="read" id="rd">${body}</div>`;
   $("#back").onclick = home;
+  const hcount = () => { const n = $("#rd").querySelectorAll(".rl.hard").length; $("#ho").disabled = !n && !$("#rd").classList.contains("only"); };
+  $("#rd").querySelectorAll(".rl .hm").forEach(b => b.onclick = () => {
+    const rl = b.closest(".rl"), on = rl.classList.toggle("hard");
+    store.hard = store.hard || {};
+    const set = new Set(store.hard[r] || []); on ? set.add(rl.dataset.id) : set.delete(rl.dataset.id);
+    store.hard[r] = [...set]; save(); hcount();
+  });
+  $("#ho").onclick = () => { const h = $("#rd").classList.toggle("only"); $("#ho").textContent = h ? "전체 문장" : "어려운 문장만"; hcount(); window.scrollTo(0, 0) };
+  hcount();
   $("#sv").onclick = () => { const h = $("#rd").classList.toggle("st"); $("#sv").textContent = h ? "구조 숨기기" : "구조 보기" };
   $("#tk").onclick = () => { const h = $("#rd").classList.toggle("nok"); $("#tk").textContent = h ? "해석 보기" : "해석 숨기기" };
   window.scrollTo(0, 0);
