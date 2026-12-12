@@ -63,22 +63,34 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read.st .rk{margin-top:14px}
 .read.st .cl{font-weight:400}
 .read .rk{font-size:14px;color:var(--sub);margin-top:2px}
-.read.nok .rk{display:none}
+.read.nok .rl:not(.show) .rk{display:none}
+.read.nok .rl .tx{cursor:pointer}
 .rbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px}
 .rbtn .hintb{padding:9px 6px;font-size:14px}
-.read .rl{display:flex;gap:8px;align-items:flex-start;border-radius:10px;margin:0 -6px;padding:7px 6px}
+.read .rl{display:block;border-radius:10px;margin:0 -6px;padding:8px 6px}
 .read .rl .tx{flex:1;min-width:0}
-.read .rl .hm{flex:none;border:1.5px solid var(--main);background:#fff;color:var(--sub);border-radius:8px;padding:3px 7px;font-size:12px;margin-top:2px}
+.read .rl .hm{border:1.5px solid var(--main);background:#fff;color:var(--sub);border-radius:10px;min-height:36px;padding:5px 12px;font-size:14px}
 .read .rl.hard{background:#fff3cf}
 .read .rl.done{background:#e3f4ea}
 .read .rl.done .hm[data-m=done]{background:var(--mintd);border-color:var(--mintd);color:#fff;font-weight:700}
-.read .rl .mks{flex:none;display:flex;flex-direction:column;gap:4px}
+.read .rl .mks{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.read .rl .say{margin-right:auto}
+.rhead{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:8px 16px 2px;border-bottom:1.5px solid var(--main)}
+.rhead .top{margin-bottom:6px}
+.rbtn{grid-template-columns:repeat(3,1fr)!important}
+.rbtn .hintb.on{background:var(--dark);color:#fff}
+.read.rc .rk{display:block!important;font-size:16px;color:var(--ink);margin:0 0 4px}
+.read.rc .rl .tx{display:flex;flex-direction:column-reverse;cursor:pointer}
+.read.rc .rl:not(.show) .tx .en{filter:blur(7px);user-select:none}
+.namelist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 6px}
+.namelist button{padding:14px 6px;border:2px solid var(--main);background:var(--card);border-radius:12px;font-size:17px;font-weight:700}
+.namelist button.on{background:var(--main);border-color:var(--dark)}
 .read.nodone .rl.done{display:none}
 .read.nodone .rp:not(:has(.rl:not(.done))){display:none}
 .prog{position:relative;font-size:14px;color:var(--sub);background:var(--card);border-radius:10px;padding:6px 10px;margin:8px 0 4px;overflow:hidden}
 .prog b{color:var(--mintd)}
 .prog i{position:absolute;left:0;bottom:0;height:4px;background:var(--mintd)}
-.read .rl.hard .hm[data-m=hard]{background:#f2c14e;border-color:#f2c14e;color:#fff;font-weight:700}
+.read .rl.hard .hm[data-m=hard]{background:#f2c14e;border-color:#c99a1f;color:#4a3300;font-weight:700}
 .read.only .rl:not(.hard){display:none}
 .read.only .rp:not(:has(.hard)),.read.only h3{display:none}
 .read.only .rp{background:none;padding:0}
@@ -121,6 +133,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .blank.cur{background:var(--lite)}
 .blank.ok{color:var(--mintd);border-color:var(--mintd)}
 .blank.no{color:var(--rosed);border-color:var(--rosed)}
+.blank.fx{color:var(--mintd);border-color:var(--mintd)}
+.blank .pk{color:var(--rosed);margin-right:6px}
+.row2.r3{grid-template-columns:1fr 1fr 1fr!important}
 .opts{display:grid;gap:9px}
 .opts button{padding:13px 14px;border:2px solid transparent;background:var(--card);border-radius:12px;font-size:18px;text-align:left}
 .opts button.ok{background:var(--mint);border-color:var(--mintd)}
@@ -138,7 +153,7 @@ input.type:focus{border-color:var(--dark)}
 .lines{display:grid;gap:9px}
 .line{border:2px solid transparent;background:var(--card);border-radius:12px;padding:11px 13px;font-size:17px;text-align:left;width:100%}
 .line.done{background:var(--lite);border-color:var(--main)}
-.line.shake{animation:sh .3s;border-color:var(--rosed);background:var(--rose)}
+.line.shake{animation:sh .3s;border-color:var(--rosed)}
 .line .n{display:inline-block;min-width:22px;font-weight:700;color:var(--dark)}
 .line .lk{font-size:14.5px;color:var(--sub);margin-top:2px}
 .fb{margin:16px 0 0;padding:12px 14px;border-radius:14px;font-size:15.5px}
@@ -311,6 +326,7 @@ function subMenu(title, list) {
 
 // 전체 읽기
 function readAll() {
+  setPlayed("read");
   const r = st.range, name = RANGES.find(x => x.key === r).name;
   // 끊어읽기: 앞 덩어리와 지금 덩어리 사이에 / 를 넣을지
   const cut = (tk, i) => {
@@ -328,15 +344,26 @@ function readAll() {
   };
   const chunks = tk => tk.map((x, i) => (x[1] && cut(tk, i) ? `<span class="sl"> /</span>` : "") + (x[2] && i ? " " : "") + (x[1] ? `<span class="ck ${x[1].includes("′") ? "sub" : ""}"><span class="ct">${esc(x[0])}</span><span class="cl">${esc(x[1])}</span></span>` : esc(x[0]))).join("");
   const hard = new Set((store.hard || {})[r] || []), done = new Set((store.done || {})[r] || []);
-  const line = (id, sp, tk, ko) => `<div class="rl ${hard.has(id) ? "hard" : ""} ${done.has(id) ? "done" : ""}" data-id="${id}"><div class="tx"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div><span class="mks"><button class="hm" data-m="hard">어려워요</button><button class="hm" data-m="done">외웠어요</button></span></div>`;
+  const tts = "speechSynthesis" in window;
+  const line = (id, sp, tk, ko) => `<div class="rl ${hard.has(id) ? "hard" : ""} ${done.has(id) ? "done" : ""}" data-id="${id}"><div class="tx"><div class="en">${sp ? `<span class="sp">${esc(sp)}</span>` : ""}${chunks(tk)}</div><div class="rk">${esc(ko)}</div></div><div class="mks">${tts ? `<button class="hm say">듣기</button>` : ""}<button class="hm" data-m="hard">어려워요</button><button class="hm" data-m="done">외웠어요</button></div></div>`;
   let body = "";
   if (r === "d7") body = D.d7.map((g, gi) => `<h3>${esc(g.name)}</h3>${g.lines.map((l, li) => line(`${gi}-${li}`, l.sp, l.tk, l.ko)).join("")}`).join("");
   else body = D[r].map((s, si) => `<h3>${esc(s.name)}${s.ko ? ` <small>${esc(s.ko)}</small>` : ""}</h3>${s.paras.map((p, pi) => `<div class="rp">${p.map((u, ui) => line(`${si}-${pi}-${ui}`, "", u.tk, u.ko)).join("")}</div>`).join("")}`).join("");
-  $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><div></div></div><div class="rbtn"><button class="hintb" id="ho">어려운 문장만</button><button class="hintb" id="dn">외운 문장 빼기</button><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></div><div class="prog" id="pg"></div><div class="read" id="rd">${body}</div>`;
-  $("#back").onclick = home;
+  $("#app").innerHTML = `<div class="rhead"><div class="top"><button class="back" id="back">처음</button><div class="ttl">${esc(name)}</div><div></div></div><div class="rbtn"><button class="hintb" id="rc">외우기 확인</button><button class="hintb" id="ho">어려운 문장만</button><button class="hintb" id="dn">외운 문장 빼기</button><button class="hintb" id="sv">구조 보기</button><button class="hintb" id="tk">해석 숨기기</button></div><div class="prog" id="pg"></div></div><div class="read" id="rd">${body}</div>`;
+  $("#back").onclick = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); home() };
   const hcount = () => { const n = $("#rd").querySelectorAll(".rl.hard").length; $("#ho").disabled = !n && !$("#rd").classList.contains("only"); };
   const prog = () => { const all = $("#rd").querySelectorAll(".rl").length, n = $("#rd").querySelectorAll(".rl.done").length; $("#pg").innerHTML = `외운 문장 <b>${n}</b> / ${all}<i style="width:${n / all * 100}%"></i>` };
-  $("#rd").querySelectorAll(".rl .hm").forEach(b => b.onclick = () => {
+  const enText = rl => { const c = rl.querySelector(".tx .en").cloneNode(true); c.querySelectorAll(".cl,.sl,.sp").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim() };
+  $("#rd").querySelectorAll(".rl .say").forEach(b => b.onclick = () => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(enText(b.closest(".rl")));
+    u.lang = "en-US"; u.rate = 0.9;
+    const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  });
+  $("#rd").querySelectorAll(".rl .tx").forEach(t => t.onclick = () => { const rd = $("#rd"); if (rd.classList.contains("rc") || rd.classList.contains("nok")) t.closest(".rl").classList.toggle("show") });
+  $("#rc").onclick = () => { const h = $("#rd").classList.toggle("rc"); $("#rd").querySelectorAll(".rl.show").forEach(x => x.classList.remove("show")); $("#rc").classList.toggle("on", h); $("#rc").textContent = h ? "외우기 확인 끝" : "외우기 확인" };
+  $("#rd").querySelectorAll(".rl .hm[data-m]").forEach(b => b.onclick = () => {
     const rl = b.closest(".rl"), m = b.dataset.m, other = m === "hard" ? "done" : "hard", id = rl.dataset.id;
     const on = rl.classList.toggle(m);
     store.hard = store.hard || {}; store.done = store.done || {};
@@ -344,21 +371,35 @@ function readAll() {
     if (on) { a.add(id); o.delete(id); rl.classList.remove(other) } else a.delete(id);
     store[m][r] = [...a]; store[other][r] = [...o]; save(); hcount(); prog(); logMarks(r);
   });
-  $("#dn").onclick = () => { const h = $("#rd").classList.toggle("nodone"); $("#dn").textContent = h ? "외운 문장 보기" : "외운 문장 빼기" };
+  $("#dn").onclick = () => { const h = $("#rd").classList.toggle("nodone"); $("#dn").classList.toggle("on", h); $("#dn").textContent = h ? "외운 문장 보기" : "외운 문장 빼기" };
   prog();
-  $("#ho").onclick = () => { const h = $("#rd").classList.toggle("only"); $("#ho").textContent = h ? "전체 문장" : "어려운 문장만"; hcount(); window.scrollTo(0, 0) };
+  $("#ho").onclick = () => { const h = $("#rd").classList.toggle("only"); $("#ho").classList.toggle("on", h); $("#ho").textContent = h ? "전체 문장" : "어려운 문장만"; hcount(); window.scrollTo(0, 0) };
   hcount();
-  $("#sv").onclick = () => { const h = $("#rd").classList.toggle("st"); $("#sv").textContent = h ? "구조 숨기기" : "구조 보기" };
-  $("#tk").onclick = () => { const h = $("#rd").classList.toggle("nok"); $("#tk").textContent = h ? "해석 보기" : "해석 숨기기" };
+  $("#sv").onclick = () => { const h = $("#rd").classList.toggle("st"); $("#sv").classList.toggle("on", h); $("#sv").textContent = h ? "구조 숨기기" : "구조 보기" };
+  $("#tk").onclick = () => { const h = $("#rd").classList.toggle("nok"); $("#tk").classList.toggle("on", h); $("#tk").textContent = h ? "해석 보기" : "해석 숨기기" };
   window.scrollTo(0, 0);
+}
+const WORD_N = 15;
+function pickWords(r) {
+  const seen = new Set((store.wseen || {})[r] || []);
+  const all = D.words[r].map(([en, pos, ko]) => ({en, pos, ko}));
+  let a = shuffle(all.filter(w => !seen.has(w.en)));
+  if (a.length < WORD_N) a = a.concat(shuffle(all.filter(w => seen.has(w.en))));
+  return a.slice(0, WORD_N);
 }
 function wordMenu() {
   const best = k => store.best[`${st.range}|all|${k}`];
+  const ww = ((store.wwrong || {})[st.range] || []).length, seenN = ((store.wseen || {})[st.range] || []).length;
   $("#app").innerHTML = `<div class="top"><button class="back" id="back">처음</button><div class="ttl">단어</div><div></div></div>
-    <div class="games">${[["flash", "플래시카드"], ["word", "4지선다"]].map(([k, n]) => `<button data-g="${k}"><span>${n}</span><small class="best">${best(k) != null ? `최고 ${best(k)}점` : ""}</small>${demo(k)}</button>`).join("")}</div>`;
+    <div class="games">${[["flash", "플래시카드"], ["word", "4지선다"]].map(([k, n]) => `<button data-g="${k}"><span>${n}</span><small class="best">${best(k) != null ? `최고 ${best(k)}점` : ""}</small>${played(st.range, [k]) ? "" : demo(k)}</button>`).join("")}
+    ${ww ? `<button data-g="wordre" class="retry"><span>틀린 단어 다시</span><small>${ww}개</small></button>` : ""}</div>
+    <div class="prog">본 단어 <b>${seenN}</b> / ${D.words[st.range].length}<i style="width:${seenN / D.words[st.range].length * 100}%"></i></div>`;
   $("#back").onclick = home;
   document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => start(b.dataset.g));
 }
+const MENU_KEYS = {words: ["flash", "word"], tfs: ["tf", "tfk"]};
+const played = (r, ks) => ks.some(k => (store.played || {})[`${r}|${k}`]);
+function setPlayed(k) { store.played = store.played || {}; store.played[`${st.range}|${k}`] = 1; save() }
 function home() {
   if (st.range === "r8") st.scope = "all";
   store.range = st.range; save(); document.body.dataset.r = st.range; window.scrollTo(0, 0);
@@ -381,7 +422,7 @@ function home() {
     <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const b = store.best[`${st.range}|${st.scope}|${k}`];
-      return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small>${demo(k)}</button>` }).join("")}
+      return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점` : ""}</small>${played(st.range, MENU_KEYS[k] || [k]) ? "" : demo(k)}</button>` }).join("")}
       ${hu.length ? `<button data-g="hards" class="hardg"><span>어려운 문장</span><small>${hu.length}문장</small></button>` : ""}
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
     </div>`;
@@ -402,9 +443,12 @@ function start(kind) {
     pool = shuffle((store.wrong[st.range] || []).filter(id => byId[id]).map(id => byId[id]));
     G = {kind: "arrange", retry: true, items: pool.slice(0, 10)};
   } else if (kind === "flash") {
-    G = {kind: "flash", items: shuffle(D.words[st.range].map(([en, pos, ko]) => ({en, pos, ko})))};
+    G = {kind: "flash", items: pickWords(st.range)};
   } else if (kind === "word") {
-    G = {kind: "word", items: shuffle(D.words[st.range].map(([en, pos, ko]) => ({en, pos, ko}))).map((w, i) => Object.assign(w, {dir: i % 2}))};
+    G = {kind: "word", items: pickWords(st.range).map((w, i) => Object.assign(w, {dir: i % 2}))};
+  } else if (kind === "wordre") {
+    const ww = new Set((store.wwrong || {})[st.range] || []);
+    G = {kind: "word", items: shuffle(D.words[st.range].filter(w => ww.has(w[0])).map(([en, pos, ko]) => ({en, pos, ko}))).slice(0, 15).map((w, i) => Object.assign(w, {dir: i % 2}))};
   } else if (kind === "trans") {
     G = {kind, items: shuffle(D.tr[st.range]).slice(0, 10)};
   } else if (kind === "tf" || kind === "tfk") {
@@ -442,14 +486,23 @@ function start(kind) {
     G = {kind, items: pool.slice(0, total)};
   }
   if (!G.items.length) return home();
-  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: [], hints: 0});
+  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: [], hints: 0, t0: Date.now()});
+  setPlayed(kind);
   show();
 }
 function header() {
   const n = G.items.length;
-  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${G.i + 1} / ${n}</div><div class="sc">${G.ok}점</div><button class="hintb" id="hb">힌트</button></div><div class="bar"><i style="width:${G.i / n * 100}%"></i></div><div class="hint" id="hint"></div>`;
+  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${G.i + 1} / ${n}</div><div class="sc">${G.ok}개</div><button class="hintb" id="hb">힌트</button></div><div class="bar"><i style="width:${G.i / n * 100}%"></i></div><div class="hint" id="hint"></div>`;
 }
-function bindBack() { $("#back").onclick = home; G.hint = null; const hb = $("#hb"); if (hb) hb.onclick = () => { if (G.hint) { G.hints++; G.hint() } } }
+function quitGame() {
+  if (G && G.i > 0 && G.i < G.items.length && !G.over) {
+    if (!confirm("그만할까요? 지금까지 푼 것은 점수에 들어가지 않습니다.")) return;
+    const gk = G.retry ? "retry" : G.key.split("|")[2];
+    logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, quit: 1, ok: G.ok, n: G.i, hints: G.hints || 0, wrong: G.wrong.length, sec: Math.round((Date.now() - G.t0) / 1000)});
+  }
+  home();
+}
+function bindBack() { $("#back").onclick = quitGame; G.hint = null; const hb = $("#hb"); if (hb) hb.onclick = () => { if (G.hint) { G.hints++; G.hint() } } }
 function noHint() { G.hint = null; const hb = $("#hb"); if (hb) hb.disabled = true }
 function hintText(h) { $("#hint").innerHTML = h }
 const LAB = l => { const b = l.replace("′", ""); const n = {S: "주어", V: "동사", O: "목적어", C: "보어", OC: "목적격 보어", M: "수식어", "동격": "동격", "가S": "가주어", "진S": "진주어"}[b] || b; return (l.includes("′") ? "절 안의 " : "") + n };
@@ -469,10 +522,10 @@ function mark(ok, item) {
     store.wrong[st.range] = [...w]; save();
   }
 }
-function feedback(ok, en, ko, sp) {
+function feedback(ok, en, ko, sp, mk) {
   noHint();
   const d = document.createElement("div");
-  d.innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><span class="mk">${ok ? "맞았어요" : "틀렸어요"}</span><span class="en">${sp ? `<span class="sp">${sp}</span>` : ""}${esc(en)}</span>${esc(ko)}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
+  d.innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><span class="mk">${mk || (ok ? "맞았어요" : "틀렸어요")}</span><span class="en">${sp ? `<span class="sp">${sp}</span>` : ""}${esc(en)}</span>${esc(ko)}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
   $("#app").appendChild(d);
   $("#nx").onclick = () => { G.i++; show() };
   $("#nx").scrollIntoView({block: "nearest", behavior: "smooth"});
@@ -502,7 +555,7 @@ function blank() {
     const k = bl.indexOf(i);
     if (k < 0) return s + esc(x[0]);
     const done = k < cur;
-    return s + `<span class="blank ${k === cur ? "cur" : ""} ${k === cur && pv ? "pv" : ""} ${done ? (u["_r" + k] ? "ok" : "no") : ""}">${done ? esc(x[0]) : k === cur && pv ? esc(pv) : "&nbsp;"}</span>`;
+    return s + `<span class="blank ${k === cur ? "cur" : ""} ${k === cur && pv ? "pv" : ""} ${done ? (u["_r" + k] ? "ok" : "fx") : ""}">${done && !u["_r" + k] && u["_p" + k] ? `<s class="pk">${esc(u["_p" + k])}</s>` : ""}${done ? esc(x[0]) : k === cur && pv ? esc(pv) : "&nbsp;"}</span>`;
   }).join("");
   const render = () => {
     $("#app").innerHTML = header() + `<div class="ko">${u.sp ? `<span class="sp">${u.sp}</span>` : ""}${esc(u.ko)}</div><div class="sent en">${sentHTML()}</div><div id="ctl"></div>`;
@@ -515,7 +568,7 @@ function blank() {
       : () => { hintText(`${LAB(hl)} 자리예요. 첫 글자는 <b class="en">${esc(ht.replace(/^[^A-Za-z]*/, "")[0] || ht[0])}</b>, ${nw}단어예요.`); dropWrong([...$("#ctl").querySelectorAll("button")], b => b.textContent === ht) };
     if (G.kind === "blank3") {
       $("#ctl").innerHTML = `<input class="type en" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="next" id="chk">확인</button>`;
-      const go = () => { const r = norm($("#ty").value) === norm(u.tk[idx][0]); u["_r" + cur] = r; ok = ok && r; cur++; render() };
+      const go = () => { const r = norm($("#ty").value) === norm(u.tk[idx][0]); u["_p" + cur] = $("#ty").value.trim() || "(빈칸)"; u["_r" + cur] = r; ok = ok && r; cur++; render() };
       $("#chk").onclick = go; $("#ty").onkeydown = e => { if (e.key === "Enter") go() };
       $("#ty").focus();
     } else {
@@ -532,8 +585,8 @@ function blank() {
       $("#chk").onclick = () => {
         if (sel < 0) return;
         const j = sel, b = ob[j]; pv = null; $("#chk").remove();
-        const r = op[j] === u.tk[idx][0];
-        $("#ctl").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (op[k] === u.tk[idx][0]) c.classList.add("ok") });
+        const r = op[j] === u.tk[idx][0]; u["_p" + cur] = op[j];
+        $("#ctl").querySelectorAll("button").forEach((c, k) => { c.disabled = true; c.classList.remove("sel"); if (op[k] === u.tk[idx][0]) c.classList.add("ok") });
         if (!r) b.classList.add("no");
         u["_r" + cur] = r; ok = ok && r; cur++;
         setTimeout(render, r ? 350 : 900);
@@ -569,7 +622,7 @@ function arrange() {
       b.classList.add("used");
       const t = document.createElement("span"); t.className = "tile"; t.textContent = o.t; $("#ans").appendChild(t);
       pos++;
-      if (pos === ps.length) { const r = miss === 0; mark(r, u); feedback(r, join(u.tk), u.ko, u.sp) }
+      if (pos === ps.length) { const r = miss === 0; mark(r, u); feedback(r, join(u.tk), u.ko, u.sp, r ? "한 번에 맞혔어요" : `완성, ${miss}번 틀렸어요`) }
     } else {
       miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     }
@@ -591,6 +644,7 @@ function order() {
     if (b.classList.contains("done")) return;
     const o = sh[+b.dataset.k];
     if (o.i === pos) {
+      $("#ls").querySelectorAll(".shake").forEach(x => x.classList.remove("shake"));
       b.classList.add("done"); b.querySelector(".n").textContent = pos + 1; pos++;
       if (pos === ls.length) {
         noHint();
@@ -598,7 +652,7 @@ function order() {
         const c = $("#ls"); c.innerHTML = ls.map((l, k) => `<div class="line done en"><span class="n">${k + 1}</span>${l.sp ? `<span class="sp">${l.sp}</span>` : ""}${esc(l.en)}<div class="lk">${esc(l.ko)}</div></div>`).join("");
         const d = document.createElement("div");
         d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "한 번에 맞혔어요" : `${miss}번 틀렸어요`}</span></div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
-        $("#app").appendChild(d); $("#nx").onclick = () => { G.i++; show() };
+        $("#app").appendChild(d); $("#nx").onclick = () => { G.i++; show() }; $("#nx").scrollIntoView({block: "nearest", behavior: "smooth"});
       }
     } else { miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake") }
   });
@@ -640,9 +694,9 @@ function word() {
   $("#app").innerHTML = header() + `<div class="quote ${en2ko ? "en" : ""} word-q">${esc(en2ko ? it.en : it.ko)}${it.pos ? `<span class="pos">${esc(it.pos)}</span>` : ""}</div><div class="opts" id="op">${op.map(o => `<button class="${en2ko ? "" : "en"}">${esc(o)}</button>`).join("")}</div>`;
   bindBack();
   const ex = exampleFor(it.en);
-  const exHTML = (blankIt) => ex ? `<span class="en ev">${blankIt ? esc(ex.s).replace(ex.re, m => "_".repeat(Math.min(m.length, 8))) : esc(ex.s)}</span>${blankIt ? "" : esc(ex.ko)}` : "";
+  const exHTML = (blankIt, ko) => ex ? `<span class="en ev">${blankIt ? esc(ex.s).replace(ex.re, m => "_".repeat(Math.min(m.length, 8))) : esc(ex.s)}</span>${ko ? esc(ex.ko) : ""}` : "";
   G.hint = () => {
-    hintText(ex ? `교과서 문장${exHTML(!en2ko)}` : `첫 글자는 <b class="en">${esc(it.en[0])}</b>, ${it.en.replace(/[^A-Za-z]/g, "").length}글자예요.`);
+    hintText(ex ? `교과서 문장${exHTML(!en2ko, false)}` : `첫 글자는 <b class="en">${esc(it.en[0])}</b>, ${it.en.replace(/[^A-Za-z]/g, "").length}글자예요.`);
     dropWrong([...$("#op").querySelectorAll("button")], b => b.textContent === ans);
   };
   $("#op").querySelectorAll("button").forEach((b, j) => b.onclick = () => {
@@ -652,7 +706,7 @@ function word() {
     if (!r) b.classList.add("no");
     if (r) G.ok++; else G.wrong.push({en: it.en, ko: (it.pos ? it.pos + " " : "") + it.ko});
     const d = document.createElement("div");
-    d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span><span class="en">${esc(it.en)}</span>${it.pos ? esc(it.pos) + " " : ""}${esc(it.ko)}${ex ? `<div class="sec"><b>교과서 문장</b>${exHTML(false)}</div>` : ""}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
+    d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span><span class="en">${esc(it.en)}</span>${it.pos ? esc(it.pos) + " " : ""}${esc(it.ko)}${ex ? `<div class="sec"><b>교과서 문장</b>${exHTML(false, true)}</div>` : ""}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
     $("#app").appendChild(d);
     $("#nx").onclick = () => { G.i++; show() };
     $("#nx").scrollIntoView({block: "nearest", behavior: "smooth"});
@@ -695,7 +749,7 @@ function trans() {
     if (!r) b.classList.add("no");
     if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.a});
     const d = document.createElement("div");
-    d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span><span class="en">${esc(it.en)}</span>${esc(it.a)}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
+    d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span></div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
     $("#app").appendChild(d);
     $("#nx").onclick = () => { G.i++; show() };
     $("#nx").scrollIntoView({block: "nearest", behavior: "smooth"});
@@ -722,37 +776,73 @@ function tfq() {
   });
 }
 
+function wrongRetry() {
+  if (!G.wrong.length) return "";
+  if (G.kind === "word" || G.kind === "flash") return "wordre";
+  return (store.wrong[st.range] || []).length ? "retry" : "";
+}
 function finish() {
   const n = G.items.filter(x => !x.again).length, score = Math.round(G.ok / n * 100);
   if (!G.retry) { const k = G.key; if (store.best[k] == null || score > store.best[k]) store.best[k] = score; save() }
   $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개${G.hints ? `, 힌트 ${G.hints}번` : ""}</div></div>
-    ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}
-    <div class="row2"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button></div>`;
+    <div class="row2 ${wrongRetry() ? "r3" : ""}"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button>${wrongRetry() ? `<button class="next sub" id="wr">틀린 것 다시</button>` : ""}</div>
+    ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}`;
+
   $("#hm").onclick = home;
   $("#ag").onclick = () => start(G.retry ? "retry" : G.key.split("|")[2]);
+  if ($("#wr")) $("#wr").onclick = () => start(wrongRetry());
   const gk = G.retry ? "retry" : G.key.split("|")[2];
-  logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length});
+  G.over = true;
+  logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length, sec: Math.round((Date.now() - G.t0) / 1000)});
+  if (G.kind === "word" || G.kind === "flash") {
+    const r = st.range, bad = new Set(G.wrong.map(w => w.en));
+    store.wseen = store.wseen || {}; store.wwrong = store.wwrong || {};
+    const seen = new Set(store.wseen[r] || []), ww = new Set(store.wwrong[r] || []);
+    G.items.forEach(it => { seen.add(it.en); bad.has(it.en) ? ww.add(it.en) : ww.delete(it.en) });
+    if (seen.size >= D.words[r].length) seen.clear();
+    store.wseen[r] = [...seen]; store.wwrong[r] = [...ww]; save();
+  }
   store.todayDone = store.todayDone || {}; store.todayDone[`${st.range}|${gk}`] = dayStr(); save();
 }
 // 사용 기록 (구글 시트)
 const LOG_URL = "https://script.google.com/macros/s/AKfycbwZDCY8FkvwTXYtJBHh8XUamJQgGDWDuz-sUB5ZC-iGECAYnT1xR749SgXVWoYGcQrX/exec";
-const GAME_NAME = {flash: "단어 플래시카드", word: "단어 4지선다", blank1: "빈칸 채우기", blank3: "빈칸 쓰기", arrange: "문장 배열", tf: "내용 일치(영어)", tfk: "내용 일치(한국어)", trans: "문장 해석", order: "순서 맞추기", who: "누가 말했나", retry: "틀린 문장 다시", hardb: "어려운 문장 빈칸", harda: "어려운 문장 배열"};
+const GAME_NAME = {wordre: "틀린 단어 다시", flash: "단어 플래시카드", word: "단어 4지선다", blank1: "빈칸 채우기", blank3: "빈칸 쓰기", arrange: "문장 배열", tf: "내용 일치(영어)", tfk: "내용 일치(한국어)", trans: "문장 해석", order: "순서 맞추기", who: "누가 말했나", retry: "틀린 문장 다시", hardb: "어려운 문장 빈칸", harda: "어려운 문장 배열"};
 const rangeName = r => (RANGES.find(x => x.key === r) || {}).name || r;
 function logSend(o) {
   if (!LOG_URL.startsWith("https://") || !store.name) return;
-  try {
-    fetch(LOG_URL, {method: "POST", mode: "no-cors", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify(Object.assign({name: store.name}, o))});
-  } catch (e) {}
+  store.outbox = (store.outbox || []).concat([Object.assign({name: store.name, at: Date.now()}, o)]).slice(-300);
+  save(); flushLog();
 }
+let flushing = false;
+function flushLog() {
+  if (flushing || !(store.outbox || []).length || !LOG_URL.startsWith("https://")) return;
+  flushing = true;
+  const o = store.outbox[0];
+  fetch(LOG_URL, {method: "POST", mode: "no-cors", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(o)})
+    .then(() => { store.outbox = (store.outbox || []).filter(x => x !== o && !(x.at === o.at && x.type === o.type)); save(); flushing = false; flushLog() })
+    .catch(() => { flushing = false });
+}
+window.addEventListener("online", flushLog);
 function askName(next) {
+  const draw = roster => {
+    $("#app").innerHTML = `<h1>동아 윤정미 중2 7·8과</h1>${roster.length ? `<div class="namelist">${roster.map(n => `<button data-n="${esc(n)}" class="${n === store.name ? "on" : ""}">${esc(n)}</button>`).join("")}</div>` : ""}<div class="namebox"><label for="nm">${roster.length ? "다른 이름" : "이름"}</label><input id="nm" class="type" autocomplete="off" value="${esc(roster.includes(store.name) ? "" : store.name || "")}"><button class="next" id="nmok">확인</button></div>`;
+    const set = v => { v = String(v).trim(); if (!v) return; store.name = v.slice(0, 20); save(); next() };
+    document.querySelectorAll(".namelist [data-n]").forEach(b => b.onclick = () => set(b.dataset.n));
+    $("#nmok").onclick = () => set($("#nm").value); $("#nm").onkeydown = e => { if (e.key === "Enter") set($("#nm").value) };
+  };
+  $("#app").innerHTML = `<h1>동아 윤정미 중2 7·8과</h1>`;
+  const c = new AbortController(); const tm = setTimeout(() => c.abort(), 8000);
+  fetch(`${LOG_URL}?roster=1&r=${Date.now()}`, {credentials: "omit", cache: "no-store", signal: c.signal}).then(r => r.json())
+    .then(j => { clearTimeout(tm); draw(j.names || []) }).catch(() => draw([]));
+}
+function askNameOld(next) {
   $("#app").innerHTML = `<h1>동아 윤정미 중2 7·8과</h1><div class="namebox"><label for="nm">이름</label><input id="nm" class="type" autocomplete="off" value="${esc(store.name || "")}"><button class="next" id="nmok">확인</button></div>`;
   const go = () => { const v = $("#nm").value.trim(); if (!v) return; store.name = v.slice(0, 20); save(); next() };
   $("#nmok").onclick = go; $("#nm").onkeydown = e => { if (e.key === "Enter") go() };
   $("#nm").focus();
 }
 function boot() {
-  const visit = () => { if (!sessionStorage.getItem("visited")) { sessionStorage.setItem("visited", "1"); logSend({type: "visit"}) } syncTeacher() };
+  const visit = () => { if (!sessionStorage.getItem("visited")) { sessionStorage.setItem("visited", "1"); logSend({type: "visit"}) } else flushLog(); syncTeacher() };
   if (LOG_URL.startsWith("https://") && !store.name) askName(() => { visit(); home() });
   else { visit(); home() }
 }
@@ -824,6 +914,8 @@ function applyTeacher(rows) {
       rs.forEach(logMarks);
       changed = true;
     }
+    const tm = String(row.today).match(/^\s*(\d{4}-\d{2}-\d{2})\s*:\s*([\s\S]*)$/);
+    if (tm && tm[1] !== dayStr()) row.today = ""; else if (tm) row.today = tm[2];
     if (r) String(row.today).split(/[,，\n]+/).forEach(g => { const k = gameKey(g, r); if (k && !today.some(t => t.r === r && t.k === k)) today.push({r, k}) });
   });
   if (JSON.stringify(today) !== JSON.stringify(store.today || [])) { store.today = today; changed = true }
@@ -839,7 +931,7 @@ function syncTeacher() {
   }).catch(() => {});
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncTeacher() });
-const dayStr = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` };
+const dayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
 const todayList = () => (store.today || []).filter(x => (x.k === "read" || GAME_NAME[x.k] || x.k === "order") && !((x.k === "hardb" || x.k === "harda") && !hardUnits(x.r).length));
 function todayHtml() {
   const t = todayList();
