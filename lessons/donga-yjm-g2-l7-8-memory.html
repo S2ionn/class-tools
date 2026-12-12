@@ -111,6 +111,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo .do{background:#fff;border-radius:8px;padding:4px 9px;color:var(--sub)}
 .demo .do.ok{background:var(--mint);color:var(--mintd)}
 .today{margin:4px 0 14px;display:grid;gap:8px}
+.week{display:flex;align-items:center;gap:4px;margin:6px 0 10px}
+.week .dy{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--card);color:var(--sub);font-size:13px}
+.week .dy.on{background:var(--main);color:var(--ink);font-weight:700}
+.week .dy.now{outline:2px solid var(--dark)}
+.week .stk{margin-left:8px;color:var(--dark);font-size:15px}
+.snd{background:var(--card)!important;color:var(--sub)!important}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs .cq{display:block;width:80%;height:5px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+.tabs .cq i{display:block;height:100%;background:var(--dark)}
+.tabs .cqn{font-size:11px;font-weight:400;color:var(--sub)}
+.top .cb{font-size:15px;font-weight:700;color:#c0505a;min-width:0}
+.top .cb.big{font-size:19px}
+table.rk{width:100%;border-collapse:collapse;font-size:15px}
+table.rk td{padding:7px 6px;border-bottom:1px solid var(--line, #eadfce)}
+table.rk td:first-child{width:2em;font-weight:700;color:var(--dark)}
+table.rk tr.me td{background:var(--lite);font-weight:700}
 .todayh{font-size:15px;font-weight:700;color:var(--dark)}
 .today button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:13px 16px;border:2px solid var(--dark);background:#fff;border-radius:12px;font-size:17px;font-weight:700}
 .today button.did{border-color:var(--lite);color:#888}
@@ -326,7 +342,7 @@ function subMenu(title, list) {
 
 // 전체 읽기
 function readAll() {
-  setPlayed("read");
+  setPlayed("read"); stampDay();
   const r = st.range, name = RANGES.find(x => x.key === r).name;
   // 끊어읽기: 앞 덩어리와 지금 덩어리 사이에 / 를 넣을지
   const cut = (tk, i) => {
@@ -418,9 +434,10 @@ function home() {
   const wr = (store.wrong[st.range] || []).filter(id => byId[id]);
   const hu = hardUnits(st.range);
   $("#app").innerHTML = `
-    <h1>동아 윤정미 중2 7·8과${LOG_URL.startsWith("https://") && store.name ? ` <button class="nmb" id="nmb">${esc(store.name)}</button>` : ""}</h1>
+    <h1>동아 윤정미 중2 7·8과${LOG_URL.startsWith("https://") && store.name ? ` <button class="nmb" id="nmb">${esc(store.name)}</button>` : ""}<button class="nmb snd" id="snd">${store.mute ? "소리 꺼짐" : "소리 켜짐"}</button></h1>
+    ${weekHtml()}
     ${todayHtml()}
-    <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}</button>`).join("")}</div>
+    <div class="tabs">${RANGES.map(r => `<button data-r="${r.key}" class="${r.key === st.range ? "on" : ""}">${r.name}<span class="cq"><i style="width:${conquer(r.key)}%"></i></span><small class="cqn">외운 문장 ${conquer(r.key)}%</small></button>`).join("")}</div>
     ${st.range === "r8" ? "" : `<div class="chips"><button data-s="all" class="${st.scope === "all" ? "on" : ""}">전체</button>${sc.map(s => `<button data-s="${s.v}" class="${String(st.scope) === String(s.v) ? "on" : ""}">${esc(s.n)}</button>`).join("")}</div>`}
     <div class="games">${g.map(([k, n, sub]) => { const ks = (MENU_KEYS[k] || [k]).map(x => `${st.range}|${k === "words" ? "all" : st.scope}|${x}`);
       const bs = ks.map(x => store.best[x]); const b = bs.some(v => v == null) ? (ks.length > 1 && bs.some(v => v != null) ? Math.min(...bs.filter(v => v != null)) : bs[0]) : Math.min(...bs);
@@ -428,9 +445,11 @@ function home() {
       return `<button data-g="${k}"><span>${n}${sub ? ` <small>${sub}</small>` : ""}</span><small class="best">${b != null ? `최고 ${b}점${bt != null ? `, ${tstr(bt)}` : ""}` : ""}</small>${played(st.range, MENU_KEYS[k] || [k]) ? "" : demo(k)}</button>` }).join("")}
       ${hu.length ? `<button data-g="hards" class="hardg"><span>어려운 문장</span><small>${hu.length}문장</small></button>` : ""}
       ${wr.length ? `<button data-g="retry" class="retry"><span>틀린 문장 다시</span><small>${wr.length}문장</small></button>` : ""}
-    </div>`;
+    </div><div id="rank"></div>`;
   document.querySelectorAll(".tabs [data-r]").forEach(b => b.onclick = () => { st.range = b.dataset.r; st.scope = "all"; home() });
   if ($("#nmb")) $("#nmb").onclick = () => askName(home);
+  $("#snd").onclick = () => { store.mute = !store.mute; save(); $("#snd").textContent = store.mute ? "소리 꺼짐" : "소리 켜짐"; if (!store.mute) tone([660, 880], 0.08) };
+  loadRank();
   bindToday();
   document.querySelectorAll(".chips [data-s]").forEach(b => b.onclick = () => { st.scope = b.dataset.s; home() });
   document.querySelectorAll(".games [data-g]").forEach(b => b.onclick = () => ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g] ? ({words: wordMenu, tfs: () => subMenu("내용 일치", [["tf", "영어 문장"], ["tfk", "한국어 문장"]]), read: readAll, hards: () => subMenu("어려운 문장", [["hardb", "빈칸 채우기"], ["harda", "문장 배열"]])})[b.dataset.g]() : start(b.dataset.g));
@@ -493,13 +512,36 @@ function start(kind) {
   }
   if (!G.items.length) return home();
   if (kind === "arrange" && store.best[`${st.range}|${st.scope}|arrange`] === 100) G.hardMode = true;
-  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: [], hints: 0, t0: Date.now()});
+  Object.assign(G, {key: `${st.range}|${st.scope}|${kind}`, i: 0, ok: 0, wrong: [], hints: 0, t0: Date.now(), combo: 0, maxCombo: 0});
   setPlayed(kind);
   show();
 }
+let AC = null;
+function tone(fs, len, type) {
+  if (store.mute) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    let t = AC.currentTime;
+    fs.forEach(f => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + len + 0.02); t += len * 0.8;
+    });
+  } catch (e) {}
+}
+function hit(ok) {
+  G.combo = ok ? (G.combo || 0) + 1 : 0;
+  G.maxCombo = Math.max(G.maxCombo || 0, G.combo);
+  if (!ok) tone([196, 147], 0.16, "sine");
+  else if (G.combo === 10 || G.combo === 5) tone([523, 659, 784, 1047], 0.09);
+  else if (G.combo === 3) tone([523, 659, 784], 0.09);
+  else tone([660, 880], 0.08);
+  const cb = $("#cb"); if (cb) { cb.textContent = G.combo >= 3 ? `${G.combo}연속` : ""; cb.classList.toggle("big", G.combo >= 5) }
+}
 function header() {
   const n = G.items.filter(x => !x.again).length, ag = G.items[G.i] && G.items[G.i].again;
-  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${ag ? "다시 보기" : `${G.i + 1} / ${n}`}</div><div class="sc">${G.ok}개</div><button class="hintb" id="hb">힌트</button></div><div class="bar"><i style="width:${Math.min(1, G.i / n) * 100}%"></i></div><div class="hint" id="hint"></div>`;
+  return `<div class="top"><button class="back" id="back">처음</button><div class="ttl">${ag ? "다시 보기" : `${G.i + 1} / ${n}`}</div><div class="cb" id="cb">${(G.combo || 0) >= 3 ? `${G.combo}연속` : ""}</div><div class="sc">${G.ok}개</div><button class="hintb" id="hb">힌트</button></div><div class="bar"><i style="width:${Math.min(1, G.i / n) * 100}%"></i></div><div class="hint" id="hint"></div>`;
 }
 function quitGame() {
   if (G && G.i > 0 && G.i < G.items.length && !G.over) {
@@ -520,6 +562,7 @@ function show() {
   ({blank1: blank, blank2: blank, blank3: blank, blank4: blank, arrange, order, who, tf: tfq, tfk: tfq, word, flash, trans})[G.kind]();
 }
 function mark(ok, item) {
+  hit(ok);
   if (ok) G.ok++;
   else G.wrong.push(item);
   const id = item && item.id;
@@ -661,7 +704,7 @@ function order() {
       b.classList.add("done"); b.querySelector(".n").textContent = pos + 1; pos++;
       if (pos === ls.length) {
         noHint();
-        const r = miss === 0; if (r) G.ok++; else G.wrong.push({en: ls.map(l => (l.sp ? l.sp + ": " : "") + l.en).join("\n"), ko: it.name});
+        const r = miss === 0; hit(r); if (r) G.ok++; else G.wrong.push({en: ls.map(l => (l.sp ? l.sp + ": " : "") + l.en).join("\n"), ko: it.name});
         const c = $("#ls"); c.innerHTML = ls.map((l, k) => `<div class="line done en"><span class="n">${k + 1}</span>${l.sp ? `<span class="sp">${l.sp}</span>` : ""}${esc(l.en)}<div class="lk">${esc(l.ko)}</div></div>`).join("");
         const d = document.createElement("div");
         d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "한 번에 맞혔어요" : `${miss}번 틀렸어요`}</span></div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
@@ -683,7 +726,7 @@ function who() {
     const r = names[j] === it.a;
     $("#op").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (names[k] === it.a) c.classList.add("ok") });
     if (!r) b.classList.add("no");
-    if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.ko});
+    hit(r); if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.ko});
     feedback(r, it.en, it.ko);
   });
 }
@@ -722,7 +765,7 @@ function word() {
     const r = op[j] === ans;
     $("#op").querySelectorAll("button").forEach((c, k) => { c.disabled = true; if (op[k] === ans) c.classList.add("ok") });
     if (!r) b.classList.add("no");
-    if (r) G.ok++; else G.wrong.push({en: it.en, ko: (it.pos ? it.pos + " " : "") + it.ko});
+    hit(r); if (r) G.ok++; else G.wrong.push({en: it.en, ko: (it.pos ? it.pos + " " : "") + it.ko});
     const d = document.createElement("div");
     d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span><span class="en">${esc(it.en)}</span>${it.pos ? esc(it.pos) + " " : ""}${esc(it.ko)}${ex ? `<div class="sec"><b>교과서 문장</b>${exHTML(false, true)}</div>` : ""}</div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
     $("#app").appendChild(d);
@@ -764,7 +807,7 @@ function trans() {
     const r = op[j] === it.a;
     bs.forEach((c, k) => { c.disabled = true; if (op[k] === it.a) c.classList.add("ok") });
     if (!r) b.classList.add("no");
-    if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.a});
+    hit(r); if (r) G.ok++; else G.wrong.push({en: it.en, ko: it.a});
     const d = document.createElement("div");
     d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}</span></div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
     $("#app").appendChild(d);
@@ -784,7 +827,7 @@ function tfq() {
     const pick = b.dataset.v === "1", r = pick === it.a;
     $("#op").querySelectorAll("button").forEach(c => { c.disabled = true; if ((c.dataset.v === "1") === it.a) c.classList.add("ok") });
     if (!r) b.classList.add("no");
-    if (r) G.ok++; else G.wrong.push({en: it.s + (it.fix ? "\n→ " + it.fix : ""), ko: it.ko + (it.fixk ? "\n→ " + it.fixk : "")});
+    hit(r); if (r) G.ok++; else G.wrong.push({en: it.s + (it.fix ? "\n→ " + it.fix : ""), ko: it.ko + (it.fixk ? "\n→ " + it.fixk : "")});
     const d = document.createElement("div");
     d.innerHTML = `<div class="fb ${r ? "ok" : "no"}"><span class="mk">${r ? "맞았어요" : "틀렸어요"}, 정답은 ${it.a ? "일치" : "불일치"}</span><div class="tk">${kor ? `<span class="en">${esc(it.s)}</span>` : esc(it.ko)}</div>${it.fix ? `<div class="sec"><b>바르게 고치면</b><span class="en">${esc(it.fix)}</span>${esc(it.fixk)}</div>` : ""}<div class="sec"><b>본문</b><span class="en">${esc(it.ev)}</span>${esc(it.evk)}</div></div><button class="next" id="nx">${G.i + 1 >= G.items.length ? "결과" : "다음"}</button>`;
     $("#app").appendChild(d);
@@ -806,7 +849,7 @@ function finish() {
   const sec = Math.round((Date.now() - G.t0) / 1000); let newT = false;
   if (!G.retry) { const k = G.key; if (store.best[k] == null || score > store.best[k]) store.best[k] = score;
     if (score === 100) { store.bestT = store.bestT || {}; if (store.bestT[k] == null || sec < store.bestT[k]) { newT = store.bestT[k] != null; store.bestT[k] = sec } } save() }
-  $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개${G.hints ? `, 힌트 ${G.hints}번` : ""}, ${tstr(sec)}${newT ? ", 최고 기록" : ""}</div></div>
+  $("#app").innerHTML = `<div class="resbox"><div class="res">${score}점</div><div class="ressub">${n}개 중 ${G.ok}개${G.hints ? `, 힌트 ${G.hints}번` : ""}, ${tstr(sec)}${newT ? ", 최고 기록" : ""}${G.maxCombo >= 3 ? `, 최고 ${G.maxCombo}연속` : ""}</div></div>
     ${easierOf(score) ? `<button class="next" id="ez">${esc(GAME_NAME[easierOf(score)] || "전체 읽기")}</button>` : ""}<div class="row2 ${wrongRetry() ? "r3" : ""}"><button class="next sub" id="hm">처음</button><button class="next" id="ag">다시</button>${wrongRetry() ? `<button class="next sub" id="wr">틀린 것 다시</button>` : ""}</div>
     ${G.wrong.length ? `<h2>틀린 것</h2>${G.wrong.map(w => `<div class="wrong"><div class="en" style="white-space:pre-line">${w.sp ? `<span class="sp">${w.sp}</span>` : ""}${esc(w.tk ? join(w.tk) : w.en)}</div><div class="k">${esc(w.ko)}</div></div>`).join("")}` : ""}`;
 
@@ -816,7 +859,8 @@ function finish() {
   if ($("#ez")) { const e = easierOf(score); $("#ez").onclick = () => e === "read" ? readAll() : start(e) }
   const gk = G.retry ? "retry" : G.key.split("|")[2];
   G.over = true;
-  logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length, sec: Math.round((Date.now() - G.t0) / 1000)});
+  logSend({type: "score", range: rangeName(st.range), game: GAME_NAME[gk] || gk, score, ok: G.ok, n, hints: G.hints || 0, wrong: G.wrong.length, sec: Math.round((Date.now() - G.t0) / 1000), combo: G.maxCombo || 0});
+  stampDay();
   if (G.kind === "word" || G.kind === "flash") {
     const r = st.range, bad = new Set(G.wrong.map(w => w.en));
     store.wseen = store.wseen || {}; store.wwrong = store.wwrong || {};
@@ -955,7 +999,36 @@ function syncTeacher() {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncTeacher() });
 const dayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
-const todayList = () => (store.today || []).filter(x => (x.k === "read" || GAME_NAME[x.k] || x.k === "order") && !((x.k === "hardb" || x.k === "harda") && !hardUnits(x.r).length));
+let RANK = null, rankAt = 0;
+function loadRank() {
+  const draw = () => { const el = $("#rank"); if (!el || !RANK || !RANK.length) return;
+    const me = RANK.findIndex(x => x.n === store.name);
+    const rows = RANK.slice(0, 5); if (me >= 5) rows.push(RANK[me]);
+    el.innerHTML = `<h2>이번 주 순위</h2><table class="rk">${rows.map(x => `<tr class="${x.n === store.name ? "me" : ""}"><td>${RANK.indexOf(x) + 1}</td><td>${esc(x.n)}</td><td>${x.ok}문제</td><td>${x.days}일</td></tr>`).join("")}</table>` };
+  if (RANK && Date.now() - rankAt < 60000) return draw();
+  if (!LOG_URL.startsWith("https://")) return;
+  rankAt = Date.now();
+  fetch(`${LOG_URL}?rank=1&r=${Date.now()}`, {credentials: "omit", cache: "no-store"}).then(r => r.json()).then(j => { RANK = j.rank || []; draw() }).catch(() => {});
+}
+function stampDay() { store.days = store.days || []; const t = dayStr(); if (!store.days.includes(t)) { store.days.push(t); store.days = store.days.slice(-120); save() } }
+function streak() {
+  const has = new Set(store.days || []); let n = 0; const d = new Date();
+  if (!has.has(dayStr())) d.setDate(d.getDate() - 1);
+  for (;;) { const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; if (!has.has(k)) break; n++; d.setDate(d.getDate() - 1) }
+  return n;
+}
+function weekHtml() {
+  const has = new Set(store.days || []), d = new Date(), wd = (d.getDay() + 6) % 7, out = [];
+  d.setDate(d.getDate() - wd);
+  for (let i = 0; i < 7; i++) {
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    out.push(`<span class="dy ${has.has(k) ? "on" : ""} ${i === wd ? "now" : ""}">${"월화수목금토일"[i]}</span>`); d.setDate(d.getDate() + 1);
+  }
+  const n = streak();
+  return `<div class="week">${out.join("")}<b class="stk">${n ? `${n}일 연속` : ""}</b></div>`;
+}
+function conquer(r) { const tot = lineList(r).length; return tot ? Math.round(((store.done || {})[r] || []).length / tot * 100) : 0 }
+const todayList = () => ((store.today || []).length ? store.today : (store.days || []).filter(x => x !== dayStr()).length ? [] : [{r: st.range, k: "read"}, {r: st.range, k: "flash"}, {r: st.range, k: "blank1"}]).filter(x => (x.k === "read" || GAME_NAME[x.k] || x.k === "order") && !((x.k === "hardb" || x.k === "harda") && !hardUnits(x.r).length));
 function todayHtml() {
   const t = todayList();
   if (!t.length) return "";
