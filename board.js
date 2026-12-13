@@ -5,12 +5,13 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-13";
+const VERSION = "2026-12-13-2";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
 #bd{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none;z-index:5}
 #bd canvas{position:absolute;inset:0;width:1280px;height:720px}
+#hlc{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none;z-index:5;mix-blend-mode:multiply}
 #ink{touch-action:none}
 html,body,#stage{touch-action:none}
 .drawing #ink{pointer-events:auto;cursor:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%273.2%27 fill=%27%231d2433%27 stroke=%27white%27 stroke-width=%271.4%27/%3E%3C/svg%3E\") 6 6, crosshair}
@@ -90,9 +91,9 @@ html,body,#stage{touch-action:none}
 #saveAsk .row2 button.main{background:#e8633a;color:#fff}
 #saveAsk .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:18px;color:#9aa1b0;cursor:pointer}
 img.bd-print{display:none}
-@media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
+@media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}img.bd-print.hl{z-index:49;mix-blend-mode:multiply}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
 
-@media print{#bd,#pen,#co,#shapeMenu,#bdToast,#ui,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
+@media print{#bd,#hlc,#pen,#co,#shapeMenu,#bdToast,#ui,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
 `;
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
 
@@ -242,6 +243,12 @@ function toast(msg){ const t = $("bdToast"); t.textContent = msg; t.classList.ad
 
 /* ---------- 페이지와 연결 ---------- */
 const bd = $("bd"), ink = $("ink"), ctx = ink.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
+/* 형광펜은 글자 뒤에 칠한 것처럼: 판서 판(#bd) 밖에 따로 둔 캔버스에 그리고 곱하기(multiply)로 섞음.
+   #bd 안에 두면 #bd가 따로 겹을 이뤄 슬라이드 글자와 섞이지 않음. 크기·위치(transform)는 #bd를 그대로 따라감 */
+const hlc = document.createElement("canvas"); hlc.id = "hlc"; hlc.width = ink.width; hlc.height = ink.height; bd.before(hlc);
+const hctx = hlc.getContext("2d");
+const hlSync = () => { hlc.style.transform = bd.style.transform; hlc.style.willChange = bd.style.willChange; hlc.style.display = bd.style.display; };
+new MutationObserver(hlSync).observe(bd, {attributes:true, attributeFilter:["style"]}); hlSync();
 const data = () => typeof SS !== "undefined" ? SS : S;           /* 슬라이드 데이터 (slides와 같은 순서) */
 /* 확대: 페이지가 화면에 맞춘 크기(BASE) 위에 배율·이동(ZM)을 얹음. 판서 좌표는 슬라이드 기준(1280×720)이라 확대해도 그대로 맞음.
    두 손가락 벌리기·끌기, Ctrl+휠(노트북 터치패드 벌리기), + - 0 키. 확대 중 휠은 이동, 판서를 끄면 한 손가락·마우스로 끌어도 이동. 장을 넘기면 원래 크기.
@@ -602,19 +609,31 @@ function paint(st, g = ctx){
 /* 다 그은 획은 한 장에 모아 두고, 긋는 중에는 그 장 + 지금 획만 다시 그림 */
 const done = document.createElement("canvas"); done.width = ink.width; done.height = ink.height;
 const dctx = done.getContext("2d"); let doneSig = "", doneAt = null;
+const doneH = document.createElement("canvas"); doneH.width = ink.width; doneH.height = ink.height;
+const dhctx = doneH.getContext("2d"); let hlShown = false;
+/* 형광펜은 형광펜 판에, 문지르는 지우개는 두 판 모두에, 나머지는 판서 판에 */
+const onHl = st => st.t==="hl", onBoth = st => st.t==="er";
+function paintTo(st, g, gh){ if(onHl(st)) paint(st, gh); else { paint(st, g); if(onBoth(st)) paint(st, gh); } }
 function drawInk(){
   const k = skey(), arr = INK[k] || [], sig = k + ":" + arr.length + ":" + (arr.length ? arr[arr.length-1].id : "") + ":" + (arr.length ? arr[0].id : "");
   if(sig !== doneSig){
     const d = doneAt, n = arr.length;           /* 획 하나만 늘었으면 그 획만 더 그림(전부 다시 그리지 않음) */
-    if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(2,0,0,2,0,0); paint(arr[n-1], dctx); }
-    else { dctx.setTransform(1,0,0,1,0,0); dctx.clearRect(0,0,done.width,done.height);
-      dctx.setTransform(2,0,0,2,0,0); arr.forEach(st=>paint(st, dctx)); }
-    doneSig = sig; doneAt = {k, n, first: n ? arr[0].id : "", last: n ? arr[n-1].id : ""};
+    if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(2,0,0,2,0,0); dhctx.setTransform(2,0,0,2,0,0); paintTo(arr[n-1], dctx, dhctx); }
+    else { for(const g of [dctx, dhctx]){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,done.width,done.height); g.setTransform(2,0,0,2,0,0); }
+      arr.forEach(st=>paintTo(st, dctx, dhctx)); }
+    doneSig = sig; hlShown = true; doneAt = {k, n, first: n ? arr[0].id : "", last: n ? arr[n-1].id : ""};
   }
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ink.width,ink.height); ctx.drawImage(done, 0, 0);
   ctx.setTransform(2,0,0,2,0,0);
-  Object.values(LIVE).forEach(st=>{ if(st.k===k) paint(st); });
-  if(stroke) paint(stroke);
+  const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke) live.push(stroke);
+  /* 형광펜 판은 바뀔 때만 다시 그림(긋는 중인 형광펜·지우개가 있거나, 방금 끝났거나, 장이 바뀜) */
+  const hlNow = live.some(st=>onHl(st) || onBoth(st));
+  if(hlShown || hlNow){
+    hctx.setTransform(1,0,0,1,0,0); hctx.clearRect(0,0,hlc.width,hlc.height); hctx.drawImage(doneH, 0, 0);
+    hctx.setTransform(2,0,0,2,0,0);
+  }
+  live.forEach(st=>paintTo(st, ctx, hctx));
+  hlShown = hlNow;
   if(document.body.classList.contains("drawing")) buildUndoState();
 }
 function buildUndoState(){
@@ -1358,8 +1377,13 @@ function preparePrint(onlyInk){
   slides.forEach((sl,i)=>{
     const arr = INK[skey(i)] || [];
     if(!arr.length){ if(onlyInk) sl.classList.add("bd-noprint"); return; }
+    if(arr.some(onHl)){                            /* 형광펜은 따로 그림으로 얹어 글자 뒤처럼(곱하기) */
+      g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,2560,1440); g.setTransform(2,0,0,2,0,0);
+      arr.forEach(st=>{ if(onHl(st) || onBoth(st)) paint(st, g); });
+      const ih = new Image(); ih.className = "bd-print hl"; ih.src = cv.toDataURL("image/png"); sl.appendChild(ih);
+    }
     g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,2560,1440); g.setTransform(2,0,0,2,0,0);
-    arr.forEach(st=>paint(st, g));
+    arr.forEach(st=>{ if(!onHl(st)) paint(st, g); });
     const im = new Image(); im.className = "bd-print"; im.src = cv.toDataURL("image/png"); sl.appendChild(im);
   });
   prepared = true;
