@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-13-3";
+const VERSION = "2026-12-13-4";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -602,8 +602,11 @@ function paint(st, g = ctx){
   g.lineCap = st.t==="hl" || st.t==="mm" ? "butt" : "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(p[0][0], p[0][1]);
   if(p.length===1) g.lineTo(p[0][0]+.1, p[0][1]);
-  for(let i=1;i<p.length-1;i++){ const mx=(p[i][0]+p[i+1][0])/2, my=(p[i][1]+p[i+1][1])/2; g.quadraticCurveTo(p[i][0],p[i][1],mx,my); }
-  if(p.length>1) g.lineTo(p[p.length-1][0], p[p.length-1][1]);
+  if(st.t==="er") for(let i=1;i<p.length;i++) g.lineTo(p[i][0], p[i][1]);   /* 지우개는 커서가 지나간 자리 그대로(긋는 중 덧그린 것과 같게) */
+  else {
+    for(let i=1;i<p.length-1;i++){ const mx=(p[i][0]+p[i+1][0])/2, my=(p[i][1]+p[i+1][1])/2; g.quadraticCurveTo(p[i][0],p[i][1],mx,my); }
+    if(p.length>1) g.lineTo(p[p.length-1][0], p[p.length-1][1]);
+  }
   g.stroke(); g.restore();
 }
 /* 다 그은 획은 한 장에 모아 두고, 긋는 중에는 그 장 + 지금 획만 다시 그림 */
@@ -614,8 +617,9 @@ const dhctx = doneH.getContext("2d"); let hlShown = false;
 /* 형광펜은 형광펜 판에, 문지르는 지우개는 두 판 모두에, 나머지는 판서 판에 */
 const onHl = st => st.t==="hl", onBoth = st => st.t==="er";
 function paintTo(st, g, gh){ if(onHl(st)) paint(st, gh); else { paint(st, g); if(onBoth(st)) paint(st, gh); } }
+const sigOf = (k, arr) => k + ":" + arr.length + ":" + (arr.length ? arr[arr.length-1].id : "") + ":" + (arr.length ? arr[0].id : "");
 function drawInk(){
-  const k = skey(), arr = INK[k] || [], sig = k + ":" + arr.length + ":" + (arr.length ? arr[arr.length-1].id : "") + ":" + (arr.length ? arr[0].id : "");
+  const k = skey(), arr = INK[k] || [], sig = sigOf(k, arr);
   if(sig !== doneSig){
     const d = doneAt, n = arr.length;           /* 획 하나만 늘었으면 그 획만 더 그림(전부 다시 그리지 않음) */
     if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(2,0,0,2,0,0); dhctx.setTransform(2,0,0,2,0,0); paintTo(arr[n-1], dctx, dhctx); }
@@ -634,6 +638,7 @@ function drawInk(){
   }
   live.forEach(st=>paintTo(st, ctx, hctx));
   hlShown = hlNow;
+  ERINC = stroke && stroke.t==="er" ? {st:stroke, n:stroke.pts.length, sig:doneSig} : null;
   if(document.body.classList.contains("drawing")) buildUndoState();
 }
 function buildUndoState(){
@@ -839,7 +844,23 @@ ink.addEventListener("pointermove", e=>{
   drawSoon(); sendLive();
 });
 let drawQ = 0;                                    /* 긋는 중 다시 그리기는 한 화면(프레임)에 한 번만 */
-function drawSoon(){ if(!drawQ) drawQ = requestAnimationFrame(()=>{ drawQ = 0; drawInk(); }); }
+function drawSoon(){ if(!drawQ) drawQ = requestAnimationFrame(()=>{ drawQ = 0; if(!eraseStep()) drawInk(); }); }
+/* 문지르는 지우개: 긋는 동안은 판 전체를 다시 그리지 않고 새로 움직인 구간만 두 판에서 지움(길게 문질러도, 필기가 많아도 가볍게).
+   다른 사람이 긋는 중이거나 필기가 바뀌었으면 평소대로 전부 다시 그림 */
+let ERINC = null;
+function eraseStep(){
+  const st = stroke, I = ERINC;
+  if(!I || !st || I.st!==st || st.k!==skey() || I.sig!==sigOf(st.k, INK[st.k] || [])) return false;
+  for(const id in LIVE) if(LIVE[id].k===st.k) return false;
+  const p = st.pts; if(p.length <= I.n) return true;
+  for(const g of [ctx, hctx]){
+    g.save(); g.setTransform(2,0,0,2,0,0); g.globalCompositeOperation = "destination-out";
+    g.lineWidth = st.w; g.lineCap = g.lineJoin = "round";
+    g.beginPath(); g.moveTo(p[I.n-1][0], p[I.n-1][1]); for(let i=I.n;i<p.length;i++) g.lineTo(p[i][0], p[i][1]);
+    g.stroke(); g.restore();
+  }
+  I.n = p.length; return true;
+}
 const endStroke = e=>{
   if(e && e.pointerId!==undefined && activeId!==null && e.pointerId!==activeId) return;   /* 손바닥 등 다른 손가락이 떨어진 것은 무시 */
   activeId = null;
