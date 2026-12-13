@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-10";
+const VERSION = "2026-12-13";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -701,7 +701,8 @@ const SMOOTH = .42;                               /* 선 보정: 1이면 보정 
 let holdT = 0, holdAt = null;
 function addPt(q){
   const L = stroke.pts[stroke.pts.length-1], lp = L[2] ?? .5, qp = q[2] ?? .5;
-  const s = [L[0] + (q[0]-L[0])*SMOOTH, L[1] + (q[1]-L[1])*SMOOTH, lp + (qp-lp)*SMOOTH];
+  const k = stroke.t==="er" ? 1 : SMOOTH;          /* 지우개는 보정 없이 커서(동그라미) 자리를 그대로 지움 */
+  const s = [L[0] + (q[0]-L[0])*k, L[1] + (q[1]-L[1])*k, lp + (qp-lp)*k];
   stroke.raw = q;
   if(Math.hypot(s[0]-L[0], s[1]-L[1]) >= .8) stroke.pts.push(s);
   if(!holdAt || Math.hypot(q[0]-holdAt[0], q[1]-holdAt[1]) > 4){   /* 움직이는 동안은 꾹 누르기 시간 다시 셈 */
@@ -756,8 +757,24 @@ function snapStroke(){
   delete stroke.raw; drawInk(); sendLive(true);
 }
 function pos(e){ const r = ink.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*1280, (e.clientY-r.top)/r.height*720, e.pointerType==="pen" && e.pressure ? e.pressure : .5]; }
-let lastLive = 0;
-function sendLive(force){ if(conns.length && (force || Date.now()-lastLive > 40)){ lastLive = Date.now(); send({type:"live", who:ME, st:stroke}); } }
+let lastLive = 0, liveSent = null;               /* liveSent: 지난번에 보낸 획(id, 점 배열, 보낸 점 수) */
+/* 긋는 중 보내기: 상대가 받을 수 있으면 새로 늘어난 점만 보냄(예전엔 40ms마다 획 전체를 보내 긴 획일수록 밀렸음).
+   점 배열이 통째로 바뀌는 경우(도형, 꾹 눌러 정리, 형광펜)는 전체를 보냄 */
+function sendLive(force){
+  if(!conns.length || !(force || Date.now()-lastLive > 40)) return;
+  lastLive = Date.now();
+  const st = stroke, open = conns.filter(c=>c.open);
+  if(st && st.pts && open.length && open.every(c=>c.caps && c.caps.includes("dl"))){
+    const s = liveSent;
+    if(s && s.id===st.id && s.pts===st.pts && st.pts.length >= s.n){
+      const meta = {}; for(const key in st) if(key!=="pts" && key!=="raw") meta[key] = st[key];
+      send({type:"live", who:ME, st:meta, p0:s.n, add:st.pts.slice(s.n)});
+      s.n = st.pts.length; return;
+    }
+    liveSent = {id:st.id, pts:st.pts, n:st.pts.length};
+  } else liveSent = null;
+  send({type:"live", who:ME, st});
+}
 let activeId = null;                              /* 지금 긋고 있는 펜(마우스)의 번호. 다른 포인터(손바닥)의 움직임·떼기는 무시 */
 function startStroke(e){
   if(e.pointerType==="touch") return;              /* 손가락·손바닥은 무시, 펜(과 마우스)으로만 판서 */
@@ -770,6 +787,7 @@ function startStroke(e){
   const base = tool==="shape" ? drawBase : tool, k = palOf(base);
   const c = base==="er" ? "#000" : colorOf(k);
   stroke = {t:base, c, w:SIZES[base][sel[base].s], pts:[q], k:skey(), id:ME + Date.now().toString(36), o:ME};
+  Object.defineProperty(stroke, "t0", {value:performance.now(), enumerable:false});   /* 시작 시각(저장·전송엔 안 들어감) */
   if(tool==="shape"){ stroke.shape = shapeKind; stroke.x0 = q[0]; stroke.y0 = q[1]; stroke.closed = shapeKind==="tri" || shapeKind==="heart" || shapeKind==="star" || (shapeKind==="circle" && base!=="pc"); }
   if((base==="pen" || base==="pc") && tool!=="er") TEXTR = textRects();   /* 밑줄 맞추기용 글자 위치 */
   holdAt = q; clearTimeout(holdT);
@@ -808,7 +826,7 @@ const endStroke = e=>{
   activeId = null;
   if(drawQ){ cancelAnimationFrame(drawQ); drawQ = 0; }
   if(laserDown){ laserDown = false; laserAt(null, "up"); }
-  if(seDown){ seDown = false; if(seGone.length) pushAct(skey(), {a:"rm", list:seGone}); seGone = []; buildUndoState(); }
+  if(seDown){ seDown = false; seSkip = null; if(seGone.length) pushAct(skey(), {a:"rm", list:seGone}); seGone = []; buildUndoState(); }
   clearTimeout(holdT); holdAt = null;
   if(!stroke) return;
   if(stroke.raw){                                 /* 보정 때문에 덜 따라온 끝부분을 실제 끝점까지 이어 줌 */
@@ -825,32 +843,49 @@ ink.addEventListener("pointercancel", endStroke);
 ink.addEventListener("pointerleave", ()=>{ if(tool==="laser" && !laserDown) laserAt(null, "out"); ERING = null; kickFx(); });
 /* 펜 지우개: 펜 뒤쪽 지우개(buttons 32)나 옆 버튼(buttons 2)을 누르는 순간 지우개로(펜을 대기 전 떠 있을 때, 긋는 도중에도),
    펜을 떼면 원래 도구로. 대지 않고 버튼만 놓아도 원래 도구로 */
-let penSwap = null, penDown = false;
+let penSwap = null, penDown = false, penSig = 0, penOff = 0, penOffT = 0;   /* penSig: 버튼 신호가 이어지기 시작한 때, penOff: 신호가 끊기기 시작한 때 */
 /* 갤럭시탭 크롬은 S펜 옆 버튼을 누른 채 떠 있으면 buttons 1, 압력 0으로 보냄(대지 않은 상태에서만 판단) */
 const penErase = e => e.pointerType==="pen" && ((e.buttons & 32) || (e.buttons & 2) || e.button===5 || e.button===2 ||
   (e.type==="pointermove" && !penDown && (e.buttons & 1) && !e.pressure));
-const swapIn = () => { if(penSwap || tool==="er" || tool==="se") return false; penSwap = tool; setTool("se"); return true; };   /* 펜 버튼은 늘 획 지우개 */
+/* 펜 버튼은 늘 획 지우개. 지우개 메뉴에서 고른 종류(eraseMode)는 바꾸지 않음 */
+const swapIn = () => { if(penSwap || tool==="er" || tool==="se") return false; const em = eraseMode; penSwap = tool; setTool("se"); eraseMode = em; buildBar(); return true; };
 /* 펜을 띄운 채 버튼을 누르고 움직여도 지나간 자리의 선을 지움(S펜은 화면에 대면 버튼 신호가 끊기는 기기가 있음) */
 const hoverEnd = () => { if(seDown && !penDown){ seDown = false; if(seGone.length) pushAct(skey(), {a:"rm", list:seGone}); seGone = []; buildUndoState(); } };
-const penBack = e=>{ if(e && e.pointerType!=="pen") return; if(penSwap){ const t = penSwap; penSwap = null; setTool(t); ERING = null; kickFx(); } };
+const penBack = e=>{ if(e && e.pointerType!=="pen") return; clearTimeout(penOffT); penOff = 0; penSig = 0;
+  if(penSwap){ const t = penSwap; penSwap = null; const em = eraseMode; setTool(t); eraseMode = em; buildBar(); ERING = null; kickFx(); } };
+/* 떠 있을 때 버튼 신호는 가끔 한두 번 빠지거나 섞여 옴: 120ms 넘게 끊겨야 놓은 것으로 봄(도구가 깜빡이며 바뀌지 않게) */
+const PEN_OFF = 120, PEN_ON = 60;
 ink.addEventListener("pointerdown", e=>{
   if(e.pointerType!=="pen") return;
   hoverEnd(); penDown = true; lastPen = performance.now(); pinch = null;
+  if(penOff && !penErase(e)) penBack(e);           /* 버튼을 놓자마자(120ms 안) 대면 바로 원래 도구로 씀 */
+  clearTimeout(penOffT); penOff = 0;
   if(penErase(e)) swapIn();
 }, true);                                          /* 그리기 처리보다 먼저 */
 ink.addEventListener("pointermove", e=>{
   if(e.pointerType!=="pen") return;
-  lastPen = performance.now();
+  const now = lastPen = performance.now();
   if(penErase(e)){
+    clearTimeout(penOffT); penOff = 0;
+    if(!penSig) penSig = now;
     if(!(penSwap || tool==="er" || tool==="se")){
       const mid = penDown && e.pointerId===activeId && (stroke || laserDown);   /* 긋는 도중: 지금 선은 끝내고 이 자리부터 지우개로 */
-      if(mid) endStroke(e);
+      if(mid){
+        /* 대자마자 버튼 신호가 늦게 온 경우: 막 시작한 짧은 선은 남기지 않음(지우려던 자리에 점이 찍히지 않게) */
+        if(stroke && !laserDown && stroke.pts.length < 12 && now - (stroke.t0 || 0) < 250){ stroke = null; clearTimeout(holdT); holdAt = null; activeId = null; send({type:"live", who:ME, st:{k:null}}); drawInk(); }
+        else { const sid = stroke && stroke.id, q = pos(e); endStroke(e); seSkip = {id:sid, x:q[0], y:q[1]}; }
+      }
       swapIn();
       if(mid) startStroke(e);
     }
-    if(!penDown && penSwap && tool==="se"){ if(!seDown){ seDown = true; seLast = null; seGone = []; } eraseAt(pos(e)); }
+    /* 떠 있는 채로 지우기는 신호가 잠깐(60ms) 이어진 뒤에만: 펜을 뗄 때 섞여 오는 신호 하나로 선이 지워지지 않게 */
+    if(!penDown && penSwap && tool==="se" && !seDown && now - penSig >= PEN_ON){ seDown = true; seLast = null; seGone = []; eraseAt(pos(e)); }
   }
-  else if(penSwap && !penDown){ hoverEnd(); penBack(e); }        /* 떠 있는 채로 버튼만 놓음 */
+  else if(penSwap && !penDown){                    /* 떠 있는 채로 버튼만 놓음 */
+    penSig = 0;
+    if(!penOff){ penOff = now; clearTimeout(penOffT); penOffT = setTimeout(()=>{ if(penOff && !penDown){ hoverEnd(); penBack(); } }, PEN_OFF); }
+  }
+  else penSig = 0;
 }, true);
 const penUp = e=>{ if(e.pointerType!=="pen") return; penDown = false; penBack(e); };
 ink.addEventListener("pointerup", penUp);
@@ -895,6 +930,8 @@ ink.addEventListener("pointermove", e=>{
 });
 /* 획 지우개: 지나간 자리에 닿은 선을 통째로 지움(내 선·상대 선 모두). 문지르는 지우개 자국은 건드리지 않음 */
 let seDown = false, seLast = null, seGone = [];
+/* 긋다가 펜 버튼을 누르면 지우개가 그 선 끝에서 시작함: 방금 그은 선은 지우개가 24px 넘게 움직이기 전까지 지우지 않음 */
+let seSkip = null;
 function segDist(px, py, a, b){
   const dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx + dy*dy;
   const u = L ? Math.max(0, Math.min(1, ((px-a[0])*dx + (py-a[1])*dy) / L)) : 0;
@@ -905,17 +942,30 @@ function eraseAt(q){                             /* 빠르게 문질러도 건�
   const n = Math.max(1, Math.ceil(Math.hypot(q[0]-from[0], q[1]-from[1]) / 4));
   for(let i=1;i<=n;i++) eraseOne([from[0] + (q[0]-from[0])*i/n, from[1] + (q[1]-from[1])*i/n]);
 }
+/* 획마다 둘레 상자를 한 번만 계산해 두고, 상자에서 먼 선은 점 하나하나 재지 않음(획이 많아도 지우개가 버벅이지 않게) */
+const BOX = new WeakMap();
+function boxOf(st){
+  let b = BOX.get(st);
+  if(!b || b.n!==st.pts.length){
+    let l = 1e9, t = 1e9, r = -1e9, bt = -1e9;
+    for(const q of st.pts){ if(q[0]<l) l = q[0]; if(q[0]>r) r = q[0]; if(q[1]<t) t = q[1]; if(q[1]>bt) bt = q[1]; }
+    b = {l, t, r, b:bt, n:st.pts.length}; BOX.set(st, b);
+  }
+  return b;
+}
 function eraseOne(q){
   const k = skey(), arr = INK[k]; if(!arr || !arr.length) return;
+  if(seSkip && Math.hypot(q[0]-seSkip.x, q[1]-seSkip.y) > 24) seSkip = null;
   let hit = false;
   for(let j=arr.length-1;j>=0;j--){
-    const st = arr[j]; if(st.t==="er") continue;
-    const R = SIZES.se[sel.se.s] + st.w/2, p = st.pts;
+    const st = arr[j]; if(st.t==="er" || !st.pts || !st.pts.length || (seSkip && st.id===seSkip.id)) continue;
+    const R = SIZES.se[sel.se.s] + st.w/2, p = st.pts, bx = boxOf(st);
+    if(q[0] < bx.l-R || q[0] > bx.r+R || q[1] < bx.t-R || q[1] > bx.b+R) continue;
     let on = p.length===1 ? Math.hypot(q[0]-p[0][0], q[1]-p[0][1]) <= R : false;
     for(let i=1;i<p.length && !on;i++) if(segDist(q[0], q[1], p[i-1], p[i]) <= R) on = true;
     if(on){ seGone.push({st, i:j}); arr.splice(j,1); send({type:"del", k, id:st.id}); hit = true; }
   }
-  if(hit){ touched = true; drawInk(); }
+  if(hit){ touched = true; drawSoon(); }
 }
 
 
@@ -1110,10 +1160,13 @@ setTimeout(()=>coLoaded = true, 1500);
 const connected = () => conns.some(c=>c.open);
 const canNav = () => !LOCK || LOCK===CID || !connected();
 function send(msg, except){ msg.from = CID; conns.forEach(c=>{ if(c!==except && c.open) try{ c.send(msg); }catch(e){} }); }
-function syncMsg(){ return {type:"sync", ink:INK, k:skey(), touched, host:isHost, cid:CID, lock:LOCK, view:viewState(), quiz:QUIZ, blanks:BLANKS}; }
+const CAPS = ["dl", "hb"];                          /* dl: 늘어난 점만 받기, hb: 연결 확인 신호 */
+function syncMsg(){ return {type:"sync", caps:CAPS, ink:INK, k:skey(), touched, host:isHost, cid:CID, lock:LOCK, view:viewState(), quiz:QUIZ, blanks:BLANKS}; }
 function apply(msg, from){
   const t = msg.type;
+  if(from){ from.rx = Date.now(); if(t==="ping"){ from.hb = true; from.hid = !!msg.hid; return; } }
   if(t==="sync"){
+    if(from) from.caps = msg.caps || [];
     (msg.blanks||[]).forEach(b=>insertBlank(b.id, b.after, false));
     for(const [k, arr] of Object.entries(msg.ink||{})){
       const mine = INK[k] ||= [], ids = new Set(mine.map(s=>s.id));
@@ -1128,7 +1181,13 @@ function apply(msg, from){
     if(follow){ applyView(msg.view); goKey(msg.k); touched = true; }
     lockUI();
   }
-  else if(t==="live"){ LIVE[msg.who] = msg.st; }
+  else if(t==="live"){
+    if(msg.p0!=null){                              /* 늘어난 점만 온 경우: 받던 획에 이어 붙임 */
+      const o = LIVE[msg.who];
+      if(!o || o.id!==msg.st.id || !o.pts || o.pts.length < msg.p0) return;   /* 앞부분을 못 받았으면 다 그은 뒤 "add"로 맞춰짐 */
+      o.pts.length = msg.p0; o.pts.push(...msg.add); Object.assign(o, msg.st);
+    } else LIVE[msg.who] = msg.st;
+  }
   else if(t==="add"){ delete LIVE[msg.who]; const a = INK[msg.st.k] ||= []; if(!a.some(s=>s.id===msg.st.id)) a.push(msg.st); }
   else if(t==="del"){ const a = INK[msg.k]||[]; const j = a.findIndex(s=>s.id===msg.id); if(j>=0) a.splice(j,1); }
   else if(t==="mm"){ const st = (INK[msg.k]||[]).find(s=>s.id===msg.id); if(st) mmSet(st, !!msg.op); }
@@ -1159,7 +1218,7 @@ function apply(msg, from){
     kickFx();
   }
   if(isHost && t!=="sync") send(msg, from);
-  drawInk();
+  if(t==="live" || t==="cur" || t==="laser") drawSoon(); else drawInk();   /* 자주 오는 것은 한 프레임에 한 번만 다시 그림 */
 }
 function pid(){ let h = 5381; for(const ch of document.title) h = (h*33 ^ ch.codePointAt(0))>>>0; return `s2ionn-${h.toString(36)}-${room}`; }
 const setSt = h => $("coSt").innerHTML = h;
@@ -1206,7 +1265,7 @@ function dropPeer(){
   if(peer){ const p = peer; peer = null; try{ p.destroy(); }catch(e){} }
 }
 function wire(c){
-  c.on("open", ()=>{ if(!conns.includes(c)) conns.push(c); c.send(syncMsg()); coStatus(); });
+  c.on("open", ()=>{ c.rx = Date.now(); if(!conns.includes(c)) conns.push(c); c.send(syncMsg()); coStatus(); });
   c.on("data", m=>apply(m, c));
   c.on("close", ()=>{
     if(!conns.includes(c)) return;
@@ -1216,6 +1275,20 @@ function wire(c){
   });
   c.on("error", ()=>{});
 }
+/* 연결 확인: 2초마다 신호를 보내고, 신호를 주고받던 상대에게서 8초 동안 아무것도 안 오면 끊긴 것으로 보고 다시 연결
+   (와이파이가 잠깐 끊기거나 태블릿이 잠들면 연결이 "연결됨"으로 남은 채 아무것도 안 오는 경우가 있음) */
+setInterval(()=>{
+  if(!active) return;
+  const now = Date.now();
+  conns.forEach(c=>{
+    if(!c.open) return;
+    try{ c.send({type:"ping", hid:document.hidden}); }catch(e){}
+    /* 상대 창이 뒤로 가 있으면 브라우저가 타이머를 늦추므로 넉넉히 기다림. 내 창이 뒤에 있을 때는 판단하지 않음 */
+    if(c.hb && !document.hidden && now - (c.rx||0) > (c.hid ? 75000 : 8000)){ try{ c.close(); }catch(e){} c.emit?.("close"); }
+  });
+}, 2000);
+const SOFT = ["network", "server-error", "socket-error", "socket-closed", "disconnected"];   /* 중계 서버만 끊긴 오류: 두 기기 사이 연결은 살아 있을 수 있음 */
+function softRetry(p){ clearTimeout(retryT); retryT = setTimeout(()=>{ if(p===peer && active){ if(connected()){ try{ if(p.disconnected) p.reconnect(); }catch(e){} } else enter(); } }, 3000); }
 async function enter(){                            /* 먼저 온 쪽이 방을 맡고, 나중에 온 쪽이 붙음 */
   clearTimeout(retryT); if(!active) return;
   try{ await loadPeer(); }catch(e){ setSt("인터넷 연결을 확인해 주세요. 다시 시도하는 중…"); retryT = setTimeout(enter, 5000); return; }
@@ -1228,7 +1301,8 @@ async function enter(){                            /* 먼저 온 쪽이 방을 �
   p.on("error", err=>{
     if(p!==peer) return;
     if(err.type==="unavailable-id") join();
-    else{ setSt("연결 오류 · 다시 시도하는 중…"); retryT = setTimeout(enter, 3000); }
+    else if(connected() && SOFT.includes(err.type)) softRetry(p);   /* 같이 쓰는 중이면 끊지 않고 중계 서버만 다시 붙음 */
+    else{ setSt("연결 오류 · 다시 시도하는 중…"); clearTimeout(retryT); retryT = setTimeout(enter, 3000); }
   });
 }
 function join(){
@@ -1239,7 +1313,11 @@ function join(){
     const c = p.connect(pid(), {reliable:true}); wire(c);
     setTimeout(()=>{ if(p===peer && !c.open) enter(); }, 8000);
   });
-  p.on("error", ()=>{ if(p===peer){ clearTimeout(retryT); retryT = setTimeout(enter, 2000); } });
+  p.on("error", err=>{
+    if(p!==peer) return;
+    if(connected() && SOFT.includes(err.type)) return softRetry(p);   /* 이미 붙어 있으면 그대로 둠 */
+    clearTimeout(retryT); retryT = setTimeout(enter, 2000);
+  });
 }
 function coStart(name){
   name = String(name||"").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -1266,6 +1344,9 @@ $("coIn").addEventListener("keydown", e=>{ e.stopPropagation(); if(e.key==="Ente
 $("coLeave").onclick = coLeave;
 $("coCopy").onclick = coCopy;
 addEventListener("pagehide", ()=>{ if(peer) peer.destroy(); });
+/* 뒤로 가기 캐시에서 되살아나거나(아이패드 사파리), 다른 앱에 갔다 돌아왔는데 끊겨 있으면 바로 다시 연결 */
+addEventListener("pageshow", e=>{ if(e.persisted && active){ peer = null; conns = []; enter(); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && active && !connected()){ clearTimeout(retryT); retryT = setTimeout(enter, 300); } });
 /* ---------- 필기 PDF 저장 : 판서를 장마다 그림으로 얹고 인쇄(→ PDF로 저장) ---------- */
 let savedSig = "", prepared = false;
 const inkCount = () => Object.values(INK).reduce((s,a)=>s + a.length, 0);
