@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17-4";
+const VERSION = "2026-12-17-5";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -222,7 +222,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
   <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
-  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼</li>
+  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억)</li>
   <li><b>골라서 옮기기</b> <kbd>O</kbd> 필기를 둘러 고르면 파란 점선 상자. 상자를 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기, <kbd>Delete</kbd>로 지우기</li>
   <li><b>필기 숨기기</b> <kbd>H</kbd> 눈 버튼으로 필기를 잠깐 감췄다 다시 보이기 (지워지지 않아요)</li>
   <li><b>가리개</b> <kbd>C</kbd> 슬라이드 아래쪽을 판으로 덮어요. 판을 끌어 내리면 조금씩 보여요 (판서를 끈 채로도)</li>
@@ -489,7 +489,9 @@ function saveColors(){
   }catch(e){}
 })();
 let tool = "pen", drawBase = "pen", shapeKind = "circle", stroke = null;
-let SEL = null, LSD = null, inkRev = 0, TXE = null, INKOFF = false;   /* 고른 필기 / 올가미 끄는 중 / 옮긴 횟수(저장용) / 열린 글자 칸 / 필기 숨김 */
+let SEL = null, LSD = null, inkRev = 0, TXE = null, INKOFF = false;
+let TXW = 0;                                       /* 글자 굵기 0 보통 · 1 굵게 · 2 아주 굵게 (이 기기에 저장) */
+try{ const v = +localStorage.getItem("boardTextWeight"); if(v===1 || v===2) TXW = v; }catch(e){}   /* 고른 필기 / 올가미 끄는 중 / 옮긴 횟수(저장용) / 열린 글자 칸 / 필기 숨김 */
 const ME = Math.random().toString(36).slice(2,8);
 const CID = (()=>{ try{ let c = localStorage.getItem("boardCid"); if(!c){ c = Math.random().toString(36).slice(2,10); localStorage.setItem("boardCid", c); } return c; }catch(e){ return "t" + ME; } })();
 const palOf = t => t==="hl" || t==="pc" || t==="mm" ? t : "pen";
@@ -544,8 +546,8 @@ function buildBar(){
     const look = st==="hl" || st==="mm" ? `width:18px;height:${Math.max(4,d-3)}px;border-radius:2px;background:${cc}`
                : st==="er" || st==="se" ? `width:${d}px;height:${d}px;background:none;border:2px ${st==="se" ? "dashed" : "solid"} #fff`
                : `width:${d}px;height:${d}px;background:${cc};box-shadow:0 0 0 1px rgba(255,255,255,.35)`;
-    return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="굵기 ${i+1}"><i style="${look}"></i></button>`;
-  }).join("");
+    return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="${st==="tx" ? "글자 크기" : "굵기"} ${i+1}"><i style="${look}"></i></button>`;
+  }).join("") + (st==="tx" ? `<button class="s wt" data-wt="1" title="글자 굵기: ${TXWN[TXW]} (누를 때마다 보통 → 굵게 → 아주 굵게)"><b style="font:${TXW ? 700 : 400} 17px Body,'Malgun Gothic',sans-serif;color:#fff;${TXW===2 ? "-webkit-text-stroke:1.2px #fff;" : ""}">가</b></button>` : "");
   $("sizes").style.visibility = tool==="laser" || tool==="ls" ? "hidden" : "";
   document.querySelectorAll("#pen [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool));
   $("shapeBtn").innerHTML = I[shapeKind];
@@ -581,6 +583,7 @@ $("pen").addEventListener("click", e=>{
   $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open");
   if(b.dataset.t) setTool(b.dataset.t);
   else if(b.dataset.c){ if(["er","laser","se","ls"].includes(tool)) setTool(drawBase); sel[palOf(sizeOf(tool))].c = +b.dataset.c; buildBar(); saveColors(); }
+  else if(b.dataset.wt){ TXW = (TXW + 1) % 3; try{ localStorage.setItem("boardTextWeight", TXW); }catch(e){} buildBar(); }
   else if(b.dataset.s){ sel[sizeOf(tool)].s = +b.dataset.s; buildBar(); }
 });
 /* 색 고르기 창: 끌면서 고르는 동안(input)은 맨 앞 칸 하나만 바꾸고, 다 고르면(change) 같은 색은 합치고 저장 */
@@ -1135,18 +1138,21 @@ function clearInk(){
 
 /* ---------- 글자 넣기 (도구 tx) ---------- */
 /* 누른 자리에 글자 칸이 열리고, Enter로 넣으면 글자 획 {t:"tx", text, fs, pts:둘레 상자}이 됨(지우개·되돌리기·같이 쓰기 모두 보통 획처럼) */
-const TXFONT = fs => `${fs}px Body,"Malgun Gothic",sans-serif`;
+const TXWN = ["보통", "굵게", "아주 굵게"];
+const TXFONT = (fs, fw = 0) => `${fw ? 700 : 400} ${fs}px Body,"Malgun Gothic",sans-serif`;
+const txLine = (fs, fw) => fw===2 ? fs*.07 : 0;    /* 아주 굵게: 굵은 글꼴 위에 같은 색 테두리를 덧그림(글꼴에 굵은 모양이 없어도 굵어 보이게) */
 function paintText(st, g){
-  const [x, y] = st.pts[0], fs = st.fs || 30;
+  const [x, y] = st.pts[0], fs = st.fs || 30, fw = st.fw || 0, lw = txLine(fs, fw);
   g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
-  g.fillStyle = st.c; g.font = TXFONT(fs); g.textBaseline = "top";
-  String(st.text || "").split("\n").forEach((ln, i)=>g.fillText(ln, x + 2, y + i*fs*1.25 + fs*.12));
+  g.fillStyle = g.strokeStyle = st.c; g.font = TXFONT(fs, fw); g.textBaseline = "top"; g.lineJoin = "round"; g.lineWidth = lw;
+  String(st.text || "").split("\n").forEach((ln, i)=>{ const yy = y + i*fs*1.25 + fs*.12; if(lw) g.strokeText(ln, x + 2, yy); g.fillText(ln, x + 2, yy); });
   g.restore();
 }
 function txOpen(q){
   const el = document.createElement("textarea"), fs = SIZES.tx[sel.tx.s];
   el.className = "bd-tx"; el.rows = 1; el.spellcheck = false;
-  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs); el.style.color = colorOf("pen");
+  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs, TXW); el.style.color = colorOf("pen");
+  if(TXW===2) el.style.webkitTextStroke = (fs*.07) + "px " + colorOf("pen");
   const grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
   el.addEventListener("input", grow);
   el.addEventListener("keydown", e=>{
@@ -1155,17 +1161,18 @@ function txOpen(q){
     else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
   });
   el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
-  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, c:colorOf("pen")}; grow();
+  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, fw:TXW, c:colorOf("pen")}; grow();
   setTimeout(()=>el.focus(), 0);
 }
 function txCommit(cancel){
   const E = TXE; if(!E) return; TXE = null;
   const text = E.el.value.replace(/\s+$/, ""); E.el.remove();
   if(cancel || !text.trim()) return;
-  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs);
-  const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4, h = lines.length*E.fs*1.25; ctx.restore();
+  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs, E.fw);
+  const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4 + txLine(E.fs, E.fw), h = lines.length*E.fs*1.25; ctx.restore();
   const x = E.x, y = E.y;
   const st = {t:"tx", c:E.c, w:1, fs:E.fs, text, pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]], k:E.k, id:ME + Date.now().toString(36), o:ME};
+  if(E.fw) st.fw = E.fw;
   touched = true; (INK[E.k] ||= []).push(st); pushAct(E.k, {a:"add", st}); send({type:"add", who:ME, st}); drawInk();
 }
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", ()=>{ doneSig = ""; drawInk(); });   /* 글꼴이 늦게 오면 글자를 다시 그림 */
