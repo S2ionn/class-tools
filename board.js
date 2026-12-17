@@ -1,14 +1,19 @@
 /* 판서 보드 (board.js) — 슬라이드 HTML 끝에 <script src=".../board.js"></script> 한 줄로 붙임
    필요한 페이지 전역: stage(슬라이드 담는 1280×720 div), slides(배열), cur(현재 번호), go(i), tg(cls),
-   SS 또는 S(슬라이드 데이터 배열, slides와 같은 순서), #ui(아래 버튼 막대 자리)
+   SS 또는 S(슬라이드 데이터 배열, slides와 같은 순서), #ui(버튼 자리: 왼쪽 아래 세로 줄이 됨, 판서 버튼은 오른쪽 아래 #penDock)
    기능: 펜·색연필·형광펜·지우개·레이저·도형, 굵기·색(직접 고르기), 되돌리기·다시 실행, 선 보정,
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17-5";
+const VERSION = "2026-12-17-6";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
+@font-face{font-family:BdHyemin;src:local("IM_Hyemin-Regular"),url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:BdHyemin;src:local("IM_Hyemin-Bold"),url(https://s2ionn.github.io/class-tools/fonts/IM_Hyemin-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:BdMiso;src:local("Dunggeunmiso-R"),url(https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-R.woff2) format("woff2");font-weight:400}
+@font-face{font-family:BdMiso;src:local("Dunggeunmiso-B"),url(https://s2ionn.github.io/class-tools/fonts/Dunggeunmiso-B.woff2) format("woff2");font-weight:700}
+@font-face{font-family:BdSsurround;src:local("Cafe24Ssurround"),url(https://s2ionn.github.io/class-tools/fonts/Cafe24Ssurround.woff2) format("woff2");font-weight:400 700}
 #bd{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none;z-index:5}
 #bd canvas{position:absolute;inset:0;width:1280px;height:720px}
 #hlc{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none;z-index:5;mix-blend-mode:multiply}
@@ -22,8 +27,24 @@ html,body,#stage{touch-action:none}
 .rcur svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .rcur b{position:absolute;left:16px;top:16px;font:700 11px Body,"Malgun Gothic",sans-serif;color:#fff;background:#7c3aed;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .bar{position:fixed;bottom:10px;transform:scale(var(--bk,1));display:flex;align-items:center;gap:1px;z-index:9;background:rgba(29,36,51,.94);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-#ui{right:14px;left:auto;transform-origin:right bottom;gap:1px;opacity:.55;transition:opacity .2s}
+#ui{left:12px;right:auto;flex-direction:column;align-items:stretch;transform-origin:left bottom;gap:1px;opacity:.55;transition:opacity .2s}
+#ui.bar > button{width:auto!important;justify-content:center}
+#ui .sep{width:auto;height:1px;margin:3px 4px}
+#ui #coBtn span{display:none}
+#ui .navrow{display:flex;gap:1px;align-items:center}
+#ui > span:not(.sep){text-align:center;padding:2px 0!important}
+#ui .navrow button.nav{flex:1;min-width:40px;height:38px}
+#ui .navrow svg{width:21px;height:21px}
+#penDock{right:14px;left:auto;transform-origin:right bottom;gap:1px}
+#penDock #penShow{display:none;width:12px;padding:0}
+#penDock.hid{opacity:.45;padding:2px}
+body:not(.drawing) #penDock.hid #penBtn,body:not(.drawing) #penDock.hid #penHide{display:none}
+body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
+.drawing #penDock #penShow{display:none}
+#penDock #penHide{width:20px;padding:0;justify-content:center;color:#7d8699}
+#penDock #penHide svg,#penDock #penShow svg{width:13px;height:13px}
 #ui:hover,.drawing #ui,#ui:has(.live){opacity:1}
+#penDock.hid:hover{opacity:1}
 #pen{left:12px;display:none;z-index:10;transform-origin:left bottom}
 #pen.lift{bottom:calc(16px + 44px*var(--bk,1))}
 .drawing #pen{display:flex}
@@ -41,7 +62,8 @@ html,body,#stage{touch-action:none}
 .hideKo #ui #koBtn,.hideNt #ui #ntBtn{color:#7d8699}
 #pen #colors,#pen #sizes{display:flex;gap:1px;align-items:center;padding:0 2px}
 #pen #colors{min-width:220px}
-#pen #sizes{min-width:148px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (기본 색+직접 고른 색 최대 7개+고르기, 굵기 최대 5칸) */
+#pen #sizes button.fn{width:64px;overflow:hidden;white-space:nowrap;padding:0 6px;color:#fff;font-size:15px}
+#pen #sizes{min-width:216px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (기본 색+직접 고른 색 최대 7개+고르기, 굵기 최대 5칸) */
 #pen button.c{width:20px;height:20px;padding:0;margin:0 3px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
 #pen button.c:hover{transform:scale(1.12)}
 #pen button.c.on{box-shadow:0 0 0 2px #1d2433,0 0 0 3.5px #fff}
@@ -68,7 +90,7 @@ html,body,#stage{touch-action:none}
 #cover.on{display:block}
 .inkOff #ink,.inkOff #hlc{opacity:0}
 #pen button.on2{color:#7ee08a}
-#co{position:fixed;right:14px;bottom:calc(10px + 52px*var(--bk,1));transform:scale(var(--bk,1));transform-origin:right bottom;width:300px;display:none;flex-direction:column;gap:10px;z-index:11;background:#1d2433;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14px Body,"Malgun Gothic",sans-serif}
+#co{position:fixed;left:var(--col,14px);bottom:10px;transform:scale(var(--bk,1));transform-origin:left bottom;width:300px;display:none;flex-direction:column;gap:10px;z-index:11;background:#1d2433;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14px Body,"Malgun Gothic",sans-serif}
 #co.open{display:flex}
 #co .row{display:flex;gap:6px}
 #co button{font:600 13px Body,"Malgun Gothic",sans-serif;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;background:#2e3546;color:#fff;flex:1}
@@ -110,7 +132,7 @@ html,body,#stage{touch-action:none}
 img.bd-print{display:none}
 @media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}img.bd-print.hl{z-index:49;mix-blend-mode:multiply}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
 
-@media print{#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#shapeMenu,#bdToast,#ui,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
+@media print{#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#shapeMenu,#bdToast,#ui,#penDock,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
 `;
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
 
@@ -214,7 +236,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="x" id="helpX" title="닫기">✕</button>
   <h3>판서 사용설명서</h3>
   <h4>시작</h4>
-  <ul><li>아래 <b>판서</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기</li>
+  <ul><li>오른쪽 아래 <b>판서</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기. 판서 버튼 옆 작은 화살표로 판서 버튼을 숨기고, 남은 가는 손잡이를 누르면 다시 보여요 (숨겨도 <kbd>P</kbd>로 켜져요)</li>
   <li>펜과 마우스로만 써져요. 손가락·손바닥이 닿아도 그려지지 않아요</li></ul>
   <h4>도구 (왼쪽 아래 막대)</h4>
   <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게</li>
@@ -222,7 +244,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
   <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
-  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억)</li>
+  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억). 글꼴은 굵기 옆 글꼴 이름 버튼으로(누를 때마다 혜민 → 미소 → 써라운드 → 고딕 → 슬라이드 글꼴), 처음엔 혜민체</li>
   <li><b>골라서 옮기기</b> <kbd>O</kbd> 필기를 둘러 고르면 파란 점선 상자. 상자를 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기, <kbd>Delete</kbd>로 지우기</li>
   <li><b>필기 숨기기</b> <kbd>H</kbd> 눈 버튼으로 필기를 잠깐 감췄다 다시 보이기 (지워지지 않아요)</li>
   <li><b>가리개</b> <kbd>C</kbd> 슬라이드 아래쪽을 판으로 덮어요. 판을 끌어 내리면 조금씩 보여요 (판서를 끈 채로도)</li>
@@ -236,7 +258,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li>직선은 웬만하면 가로·세로로 맞춰져요. 다른 각도는 <b>꾹 누른 뒤 움직이기</b></li>
   <li>글자 밑에 가로선을 그으면 글자 바로 밑에 붙어요 (밑줄)</li></ul>
   <h4>저장</h4>
-  <ul><li>아래 막대의 저장(↓) 버튼 → <b>필기한 장만</b> 또는 <b>전체 슬라이드</b>를 PDF로. 인쇄 창에서 대상을 "PDF로 저장"으로</li>
+  <ul><li>왼쪽 아래 버튼 줄의 저장(↓) 버튼 → <b>필기한 장만</b> 또는 <b>전체 슬라이드</b>를 PDF로. 인쇄 창에서 대상을 "PDF로 저장"으로</li>
   <li>필기는 이 기기(브라우저)에 슬라이드마다 저장돼요. 창을 닫거나 새로고침해도, 다음에 같은 링크로 열면 그대로 있어요. 같이 쓰기 방 링크(?room=방이름)로 열면 필기가 인터넷에도 저장돼서, 다른 기기에서 같은 방 링크로 열어도 그대로 있어요</li>
 </ul>
   <h4>고치기</h4>
@@ -264,19 +286,25 @@ document.body.insertAdjacentHTML("beforeend", `
 const ui = $("ui");
 ui.className = "bar";
 ui.innerHTML = `
-  <button class="ic nav" id="prevBtn" title="이전 (←)">${I.prev}</button>
-  <button class="ic nav" id="nextBtn" title="다음 (→)">${I.next}</button>
-  <span class="sep"></span>
-  <button id="coBtn" title="같이 쓰기">${I.users}<span>같이 쓰기</span></button>
-  <span class="sep"></span>
-  <button class="ic" id="blankBtn" title="다음에 빈 칠판 추가">${I.board}</button>
   <button id="unblankBtn" title="이 빈 칠판 지우기" style="display:none">${I.trash}<span>칠판 지우기</span></button>
-  <button id="koBtn" title="해석 보이기/숨기기 (K)">${eyes()}<span>해석</span></button>
-  <button id="ntBtn" title="문법 보이기/숨기기 (N)">${eyes()}<span>문법</span></button>
   <button class="ic" id="pdfBtn" title="필기 PDF로 저장">${I.pdf}</button>
+  <button id="coBtn" title="같이 쓰기">${I.users}<span>같이 쓰기</span></button>
+  <button class="ic" id="blankBtn" title="다음에 빈 칠판 추가">${I.board}</button>
   <button class="ic" id="fsBtn" title="전체화면 (F)">${I.full}</button>
   <span class="sep"></span>
-  <button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button>`;   /* 판서 버튼은 늘 오른쪽 끝 (다른 버튼이 생기거나 없어져도 자리 그대로) */
+  <button id="ntBtn" title="문법 보이기/숨기기 (N)">${eyes()}<span>문법</span></button>
+  <button id="koBtn" title="해석 보이기/숨기기 (K)">${eyes()}<span>해석</span></button>
+  <span class="sep"></span>
+  <div class="navrow"><button class="ic nav" id="prevBtn" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn" title="다음 (→)">${I.next}</button></div>`;
+/* 판서 버튼은 오른쪽 아래 구석에 따로 (다른 버튼이 생기거나 없어져도 자리 그대로). 옆 작은 버튼으로 숨기고, 숨기면 가는 손잡이만 남음 */
+const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+document.body.insertAdjacentHTML("beforeend", `<div id="penDock" class="bar"><button id="penShow" title="판서 버튼 보이기">${CHEV("M15 6l-6 6 6 6")}</button><button id="penHide" title="판서 버튼 숨기기">${CHEV("M9 6l6 6-6 6")}</button><button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button></div>`);
+const penHid = on => { $("penDock").classList.toggle("hid", on); try{ localStorage.setItem("boardPenHid", on ? "1" : ""); }catch(e){} setTimeout(uiScale, 0); };
+$("penHide").onclick = ()=>penHid(true); $("penShow").onclick = ()=>penHid(false);
+try{ if(localStorage.getItem("boardPenHid")) $("penDock").classList.add("hid"); }catch(e){}
+/* 페이지가 나중에 이전·다음 옆에 붙인 것은 밖으로: 버튼(목록 등)은 세로 줄 안, 글자(쪽 번호 등)는 이전·다음 바로 위 */
+new MutationObserver(()=>{ const nr = ui.querySelector(".navrow"); if(!nr) return;
+  [...nr.children].filter(e=>!e.classList.contains("nav")).forEach(e=>ui.insertBefore(e, e.tagName==="BUTTON" ? ($("ntBtn") || nr) : nr)); }).observe(ui, {childList:true, subtree:true});
 
 let toastT = 0;
 function toast(msg){ const t = $("bdToast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2200); }
@@ -503,9 +531,11 @@ let BK = 1;
 function uiScale(){
   BK = Math.min(1, innerWidth/1280, innerHeight/720);
   document.documentElement.style.setProperty("--bk", BK);
-  const p = $("pen"), u = $("ui"); if(!p || !u) return;
+  const p = $("pen"), u = $("ui"), d = $("penDock"); if(!p || !u || !d) return;
+  const ur = u.getBoundingClientRect(), x = ur.width && getComputedStyle(u).display!=="none" ? ur.right + 8 : 12;
+  p.style.left = x + "px"; document.documentElement.style.setProperty("--col", x + "px");
   p.classList.remove("lift");
-  const a = p.getBoundingClientRect(), b = u.getBoundingClientRect();
+  const a = p.getBoundingClientRect(), b = d.getBoundingClientRect();
   if(a.width && b.width && a.right > b.left - 8) p.classList.add("lift");
 }
 addEventListener("resize", ()=>{ uiScale(); setTimeout(penCursor, 50); }); setTimeout(uiScale, 0); addEventListener("load", uiScale);
@@ -547,7 +577,7 @@ function buildBar(){
                : st==="er" || st==="se" ? `width:${d}px;height:${d}px;background:none;border:2px ${st==="se" ? "dashed" : "solid"} #fff`
                : `width:${d}px;height:${d}px;background:${cc};box-shadow:0 0 0 1px rgba(255,255,255,.35)`;
     return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="${st==="tx" ? "글자 크기" : "굵기"} ${i+1}"><i style="${look}"></i></button>`;
-  }).join("") + (st==="tx" ? `<button class="s wt" data-wt="1" title="글자 굵기: ${TXWN[TXW]} (누를 때마다 보통 → 굵게 → 아주 굵게)"><b style="font:${TXW ? 700 : 400} 17px Body,'Malgun Gothic',sans-serif;color:#fff;${TXW===2 ? "-webkit-text-stroke:1.2px #fff;" : ""}">가</b></button>` : "");
+  }).join("") + (st==="tx" ? `<button class="s wt" data-wt="1" title="글자 굵기: ${TXWN[TXW]} (누를 때마다 보통 → 굵게 → 아주 굵게)"><b style="font:${TXW ? 700 : 400} 17px Body,'Malgun Gothic',sans-serif;color:#fff;${TXW===2 ? "-webkit-text-stroke:1.2px #fff;" : ""}">가</b></button><button class="s fn" data-fn="1" title="글꼴: ${TXF[TXFN][0]} (누를 때마다 바뀜)" style="font-family:${TXF[TXFN][1].replace(/"/g, "'")},Body,sans-serif">${TXF[TXFN][0]}</button>` : "");
   $("sizes").style.visibility = tool==="laser" || tool==="ls" ? "hidden" : "";
   document.querySelectorAll("#pen [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool));
   $("shapeBtn").innerHTML = I[shapeKind];
@@ -584,6 +614,7 @@ $("pen").addEventListener("click", e=>{
   if(b.dataset.t) setTool(b.dataset.t);
   else if(b.dataset.c){ if(["er","laser","se","ls"].includes(tool)) setTool(drawBase); sel[palOf(sizeOf(tool))].c = +b.dataset.c; buildBar(); saveColors(); }
   else if(b.dataset.wt){ TXW = (TXW + 1) % 3; try{ localStorage.setItem("boardTextWeight", TXW); }catch(e){} buildBar(); }
+  else if(b.dataset.fn){ TXFN = TXFK[(TXFK.indexOf(TXFN) + 1) % TXFK.length]; try{ localStorage.setItem("boardTextFont", TXFN); }catch(e){} TXFONT(30, 0, TXFN); buildBar(); }
   else if(b.dataset.s){ sel[sizeOf(tool)].s = +b.dataset.s; buildBar(); }
 });
 /* 색 고르기 창: 끌면서 고르는 동안(input)은 맨 앞 칸 하나만 바꾸고, 다 고르면(change) 같은 색은 합치고 저장 */
@@ -1139,19 +1170,26 @@ function clearInk(){
 /* ---------- 글자 넣기 (도구 tx) ---------- */
 /* 누른 자리에 글자 칸이 열리고, Enter로 넣으면 글자 획 {t:"tx", text, fs, pts:둘레 상자}이 됨(지우개·되돌리기·같이 쓰기 모두 보통 획처럼) */
 const TXWN = ["보통", "굵게", "아주 굵게"];
-const TXFONT = (fs, fw = 0) => `${fw ? 700 : 400} ${fs}px Body,"Malgun Gothic",sans-serif`;
+/* 글자 글꼴: 기본 혜민체. 고른 글꼴은 획에 ff로 남아 상대 화면·다시 열 때도 같은 글꼴 (ff 없는 예전 글자는 페이지 글꼴 Body) */
+const TXF = {hm:["혜민", "BdHyemin"], dg:["미소", "BdMiso"], cf:["써라운드", "BdSsurround"], mg:["고딕", '"Malgun Gothic"'], pg:["슬라이드", "Body"]};
+const TXFK = Object.keys(TXF);
+let TXFN = "hm"; try{ const v = localStorage.getItem("boardTextFont"); if(TXF[v]) TXFN = v; }catch(e){}
+const fontLoaded = new Set();
+const TXFONT = (fs, fw = 0, ff) => { const f = `${fw ? 700 : 400} ${fs}px ${ff && TXF[ff] ? TXF[ff][1] + "," : ""}Body,"Malgun Gothic",sans-serif`;
+  if(ff && document.fonts && !fontLoaded.has(ff + fw)){ fontLoaded.add(ff + fw); document.fonts.load(f).then(()=>{ doneSig = ""; drawInk(); }).catch(()=>{}); }
+  return f; };
 const txLine = (fs, fw) => fw===2 ? fs*.07 : 0;    /* 아주 굵게: 굵은 글꼴 위에 같은 색 테두리를 덧그림(글꼴에 굵은 모양이 없어도 굵어 보이게) */
 function paintText(st, g){
   const [x, y] = st.pts[0], fs = st.fs || 30, fw = st.fw || 0, lw = txLine(fs, fw);
   g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
-  g.fillStyle = g.strokeStyle = st.c; g.font = TXFONT(fs, fw); g.textBaseline = "top"; g.lineJoin = "round"; g.lineWidth = lw;
+  g.fillStyle = g.strokeStyle = st.c; g.font = TXFONT(fs, fw, st.ff); g.textBaseline = "top"; g.lineJoin = "round"; g.lineWidth = lw;
   String(st.text || "").split("\n").forEach((ln, i)=>{ const yy = y + i*fs*1.25 + fs*.12; if(lw) g.strokeText(ln, x + 2, yy); g.fillText(ln, x + 2, yy); });
   g.restore();
 }
 function txOpen(q){
   const el = document.createElement("textarea"), fs = SIZES.tx[sel.tx.s];
   el.className = "bd-tx"; el.rows = 1; el.spellcheck = false;
-  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs, TXW); el.style.color = colorOf("pen");
+  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs, TXW, TXFN); el.style.color = colorOf("pen");
   if(TXW===2) el.style.webkitTextStroke = (fs*.07) + "px " + colorOf("pen");
   const grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
   el.addEventListener("input", grow);
@@ -1161,18 +1199,19 @@ function txOpen(q){
     else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
   });
   el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
-  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, fw:TXW, c:colorOf("pen")}; grow();
+  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, fw:TXW, ff:TXFN, c:colorOf("pen")}; grow();
   setTimeout(()=>el.focus(), 0);
 }
 function txCommit(cancel){
   const E = TXE; if(!E) return; TXE = null;
   const text = E.el.value.replace(/\s+$/, ""); E.el.remove();
   if(cancel || !text.trim()) return;
-  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs, E.fw);
+  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs, E.fw, E.ff);
   const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4 + txLine(E.fs, E.fw), h = lines.length*E.fs*1.25; ctx.restore();
   const x = E.x, y = E.y;
   const st = {t:"tx", c:E.c, w:1, fs:E.fs, text, pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]], k:E.k, id:ME + Date.now().toString(36), o:ME};
   if(E.fw) st.fw = E.fw;
+  st.ff = E.ff;
   touched = true; (INK[E.k] ||= []).push(st); pushAct(E.k, {a:"add", st}); send({type:"add", who:ME, st}); drawInk();
 }
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", ()=>{ doneSig = ""; drawInk(); });   /* 글꼴이 늦게 오면 글자를 다시 그림 */
