@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17";
+const VERSION = "2026-12-17-2";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -809,7 +809,7 @@ function startStroke(e){
   activeId = e.pointerId;
   try{ ink.setPointerCapture(e.pointerId); }catch(err){}
   const q = pos(e);
-  if(tool==="laser"){ laserDown = true; laserAt(q, "down"); return; }
+  if(tool==="laser"){ laserDown = true; laserAt(q, "down", e.timeStamp); return; }
   if(tool==="se"){ seDown = true; seLast = null; seGone = []; eraseAt(q); return; }
   const base = tool==="shape" ? drawBase : tool, k = palOf(base);
   const c = base==="er" ? "#000" : colorOf(k);
@@ -826,7 +826,7 @@ ink.addEventListener("pointerdown", startStroke);
 ink.addEventListener("pointermove", e=>{
   if(e.pointerType==="touch") return;
   if(activeId!==null && e.pointerId!==activeId) return;
-  if(tool==="laser"){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>laserAt(pos(x), laserDown ? "move" : "hover")); return; }
+  if(tool==="laser"){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>laserAt(pos(x), laserDown ? "move" : "hover", x.timeStamp)); return; }
   if(tool==="se"){ if(seDown){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>eraseAt(pos(x))); } return; }
   if(!stroke) return;
   const q = pos(e);
@@ -1046,31 +1046,103 @@ function clearInk(){
 
 
 /* ---------- 레이저·상대 커서 ---------- */
-const LASER = {};                                 /* 누구 → {pts:[{x,y,t}], down} */
-let laserDown = false, fxOn = false, lastLaser = 0;
+const LASER = {};                                 /* 누구 → {pts:[{x,y,t}], down, hover, q:받은 것 줄, off} */
+let laserDown = false, fxOn = false, lastLaser = 0, laserBuf = [], laserT = 0;
 const LIFE = 320;                                 /* 꼬리가 남아 있는 시간(ms) */
+const LDELAY = 70;                                /* 받는 쪽: 이만큼 늦춰 고르게 재생(네트워크 흔들림을 메움) */
 /* 레이저: 누르고 있는 동안만 빨간 점이 따라오고, 떼면 꼬리가 부드럽게 줄어들며 사라짐 */
-function laserPush(L, x, y, now){
+function laserPush(L, x, y, t){
   const a = L.pts, last = a[a.length-1];
-  if(last && Math.hypot(x-last.x, y-last.y) < .6){ last.t = now; return; }
-  a.push({x, y, t:now}); if(a.length > 120) a.splice(0, a.length-120);
+  if(last){ if(t < last.t) t = last.t; if(Math.hypot(x-last.x, y-last.y) < 1.2){ last.t = t; return; } }
+  a.push({x, y, t}); if(a.length > 500) a.splice(0, a.length-500);
 }
-/* 레이저: 평소엔 빨간 점만 따라다니고(커서 대신), 누르고 있는 동안은 점 뒤로 꼬리가 생김 */
-function laserAt(q, phase){                        /* phase: "hover" | "down" | "move" | "up" | "out" */
+/* 레이저: 평소엔 빨간 점만 따라다니고(커서 대신), 누르고 있는 동안은 점 뒤로 꼬리가 생김.
+   ts: 포인터 이벤트 시각 — 한 번에 묶여 온 점(coalesced)도 저마다 제 시각을 가져야 꼬리가 고르게 가늘어짐 */
+function laserAt(q, phase, ts){                    /* phase: "hover" | "down" | "move" | "up" | "out" */
   const L = LASER.me ||= {pts:[], down:false, hover:null}, now = performance.now();
-  if(phase==="out"){ L.hover = null; send({type:"laser", who:ME, out:true}); kickFx(); return; }
-  if(phase==="up"){ L.down = false; send({type:"laser", who:ME, up:true}); kickFx(); return; }
+  const t = ts > 0 && ts <= now && now - ts < 200 ? ts : now;
+  if(phase==="out" || phase==="up"){
+    laserFlush(true);
+    if(phase==="out") L.hover = null; else L.down = false;
+    send({type:"laser", who:ME, out:phase==="out", up:phase==="up", t}); kickFx(); return;
+  }
   if(!q) return;
   L.hover = {x:q[0], y:q[1]};
   if(phase==="down"){ L.pts = []; L.down = true; }
-  if(L.down) laserPush(L, q[0], q[1], now);
-  if(conns.length && (phase==="down" || Date.now()-lastLaser > (L.down ? 16 : 30))){
-    lastLaser = Date.now(); send({type:"laser", who:ME, x:q[0], y:q[1], down:phase==="down", hover:!L.down});
+  if(L.down) laserPush(L, q[0], q[1], t);
+  if(conns.length){                                /* 지난번 보낸 뒤 움직인 점을 모두(시각과 함께) 모아 보냄 */
+    if(phase==="down") laserBuf = [];
+    laserBuf.push([Math.round(q[0]*10)/10, Math.round(q[1]*10)/10, Math.round(t)]);
+    if(laserBuf.length > 40) laserBuf.splice(0, laserBuf.length-40);
+    laserFlush(phase==="down", phase==="down");
+    clearTimeout(laserT); if(laserBuf.length) laserT = setTimeout(()=>laserFlush(true), 20);   /* 멈춘 자리도 꼭 보냄 */
   }
   kickFx();
 }
-function hideLaser(){ const L = LASER.me; if(L && (L.down || L.pts.length || L.hover)){ L.down = false; L.pts = []; L.hover = null; laserDown = false; send({type:"laser", who:ME, out:true}); kickFx(); } }
+function laserFlush(force, down){
+  if(!conns.length || !laserBuf.length) return;
+  const L = LASER.me; if(!force && Date.now()-lastLaser < (L && L.down ? 16 : 30)) return;
+  lastLaser = Date.now(); const z = laserBuf[laserBuf.length-1];
+  send({type:"laser", who:ME, x:z[0], y:z[1], down:!!down, hover:!(L && L.down), ps:laserBuf, t:z[2]});   /* x,y: 예전 board.js용 */
+  laserBuf = [];
+}
+function hideLaser(){ const L = LASER.me; laserBuf = []; clearTimeout(laserT); if(L && (L.down || L.pts.length || L.hover)){ L.down = false; L.pts = []; L.hover = null; laserDown = false; send({type:"laser", who:ME, out:true}); kickFx(); } }
 function kickFx(){ if(!fxOn){ fxOn = true; requestAnimationFrame(drawFx); } }
+/* 받은 레이저: 보낸 쪽 시각을 내 시각으로 옮겨(off) 줄(q)에 넣고, drawFx가 LDELAY만큼 늦춰 차례로 재생 */
+function laserRecv(Lz, msg){
+  const now = performance.now();
+  if(msg.t==null){                                  /* 예전 board.js(또는 레이저 끄기): 받은 대로 바로 */
+    if(msg.out){ Lz.hover = null; Lz.down = false; Lz.pts = []; Lz.q = []; Lz.hx = null; }
+    else if(msg.up){ Lz.down = false; }
+    else if(msg.hover){ Lz.hover = {x:msg.x, y:msg.y}; Lz.down = false; }
+    else if(msg.x!=null){ Lz.hover = {x:msg.x, y:msg.y}; if(msg.down || !Lz.down){ Lz.pts = []; Lz.down = true; } laserPush(Lz, msg.x, msg.y, now); }
+    return;
+  }
+  const s = now - msg.t;                            /* 시계 차이 + 전송 시간 — 가장 빨리 온 것을 기준으로, 조금씩 늦춰 줌 */
+  Lz.off = Lz.off==null || Math.abs(s - Lz.off) > 1500 ? s : Math.min(Lz.off + .3, s);
+  const q = Lz.q ||= [];
+  if(msg.out || msg.up){ q.push({k:msg.out ? "out" : "up", t:msg.t + Lz.off}); return; }
+  const ps = msg.ps || [[msg.x, msg.y, msg.t]];
+  ps.forEach((p,i)=>q.push({k:msg.hover ? "hover" : (msg.down && i===0 ? "down" : "move"), x:p[0], y:p[1], t:p[2] + Lz.off}));
+  if(q.length > 400) q.splice(0, q.length-400);
+}
+function laserPlay(Lz, now){
+  const q = Lz.q; if(!q || !q.length) return;
+  const T = now - LDELAY;
+  while(q.length && q[0].t <= T){
+    const e = q.shift();
+    if(e.k==="out"){ Lz.hover = null; Lz.down = false; Lz.hx = null; }
+    else if(e.k==="up"){ Lz.down = false; }
+    else{
+      if(e.k==="down" || (e.k==="move" && !Lz.down)){ Lz.pts = []; Lz.down = true; }
+      if(e.k==="hover") Lz.down = false;
+      Lz.hover = {x:e.x, y:e.y}; Lz.hx = e;
+      if(Lz.down) laserPush(Lz, e.x, e.y, e.t + LDELAY);
+    }
+  }
+  const n = q[0], p = Lz.hx;                        /* 다음 점까지 시간에 맞춰 이어 줌 */
+  if(n && p && n.x!=null && n.k!=="down" && n.t > p.t){
+    const k = Math.max(0, Math.min(1, (T - p.t)/(n.t - p.t))), x = p.x + (n.x-p.x)*k, y = p.y + (n.y-p.y)*k;
+    Lz.hover = {x, y};
+    if(Lz.down) laserPush(Lz, x, y, now);
+  }
+}
+function smoothPts(a){                              /* 점 사이를 곡선(Catmull-Rom)으로 메워 꼬리가 각지지 않게 */
+  const n = a.length; if(n < 3) return a;
+  const out = [a[0]];
+  for(let i=0;i<n-1;i++){
+    const p0 = a[Math.max(0,i-1)], p1 = a[i], p2 = a[i+1], p3 = a[Math.min(n-1,i+2)];
+    const m = Math.min(8, Math.floor(Math.hypot(p2.x-p1.x, p2.y-p1.y)/3));
+    for(let j=1;j<=m;j++){
+      const s = j/(m+1), s2 = s*s, s3 = s2*s;
+      out.push({x:.5*(2*p1.x + (-p0.x+p2.x)*s + (2*p0.x-5*p1.x+4*p2.x-p3.x)*s2 + (-p0.x+3*p1.x-3*p2.x+p3.x)*s3),
+                y:.5*(2*p1.y + (-p0.y+p2.y)*s + (2*p0.y-5*p1.y+4*p2.y-p3.y)*s2 + (-p0.y+3*p1.y-3*p2.y+p3.y)*s3),
+                t:p1.t + (p2.t-p1.t)*s});
+    }
+    out.push(p2);
+  }
+  return out;
+}
 function ribbon(a, now, maxW){                     /* 시간이 지날수록 가늘어지는 꼬리 띠(채운 다각형) */
   const n = a.length, L = [], R = [];
   for(let i=0;i<n;i++){
@@ -1089,17 +1161,20 @@ function drawFx(){
   fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fx.width,fx.height); fctx.setTransform(2,0,0,2,0,0);
   let alive = false;
   for(const who in LASER){
-    const Lz = LASER[who], a = Lz.pts;
+    const Lz = LASER[who];
+    if(who!=="me") laserPlay(Lz, now);
+    const a = Lz.pts;
     while(a.length > 2 && a[1].t < cut) a.shift();               /* 오래된 점은 버리되 */
     if(a.length >= 2 && a[0].t < cut){                            /* 맨 끝은 시간에 맞춰 조금씩 당겨 부드럽게 줄어듦 */
       const k = Math.min(1, (cut - a[0].t) / Math.max(1, a[1].t - a[0].t));
       a[0] = {x:a[0].x + (a[1].x-a[0].x)*k, y:a[0].y + (a[1].y-a[0].y)*k, t:cut};
     }
     if(!Lz.down && a.length && a[a.length-1].t < cut) Lz.pts = [];
-    if(Lz.down || Lz.hover || Lz.pts.length) alive = true;
+    if(Lz.down || Lz.hover || Lz.pts.length || (Lz.q && Lz.q.length)) alive = true;
     if(Lz.pts.length >= 2){
-      fctx.fillStyle = "rgba(255,40,40,.22)"; ribbon(a, now, 13);
-      fctx.fillStyle = "rgba(255,55,55,.9)"; ribbon(a, now, 4.2);
+      const sm = smoothPts(Lz.pts);
+      fctx.fillStyle = "rgba(255,40,40,.22)"; ribbon(sm, now, 13);
+      fctx.fillStyle = "rgba(255,55,55,.9)"; ribbon(sm, now, 4.2);
     }
     const h = Lz.down && Lz.pts.length ? Lz.pts[Lz.pts.length-1] : Lz.hover;
     if(h){                                         /* 빛나는 빨간 점 */
@@ -1247,17 +1322,8 @@ function apply(msg, from){
   else if(t==="cur"){ showRcur(msg); }
   else if(t==="app"){ dispatchEvent(new CustomEvent("boardapp", {detail:msg.data})); }   /* 페이지가 보낸 자기 메시지(예: 소리 맞추기) */
   else if(t==="laser"){
-    const Lz = LASER[msg.who] ||= {pts:[], down:false, hover:null}, now = performance.now();
-    if(msg.out){ Lz.hover = null; Lz.down = false; }
-    else if(msg.up){ Lz.down = false; }
-    else if(msg.hover){ Lz.hover = {x:msg.x, y:msg.y}; Lz.down = false; }
-    else if(msg.x!=null){
-      Lz.hover = {x:msg.x, y:msg.y};
-      if(msg.down || !Lz.down){ Lz.pts = []; Lz.down = true; }
-      const last = Lz.pts[Lz.pts.length-1];
-      if(last){ for(let s=1;s<3;s++) laserPush(Lz, last.x + (msg.x-last.x)*s/3, last.y + (msg.y-last.y)*s/3, now - 16 + s*5); }   /* 받은 점 사이를 메워 부드럽게 */
-      laserPush(Lz, msg.x, msg.y, now);
-    }
+    const Lz = LASER[msg.who] ||= {pts:[], down:false, hover:null};
+    laserRecv(Lz, msg);
     kickFx();
   }
   if(isHost && t!=="sync") send(msg, from);
