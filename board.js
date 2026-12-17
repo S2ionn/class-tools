@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17-6";
+const VERSION = "2026-12-17-7";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -244,7 +244,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
   <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
-  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억). 글꼴은 굵기 옆 글꼴 이름 버튼으로(누를 때마다 혜민 → 미소 → 써라운드 → 고딕 → 슬라이드 글꼴), 처음엔 혜민체</li>
+  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억). 글꼴은 굵기 옆 글꼴 이름 버튼으로(누를 때마다 혜민 → 미소 → 써라운드 → 고딕 → 슬라이드 글꼴), 처음엔 혜민체. 이미 넣은 글자를 글자 도구로 누르면 다시 고칠 수 있어요(내용을 다 지우고 <kbd>Enter</kbd>면 그 글자가 지워짐). 칸이 열려 있는 동안 색·크기·굵기·글꼴 버튼을 누르면 그 글자에 바로 바뀌어요</li>
   <li><b>골라서 옮기기</b> <kbd>O</kbd> 필기를 둘러 고르면 파란 점선 상자. 상자를 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기, <kbd>Delete</kbd>로 지우기</li>
   <li><b>필기 숨기기</b> <kbd>H</kbd> 눈 버튼으로 필기를 잠깐 감췄다 다시 보이기 (지워지지 않아요)</li>
   <li><b>가리개</b> <kbd>C</kbd> 슬라이드 아래쪽을 판으로 덮어요. 판을 끌어 내리면 조금씩 보여요 (판서를 끈 채로도)</li>
@@ -616,6 +616,10 @@ $("pen").addEventListener("click", e=>{
   else if(b.dataset.wt){ TXW = (TXW + 1) % 3; try{ localStorage.setItem("boardTextWeight", TXW); }catch(e){} buildBar(); }
   else if(b.dataset.fn){ TXFN = TXFK[(TXFK.indexOf(TXFN) + 1) % TXFK.length]; try{ localStorage.setItem("boardTextFont", TXFN); }catch(e){} TXFONT(30, 0, TXFN); buildBar(); }
   else if(b.dataset.s){ sel[sizeOf(tool)].s = +b.dataset.s; buildBar(); }
+  if(TXE && tool==="tx") txStyle(b.dataset.c ? "c" : b.dataset.wt ? "fw" : b.dataset.fn ? "ff" : b.dataset.s ? "fs" : "");
+});
+$("pen").addEventListener("pointerdown", e=>{      /* 글자 칸이 열려 있으면 색·크기·굵기·글꼴 버튼을 눌러도 칸이 닫히지 않게 */
+  const b = e.target.closest("button"); if(TXE && b && (b.dataset.c || b.dataset.wt || b.dataset.fn || b.dataset.s)) e.preventDefault();
 });
 /* 색 고르기 창: 끌면서 고르는 동안(input)은 맨 앞 칸 하나만 바꾸고, 다 고르면(change) 같은 색은 합치고 저장 */
 let picking = null;
@@ -924,7 +928,7 @@ function startStroke(e){
   const q = pos(e);
   if(tool==="laser"){ laserDown = true; laserAt(q, "down", e.timeStamp); return; }
   if(tool==="se"){ seDown = true; seLast = null; seGone = []; eraseAt(q); return; }
-  if(tool==="tx"){ if(TXE) txCommit(); else if(!(tapAt && tapAt.el)) txOpen(q); return; }
+  if(tool==="tx"){ if(TXE) txCommit(); else if(!(tapAt && tapAt.el)){ const old = txAt(q); txOpen(q, old); } return; }
   if(tool==="ls"){ lsDown(q); return; }
   if(INKOFF) inkOff(false);                          /* 숨긴 채로 쓰기 시작하면 다시 보이게 */
   const base = tool==="shape" ? drawBase : tool, k = palOf(base);
@@ -1180,18 +1184,26 @@ const TXFONT = (fs, fw = 0, ff) => { const f = `${fw ? 700 : 400} ${fs}px ${ff &
   return f; };
 const txLine = (fs, fw) => fw===2 ? fs*.07 : 0;    /* 아주 굵게: 굵은 글꼴 위에 같은 색 테두리를 덧그림(글꼴에 굵은 모양이 없어도 굵어 보이게) */
 function paintText(st, g){
+  if(TXE && TXE.st===st) return;                   /* 고치는 중인 글자는 글자 칸만 보임 */
   const [x, y] = st.pts[0], fs = st.fs || 30, fw = st.fw || 0, lw = txLine(fs, fw);
   g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
   g.fillStyle = g.strokeStyle = st.c; g.font = TXFONT(fs, fw, st.ff); g.textBaseline = "top"; g.lineJoin = "round"; g.lineWidth = lw;
   String(st.text || "").split("\n").forEach((ln, i)=>{ const yy = y + i*fs*1.25 + fs*.12; if(lw) g.strokeText(ln, x + 2, yy); g.fillText(ln, x + 2, yy); });
   g.restore();
 }
-function txOpen(q){
-  const el = document.createElement("textarea"), fs = SIZES.tx[sel.tx.s];
+function txAt(q){                                 /* 이 자리에 있는 글자 획(맨 위 것) */
+  const a = INK[skey()] || [];
+  for(let j=a.length-1;j>=0;j--){ const st = a[j]; if(st.t!=="tx") continue; const b = boxOf(st); if(q[0]>=b.l-4 && q[0]<=b.r+4 && q[1]>=b.t-4 && q[1]<=b.b+4) return st; }
+  return null;
+}
+function txOpen(q, old){                           /* old: 이미 넣은 글자를 다시 고칠 때 그 획 */
+  const el = document.createElement("textarea"), fs = old ? old.fs || 30 : SIZES.tx[sel.tx.s];
+  const fw = old ? old.fw || 0 : TXW, ff = old ? old.ff : TXFN, c = old ? old.c : colorOf("pen");
+  const x0 = old ? old.pts[0][0] : q[0], y0 = old ? old.pts[0][1] : q[1] - fs*.6;
   el.className = "bd-tx"; el.rows = 1; el.spellcheck = false;
-  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs, TXW, TXFN); el.style.color = colorOf("pen");
-  if(TXW===2) el.style.webkitTextStroke = (fs*.07) + "px " + colorOf("pen");
-  const grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
+  el.style.left = x0 + "px"; el.style.top = y0 + "px"; txLook(el, fs, fw, ff, c);
+  if(old) el.value = old.text || "";
+  const grow = el.grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
   el.addEventListener("input", grow);
   el.addEventListener("keydown", e=>{
     e.stopPropagation();
@@ -1199,20 +1211,44 @@ function txOpen(q){
     else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
   });
   el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
-  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, fw:TXW, ff:TXFN, c:colorOf("pen")}; grow();
-  setTimeout(()=>el.focus(), 0);
+  bd.appendChild(el); TXE = {el, x:x0, y:y0, k:skey(), fs, fw, ff, c, st:old || null}; grow();
+  if(old){ doneSig = ""; drawInk(); }
+  setTimeout(()=>{ el.focus(); if(old){ const n = el.value.length; el.setSelectionRange(n, n); } }, 0);
+}
+function txLook(el, fs, fw, ff, c){
+  el.style.font = TXFONT(fs, fw, ff); el.style.color = c; el.style.webkitTextStroke = fw===2 ? (fs*.07) + "px " + c : "";
+}
+function txStyle(kind){                            /* 글자 칸이 열린 채 색·크기·굵기·글꼴 버튼을 누르면 그것만 그 글자에 바로 */
+  const E = TXE; if(!E || !kind) return;
+  if(kind==="c") E.c = colorOf("pen"); else if(kind==="fs") E.fs = SIZES.tx[sel.tx.s]; else if(kind==="fw") E.fw = TXW; else if(kind==="ff") E.ff = TXFN;
+  txLook(E.el, E.fs, E.fw, E.ff, E.c); E.el.grow && E.el.grow(); E.el.focus();
 }
 function txCommit(cancel){
   const E = TXE; if(!E) return; TXE = null;
   const text = E.el.value.replace(/\s+$/, ""); E.el.remove();
+  const old = E.st;
+  if(old){                                         /* 이미 있던 글자 고치기 */
+    const a = INK[E.k] || [], i = a.indexOf(old);
+    const same = text===old.text && E.c===old.c && E.fs===(old.fs || 30) && E.fw===(old.fw || 0) && E.ff===old.ff;
+    if(cancel || i<0 || same){ doneSig = ""; drawInk(); return; }
+    if(!text.trim()){ a.splice(i,1); pushAct(E.k, {a:"rm", list:[{st:old, i}]}); send({type:"del", k:E.k, id:old.id}); touched = true; doneSig = ""; drawInk(); return; }
+    const b = snap(old); old.text = text; old.c = E.c; old.fs = E.fs; if(E.fw) old.fw = E.fw; else delete old.fw; old.ff = E.ff;
+    old.pts = txBox(text, old.pts[0][0], old.pts[0][1], E.fs, E.fw, E.ff); BOX.delete(old);
+    const af = snap(old); pushAct(E.k, {a:"mv", list:[{id:old.id, b, a:af}]}); inkRev++; touched = true;
+    send({type:"mv", k:E.k, list:[{id:old.id, ...af}]}); doneSig = ""; drawInk(); return;
+  }
   if(cancel || !text.trim()) return;
-  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs, E.fw, E.ff);
-  const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4 + txLine(E.fs, E.fw), h = lines.length*E.fs*1.25; ctx.restore();
   const x = E.x, y = E.y;
+  const box = txBox(text, x, y, E.fs, E.fw, E.ff), w = box[1][0]-x, h = box[2][1]-y;
   const st = {t:"tx", c:E.c, w:1, fs:E.fs, text, pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]], k:E.k, id:ME + Date.now().toString(36), o:ME};
   if(E.fw) st.fw = E.fw;
   st.ff = E.ff;
   touched = true; (INK[E.k] ||= []).push(st); pushAct(E.k, {a:"add", st}); send({type:"add", who:ME, st}); drawInk();
+}
+function txBox(text, x, y, fs, fw, ff){           /* 글자 둘레 상자 5점 */
+  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(fs, fw, ff);
+  const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4 + txLine(fs, fw), h = lines.length*fs*1.25; ctx.restore();
+  return [[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
 }
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", ()=>{ doneSig = ""; drawInk(); });   /* 글꼴이 늦게 오면 글자를 다시 그림 */
 
@@ -1228,7 +1264,8 @@ function selBox(){
   return {l:l-6, t:t-6, r:r+6, b:b+6};
 }
 function inPoly(x, y, P){ let c = false; for(let i=0, j=P.length-1; i<P.length; j=i++){ const a = P[i], b = P[j]; if((a[1]>y) !== (b[1]>y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
-const snap = st => ({pts:st.pts.map(p=>p.slice()), w:st.w, fs:st.fs});
+const TXK = ["text", "c", "fw", "ff"];             /* 글자 고치기 때 같이 오가는 값 */
+const snap = st => { const o = {pts:st.pts.map(p=>p.slice()), w:st.w, fs:st.fs}; if(st.t==="tx") TXK.forEach(x=>o[x] = st[x]===undefined ? null : st[x]); return o; };
 function lsDown(q){
   const B = SEL && SEL.k===skey() ? selBox() : null;
   if(B && Math.abs(q[0]-B.r) <= HANDLE && Math.abs(q[1]-B.b) <= HANDLE){
@@ -1276,12 +1313,12 @@ function lsUp(){
 }
 function mvSet(k, list){                           /* 받은 옮기기·크기 바꾸기를 그대로 */
   const a = INK[k] || []; let n = 0;
-  list.forEach(m=>{ const st = a.find(s=>s.id===m.id); if(!st) return; st.pts = m.pts; if(m.w!=null) st.w = m.w; if(m.fs!=null) st.fs = m.fs; BOX.delete(st); n++; });
+  list.forEach(m=>{ const st = a.find(s=>s.id===m.id); if(!st) return; st.pts = m.pts; if(m.w!=null) st.w = m.w; if(m.fs!=null) st.fs = m.fs; if(st.t==="tx") TXK.forEach(x=>{ if(!(x in m)) return; if(m[x]===null) delete st[x]; else st[x] = m[x]; }); BOX.delete(st); n++; });
   if(n){ inkRev++; doneSig = ""; kickFx(); }
   return n;
 }
 function mvApply(k, list, side){                   /* 되돌리기(b: 옮기기 전) / 다시 실행(a: 옮긴 뒤) */
-  const out = list.map(x=>({id:x.id, pts:x[side].pts.map(p=>p.slice()), w:x[side].w, fs:x[side].fs}));
+  const out = list.map(x=>{ const o = {id:x.id, pts:x[side].pts.map(p=>p.slice()), w:x[side].w, fs:x[side].fs}; TXK.forEach(y=>{ if(y in x[side]) o[y] = x[side][y]; }); return o; });
   const n = mvSet(k, out); if(n) send({type:"mv", k, list:out}); return n;
 }
 function lsDelete(){
