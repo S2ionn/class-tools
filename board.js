@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-13-4";
+const VERSION = "2026-12-17";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -40,6 +40,8 @@ html,body,#stage{touch-action:none}
 .hideKo #koBtn .off,.hideNt #ntBtn .off{display:block}
 .hideKo #ui #koBtn,.hideNt #ui #ntBtn{color:#7d8699}
 #pen #colors,#pen #sizes{display:flex;gap:1px;align-items:center;padding:0 2px}
+#pen #colors{min-width:212px}
+#pen #sizes{min-width:148px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (색 최대 6+직접 고른 색+고르기, 굵기 최대 5칸) */
 #pen button.c{width:20px;height:20px;padding:0;margin:0 3px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
 #pen button.c:hover{transform:scale(1.12)}
 #pen button.c.on{box-shadow:0 0 0 2px #1d2433,0 0 0 3.5px #fff}
@@ -228,7 +230,6 @@ ui.innerHTML = `
   <button class="ic nav" id="prevBtn" title="이전 (←)">${I.prev}</button>
   <button class="ic nav" id="nextBtn" title="다음 (→)">${I.next}</button>
   <span class="sep"></span>
-  <button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button>
   <button id="coBtn" title="같이 쓰기">${I.users}<span>같이 쓰기</span></button>
   <span class="sep"></span>
   <button class="ic" id="blankBtn" title="다음에 빈 칠판 추가">${I.board}</button>
@@ -236,7 +237,9 @@ ui.innerHTML = `
   <button id="koBtn" title="해석 보이기/숨기기 (K)">${eyes()}<span>해석</span></button>
   <button id="ntBtn" title="문법 보이기/숨기기 (N)">${eyes()}<span>문법</span></button>
   <button class="ic" id="pdfBtn" title="필기 PDF로 저장">${I.pdf}</button>
-  <button class="ic" id="fsBtn" title="전체화면 (F)">${I.full}</button>`;
+  <button class="ic" id="fsBtn" title="전체화면 (F)">${I.full}</button>
+  <span class="sep"></span>
+  <button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button>`;   /* 판서 버튼은 늘 오른쪽 끝 (다른 버튼이 생기거나 없어져도 자리 그대로) */
 
 let toastT = 0;
 function toast(msg){ const t = $("bdToast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2200); }
