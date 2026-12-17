@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17-2";
+const VERSION = "2026-12-17-4";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -40,8 +40,8 @@ html,body,#stage{touch-action:none}
 .hideKo #koBtn .off,.hideNt #ntBtn .off{display:block}
 .hideKo #ui #koBtn,.hideNt #ui #ntBtn{color:#7d8699}
 #pen #colors,#pen #sizes{display:flex;gap:1px;align-items:center;padding:0 2px}
-#pen #colors{min-width:212px}
-#pen #sizes{min-width:148px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (색 최대 6+직접 고른 색+고르기, 굵기 최대 5칸) */
+#pen #colors{min-width:220px}
+#pen #sizes{min-width:148px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (기본 색+직접 고른 색 최대 7개+고르기, 굵기 최대 5칸) */
 #pen button.c{width:20px;height:20px;padding:0;margin:0 3px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
 #pen button.c:hover{transform:scale(1.12)}
 #pen button.c.on{box-shadow:0 0 0 2px #1d2433,0 0 0 3.5px #fff}
@@ -53,6 +53,21 @@ html,body,#stage{touch-action:none}
 #pen button.s i{display:block;border-radius:50%}
 #shapeMenu,#eraseMenu{position:fixed;display:none;gap:2px;padding:4px;z-index:12;transform:scale(var(--bk,1));transform-origin:left bottom}
 #shapeMenu.open,#eraseMenu.open{display:flex}
+#tmr{position:fixed;display:none;flex-direction:column;gap:8px;z-index:12;width:236px;transform:scale(var(--bk,1));transform-origin:left bottom;background:#1d2433;color:#fff;border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 14px Body,"Malgun Gothic",sans-serif}
+#tmr.open{display:flex}
+#tmr .row{display:flex;gap:6px;align-items:center}
+#tmr input{width:58px;font:700 22px Body,"Malgun Gothic",sans-serif;text-align:center;border:0;border-radius:8px;padding:4px 2px;background:#fff;color:#1d2433}
+#tmr button{flex:1;font:600 13px Body,"Malgun Gothic",sans-serif;border:0;border-radius:8px;padding:8px 4px;cursor:pointer;background:#2e3546;color:#fff}
+#tmr button.main{background:#e8633a}
+#tmrShow{position:fixed;left:10px;top:8px;z-index:9;display:none;background:rgba(29,36,51,.88);color:#fff;font:700 28px/1 Consolas,"Malgun Gothic",monospace;padding:8px 14px;border-radius:10px;cursor:pointer;transform:scale(var(--bk,1));transform-origin:left top;font-variant-numeric:tabular-nums}
+#tmrShow.pause{color:#c7ccd6}
+#tmrShow.done{background:#dc2626}
+#timerBtn.live{color:#7ee08a}
+#bd textarea.bd-tx{position:absolute;pointer-events:auto;margin:0;padding:0 2px;border:1px dashed #2563eb;background:rgba(255,255,255,.75);outline:none;resize:none;overflow:hidden;white-space:pre;line-height:1.25;min-width:60px;z-index:3}
+#cover{position:absolute;left:0;width:1280px;bottom:0;display:none;pointer-events:auto;touch-action:none;cursor:ns-resize;background:#eef0f3;border-top:3px solid #8b93a3}
+#cover.on{display:block}
+.inkOff #ink,.inkOff #hlc{opacity:0}
+#pen button.on2{color:#7ee08a}
 #co{position:fixed;right:14px;bottom:calc(10px + 52px*var(--bk,1));transform:scale(var(--bk,1));transform-origin:right bottom;width:300px;display:none;flex-direction:column;gap:10px;z-index:11;background:#1d2433;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14px Body,"Malgun Gothic",sans-serif}
 #co.open{display:flex}
 #co .row{display:flex;gap:6px}
@@ -95,7 +110,7 @@ html,body,#stage{touch-action:none}
 img.bd-print{display:none}
 @media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}img.bd-print.hl{z-index:49;mix-blend-mode:multiply}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
 
-@media print{#bd,#hlc,#pen,#co,#shapeMenu,#bdToast,#ui,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
+@media print{#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#shapeMenu,#bdToast,#ui,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
 `;
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
 
@@ -115,6 +130,10 @@ const I = {
   star: ic('<path d="M12 2.5 17.8 20.5 2.6 9.4h18.8L6.2 20.5Z"/>'),
   undo: ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   redo: ic('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
+  text: ic('<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>'),
+  lasso: ic('<ellipse cx="12" cy="10" rx="8" ry="6" stroke-dasharray="3 2.5"/><path d="M8.5 15.2c-1.2 1.8-.4 4 1.8 4.8"/>'),
+  cover: ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><path d="M8 7h8"/>'),
+  timer: ic('<circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2"/><path d="M9 2h6"/><path d="M12 2v4"/>'),
   trash: ic('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
   users: ic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
@@ -139,11 +158,23 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="ic" id="eraseBtn" title="지우개 — 눌러서 종류 고르기 (E)">${I.er}</button>
   <button class="ic" data-t="laser" title="레이저 포인터 (L)">${I.laser}</button>
   <button class="ic" data-t="shape" id="shapeBtn" title="도형">${I.circle}</button>
+  <button class="ic" data-t="tx" title="글자 넣기 (X)">${I.text}</button>
+  <button class="ic" data-t="ls" title="골라서 옮기기 (O): 둘러 고르고, 끌어 옮기고, 오른쪽 아래 네모로 크기">${I.lasso}</button>
   <span class="sep"></span>
   <button class="ic" id="undoBtn" title="되돌리기 (Ctrl+Z)">${I.undo}</button>
   <button class="ic" id="redoBtn" title="다시 실행 (Ctrl+Y)">${I.redo}</button>
   <button class="ic" id="clearBtn" title="이 장 모두 지우기 (Delete)">${I.trash}</button>
+  <span class="sep"></span>
+  <button class="ic" id="hideBtn" title="필기 잠깐 숨기기 (H)">${I.eye}</button>
+  <button class="ic" id="coverBtn" title="가리개 (C): 끌어서 조금씩 보여 주기">${I.cover}</button>
+  <button class="ic" id="timerBtn" title="타이머 (T)">${I.timer}</button>
 </div>
+<div id="tmr">
+  <div class="row"><input id="tmM" type="number" min="0" max="99" inputmode="numeric"><span>분</span><input id="tmS" type="number" min="0" max="59" inputmode="numeric"><span>초</span></div>
+  <div class="row"><button data-tm="60">1분</button><button data-tm="180">3분</button><button data-tm="300">5분</button><button data-tm="600">10분</button></div>
+  <div class="row"><button class="main" id="tmGo">시작</button><button id="tmReset">처음으로</button></div>
+</div>
+<div id="tmrShow" title="타이머"></div>
 <div id="eraseMenu" class="bar">
   <button data-em="er" title="문지른 곳만 지워요 (E)">${I.er}<span>지우개</span></button>
   <button data-em="se" title="닿은 선을 통째로 지워요 (S)">${I.se}<span>획 지우개</span></button>
@@ -191,9 +222,15 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
   <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
+  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼</li>
+  <li><b>골라서 옮기기</b> <kbd>O</kbd> 필기를 둘러 고르면 파란 점선 상자. 상자를 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기, <kbd>Delete</kbd>로 지우기</li>
+  <li><b>필기 숨기기</b> <kbd>H</kbd> 눈 버튼으로 필기를 잠깐 감췄다 다시 보이기 (지워지지 않아요)</li>
+  <li><b>가리개</b> <kbd>C</kbd> 슬라이드 아래쪽을 판으로 덮어요. 판을 끌어 내리면 조금씩 보여요 (판서를 끈 채로도)</li>
+  <li><b>타이머</b> <kbd>T</kbd> 시계 버튼 → 분·초를 넣거나 1·3·5·10분 → 시작. 왼쪽 위 남은 시간을 누르면 멈춤·처음으로, 끝나면 빨갛게 바뀌고 삐 소리 (같이 쓰기 상대 화면에도 보여요)</li>
   <li><b>레이저</b> <kbd>L</kbd> 평소엔 빨간 점이 커서 대신 따라다니고, 누르고 움직이면 꼬리가 생겨요 (상대 화면에도 보여요)</li>
   <li><b>도형</b> 직선·원·세모·하트·별 — 끌어서 그려요. 색연필로 쓰면 손으로 그린 느낌</li>
-  <li>색: 동그라미 / 무지개 동그라미로 아무 색이나 · 굵기: 점 크기 버튼</li></ul>
+  <li>색: 동그라미 / 무지개 동그라미로 아무 색이나 · 굵기: 점 크기 버튼</li>
+  <li>무지개로 고른 색은 펜·색연필·형광펜·암기펜마다 동그라미로 남고, 마지막에 쓴 색과 함께 이 기기에 저장돼요</li></ul>
   <h4>꾹 누르기</h4>
   <ul><li>그리다가 멈추고 꾹 누르고 있으면 반듯하게: 선 → 직선, 대충 그린 동그라미·세모·네모 → 반듯한 모양</li>
   <li>직선은 웬만하면 가로·세로로 맞춰져요. 다른 각도는 <b>꾹 누른 뒤 움직이기</b></li>
@@ -426,16 +463,38 @@ function goKey(k){ const i = indexOfKey(k); if(i>=0 && i!==cur){ remoteGo = true
 /* ---------- 판서 상태 ---------- */
 const INK = {}, REDO = {};                         /* 슬라이드 이름 → 획 목록 / 내가 되돌린 획 */
 const PAL = {pen:["#e5322d","#2563eb","#16a34a","#111827"], pc:["#d93a2b","#ee7f1f","#2f66cf","#2f8f52","#4d515a"], hl:["#ffe14d","#7ee08a","#ff8fc7","#7cc8ff"], mm:["#fce59a","#fbc7d7","#ffcdb4","#c6eec0","#bdebe8","#d9c6f5"]};
-const SIZES = {pen:[2,4,7,11], pc:[3,6,10], hl:[14,24,36], mm:[16,26,40], er:[10,20,36,60,100], se:[3,10,22]};   /* se = 선에 닿았다고 보는 거리 */
-const sel = {pen:{c:0,s:0}, pc:{c:0,s:1}, hl:{c:0,s:1}, mm:{c:0,s:1}, er:{s:2}, se:{s:1}};
+const SIZES = {pen:[2,4,7,11], pc:[3,6,10], hl:[14,24,36], mm:[16,26,40], tx:[22,30,42,60], er:[10,20,36,60,100], se:[3,10,22]};   /* se = 선에 닿았다고 보는 거리 */
+const sel = {pen:{c:0,s:0}, pc:{c:0,s:1}, hl:{c:0,s:1}, mm:{c:0,s:1}, tx:{s:1}, er:{s:2}, se:{s:1}};
 let eraseMode = "se";                              /* 처음 지우개는 획 지우개 */
-const CUSTOM = {};
+/* 직접 고른 색: 도구마다 기본 색 옆에 최근 것부터 쌓임(기본 색과 합쳐 7개까지). 고른 색과 함께 이 기기에 저장돼 다음에도 그대로 */
+const CUSTOM = {pen:[], pc:[], hl:[], mm:[]};
+const NCUST = k => Math.max(1, 7 - PAL[k].length);
+const colorList = k => PAL[k].concat(CUSTOM[k]);
+const COLKEY = "boardColors";
+function saveColors(){
+  try{
+    const c = {}; for(const k in CUSTOM) c[k] = colorList(k)[sel[k].c] || PAL[k][0];
+    localStorage.setItem(COLKEY, JSON.stringify({sel:c, custom:CUSTOM}));
+  }catch(e){}
+}
+(function loadColors(){
+  try{
+    const d = JSON.parse(localStorage.getItem(COLKEY) || "null"); if(!d) return;
+    for(const k in CUSTOM){
+      const cu = (d.custom && d.custom[k] || []).filter(x=>/^#[0-9a-f]{6}$/i.test(x)).slice(0, NCUST(k));
+      CUSTOM[k] = cu;
+      const i = colorList(k).findIndex(x=>x.toLowerCase()===String(d.sel && d.sel[k] || "").toLowerCase());
+      if(i>=0) sel[k].c = i;
+    }
+  }catch(e){}
+})();
 let tool = "pen", drawBase = "pen", shapeKind = "circle", stroke = null;
+let SEL = null, LSD = null, inkRev = 0, TXE = null, INKOFF = false;   /* 고른 필기 / 올가미 끄는 중 / 옮긴 횟수(저장용) / 열린 글자 칸 / 필기 숨김 */
 const ME = Math.random().toString(36).slice(2,8);
 const CID = (()=>{ try{ let c = localStorage.getItem("boardCid"); if(!c){ c = Math.random().toString(36).slice(2,10); localStorage.setItem("boardCid", c); } return c; }catch(e){ return "t" + ME; } })();
 const palOf = t => t==="hl" || t==="pc" || t==="mm" ? t : "pen";
-const sizeOf = t => t==="shape" || t==="laser" ? drawBase : t;   /* 도형은 마지막에 쓴 펜/색연필 모양을 따름 */
-const colorOf = k => sel[k].c < PAL[k].length ? PAL[k][sel[k].c] : (CUSTOM[k] || PAL[k][0]);
+const sizeOf = t => t==="shape" || t==="laser" || t==="ls" ? drawBase : t;   /* 도형은 마지막에 쓴 펜/색연필 모양을 따름 */
+const colorOf = k => colorList(k)[sel[k].c] || PAL[k][0];
 
 /* 버튼 막대도 슬라이드처럼 창 크기에 맞춰 줄어듦 (1280×720보다 작을 때) */
 let BK = 1;
@@ -457,6 +516,7 @@ function togglePen(on = !document.body.classList.contains("drawing")){
 function penCursor(){
   const el = $("ink"); if(!el) return;
   const base = tool==="shape" ? drawBase : tool;
+  if(base==="tx" || base==="ls"){ el.style.cursor = base==="tx" ? "text" : "crosshair"; return; }
   if(!["pen","pc","hl","mm"].includes(base)){ el.style.cursor = ""; return; }
   const r = stage.getBoundingClientRect(), sc = r.width/1280 || 1;
   const d = Math.min(120, Math.max(3, SIZES[base][sel[base].s]*sc)), h = Math.ceil(d/2) + 2, n = h*2;
@@ -470,12 +530,14 @@ function buildBar(){
   if(k!==shownK){                                 /* 색 목록이 바뀔 때만 다시 그림 (색 고르는 창이 닫히지 않게) */
     shownK = k;
     box.innerHTML = PAL[k].map((c,i)=>`<button class="c" data-c="${i}" style="background:${c}"></button>`).join("")
-      + `<button class="c" data-c="${PAL[k].length}" title="직접 고른 색"></button>`
-      + `<label class="pick" title="색 직접 고르기"><input type="color" value="${colorOf(k)}"></label>`;
+      + `<span id="cust" style="display:contents"></span>`
+      + `<label class="pick" title="색 직접 고르기 (이 기기에 저장)"><input type="color" value="${colorOf(k)}"></label>`;
   }
-  const cs = box.querySelectorAll(".c"), cu = cs[cs.length-1];
-  cu.style.display = CUSTOM[k] ? "" : "none"; if(CUSTOM[k]) cu.style.background = CUSTOM[k];
-  cs.forEach((b,i)=>b.classList.toggle("on", !["er","laser","se"].includes(tool) && sel[k].c===i));
+  /* 직접 고른 색은 고르기 창을 닫지 않도록 이 칸만 다시 그림 */
+  const cuHTML = CUSTOM[k].map((c,i)=>`<button class="c" data-c="${PAL[k].length+i}" title="직접 고른 색" style="background:${c}"></button>`).join("");
+  const cust = $("cust"); if(cust.innerHTML !== cuHTML) cust.innerHTML = cuHTML;
+  const pk = box.querySelector(".pick input"); if(pk && document.activeElement!==pk) pk.value = colorOf(k);
+  box.querySelectorAll(".c").forEach(b=>b.classList.toggle("on", !["er","laser","se","ls"].includes(tool) && sel[k].c===+b.dataset.c));
   const ws = SIZES[st], cc = colorOf(k);
   $("sizes").innerHTML = ws.map((w,i)=>{
     const d = Math.round(4 + i*12/(ws.length-1));
@@ -484,7 +546,7 @@ function buildBar(){
                : `width:${d}px;height:${d}px;background:${cc};box-shadow:0 0 0 1px rgba(255,255,255,.35)`;
     return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="굵기 ${i+1}"><i style="${look}"></i></button>`;
   }).join("");
-  $("sizes").style.visibility = tool==="laser" ? "hidden" : "";
+  $("sizes").style.visibility = tool==="laser" || tool==="ls" ? "hidden" : "";
   document.querySelectorAll("#pen [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool));
   $("shapeBtn").innerHTML = I[shapeKind];
   document.body.classList.toggle("er", tool==="er" || tool==="se");
@@ -494,6 +556,8 @@ function buildBar(){
   buildUndoState(); penCursor();
 }
 function setTool(t){
+  if(t!=="tx") txCommit();
+  if(t!=="ls" && SEL){ SEL = null; kickFx(); }
   if(t==="er" || t==="se") eraseMode = t;
   tool = t;
   if(t==="pen" || t==="pc") drawBase = t;
@@ -516,13 +580,27 @@ $("pen").addEventListener("click", e=>{
   }
   $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open");
   if(b.dataset.t) setTool(b.dataset.t);
-  else if(b.dataset.c){ if(["er","laser","se"].includes(tool)) setTool(drawBase); sel[palOf(sizeOf(tool))].c = +b.dataset.c; buildBar(); }
+  else if(b.dataset.c){ if(["er","laser","se","ls"].includes(tool)) setTool(drawBase); sel[palOf(sizeOf(tool))].c = +b.dataset.c; buildBar(); saveColors(); }
   else if(b.dataset.s){ sel[sizeOf(tool)].s = +b.dataset.s; buildBar(); }
 });
+/* 색 고르기 창: 끌면서 고르는 동안(input)은 맨 앞 칸 하나만 바꾸고, 다 고르면(change) 같은 색은 합치고 저장 */
+let picking = null;
 $("pen").addEventListener("input", e=>{
   if(e.target.type!=="color") return;
-  if(["er","laser","se"].includes(tool)) setTool(drawBase);
-  const k = palOf(sizeOf(tool)); CUSTOM[k] = e.target.value; sel[k].c = PAL[k].length; buildBar();
+  if(["er","laser","se","ls"].includes(tool)) setTool(drawBase);
+  const k = palOf(sizeOf(tool)), v = e.target.value.toLowerCase();
+  if(picking!==k){ picking = k; CUSTOM[k].unshift(v); }
+  else CUSTOM[k][0] = v;
+  sel[k].c = PAL[k].length; buildBar();
+});
+$("pen").addEventListener("change", e=>{
+  if(e.target.type!=="color") return;
+  const k = picking || palOf(sizeOf(tool)); picking = null;
+  const v = e.target.value.toLowerCase(), pi = PAL[k].findIndex(x=>x.toLowerCase()===v);
+  const rest = CUSTOM[k].filter((x,i)=>i>0 && x!==v);
+  if(pi>=0){ CUSTOM[k] = rest.slice(0, NCUST(k)); sel[k].c = pi; }   /* 기본 색과 같으면 그 칸을 고름 */
+  else{ CUSTOM[k] = [v].concat(rest).slice(0, NCUST(k)); sel[k].c = PAL[k].length; }
+  buildBar(); saveColors();
 });
 $("eraseMenu").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
@@ -597,6 +675,7 @@ function paintPencil(st, g){
 function paint(st, g = ctx){
   if(!st.pts || !st.pts.length) return;           /* 도형을 막 끌기 시작해 아직 점이 없을 때 */
   if(st.t==="pc") return paintPencil(st, g);
+  if(st.t==="tx") return paintText(st, g);
   const p = st.pts;
   g.save();
   g.globalCompositeOperation = st.t==="er" ? "destination-out" : "source-over";
@@ -811,6 +890,9 @@ function startStroke(e){
   const q = pos(e);
   if(tool==="laser"){ laserDown = true; laserAt(q, "down", e.timeStamp); return; }
   if(tool==="se"){ seDown = true; seLast = null; seGone = []; eraseAt(q); return; }
+  if(tool==="tx"){ if(TXE) txCommit(); else if(!(tapAt && tapAt.el)) txOpen(q); return; }
+  if(tool==="ls"){ lsDown(q); return; }
+  if(INKOFF) inkOff(false);                          /* 숨긴 채로 쓰기 시작하면 다시 보이게 */
   const base = tool==="shape" ? drawBase : tool, k = palOf(base);
   const c = base==="er" ? "#000" : colorOf(k);
   stroke = {t:base, c, w:SIZES[base][sel[base].s], pts:[q], k:skey(), id:ME + Date.now().toString(36), o:ME};
@@ -828,6 +910,7 @@ ink.addEventListener("pointermove", e=>{
   if(activeId!==null && e.pointerId!==activeId) return;
   if(tool==="laser"){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>laserAt(pos(x), laserDown ? "move" : "hover", x.timeStamp)); return; }
   if(tool==="se"){ if(seDown){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>eraseAt(pos(x))); } return; }
+  if(tool==="ls"){ if(LSD) lsMove(pos(e)); return; }
   if(!stroke) return;
   const q = pos(e);
   if(stroke.shape==="line"){
@@ -870,6 +953,7 @@ const endStroke = e=>{
   if(drawQ){ cancelAnimationFrame(drawQ); drawQ = 0; }
   if(laserDown){ laserDown = false; laserAt(null, "up"); }
   if(seDown){ seDown = false; seSkip = null; if(seGone.length) pushAct(skey(), {a:"rm", list:seGone}); seGone = []; buildUndoState(); }
+  if(LSD) lsUp();
   clearTimeout(holdT); holdAt = null;
   if(!stroke) return;
   if(stroke.raw){                                 /* 보정 때문에 덜 따라온 끝부분을 실제 끝점까지 이어 줌 */
@@ -1004,7 +1088,7 @@ function eraseOne(q){
     const st = arr[j]; if(st.t==="er" || !st.pts || !st.pts.length || (seSkip && st.id===seSkip.id)) continue;
     const R = SIZES.se[sel.se.s] + st.w/2, p = st.pts, bx = boxOf(st);
     if(q[0] < bx.l-R || q[0] > bx.r+R || q[1] < bx.t-R || q[1] > bx.b+R) continue;
-    let on = p.length===1 ? Math.hypot(q[0]-p[0][0], q[1]-p[0][1]) <= R : false;
+    let on = p.length===1 ? Math.hypot(q[0]-p[0][0], q[1]-p[0][1]) <= R : st.t==="tx" && q[0] >= bx.l-R && q[0] <= bx.r+R && q[1] >= bx.t-R && q[1] <= bx.b+R;   /* 글자는 상자 안에 닿으면 */
     for(let i=1;i<p.length && !on;i++) if(segDist(q[0], q[1], p[i-1], p[i]) <= R) on = true;
     if(on){ seGone.push({st, i:j}); arr.splice(j,1); send({type:"del", k, id:st.id}); hit = true; }
   }
@@ -1017,10 +1101,12 @@ const UNDO = {};                                   /* 슬라이드 이름 → [{
 function pushAct(k, act){ (UNDO[k] ||= []).push(act); REDO[k] = []; }
 function removeIds(k, ids){ const a = INK[k] || []; for(let j=a.length-1;j>=0;j--) if(ids.has(a[j].id)){ send({type:"del", k, id:a[j].id}); a.splice(j,1); } }
 function undoInk(){
+  txCommit(); if(SEL){ SEL = null; kickFx(); }
   const k = skey(), u = UNDO[k] || [], a = INK[k] ||= [];
   while(u.length){
     const act = u.pop();
-    if(act.a==="add"){
+    if(act.a==="mv"){ if(!mvApply(k, act.list, "b")) continue; }
+    else if(act.a==="add"){
       const j = a.findIndex(s=>s.id===act.st.id); if(j<0) continue;   /* 상대가 이미 지운 선이면 건너뜀 */
       a.splice(j,1); send({type:"del", k, id:act.st.id});
     } else {                                       /* 지운 선 되살리기: 지운 순서의 반대로 제자리에 */
@@ -1032,9 +1118,11 @@ function undoInk(){
   drawInk();
 }
 function redoInk(){
+  if(SEL){ SEL = null; kickFx(); }
   const k = skey(), r = REDO[k] || []; if(!r.length) return;
   const act = r.pop(), a = INK[k] ||= [];
-  if(act.a==="add"){ if(!a.some(s=>s.id===act.st.id)){ a.push(act.st); send({type:"add", who:ME, st:act.st}); } }
+  if(act.a==="mv") mvApply(k, act.list, "a");
+  else if(act.a==="add"){ if(!a.some(s=>s.id===act.st.id)){ a.push(act.st); send({type:"add", who:ME, st:act.st}); } }
   else removeIds(k, new Set(act.list.map(x=>x.st.id)));
   (UNDO[k] ||= []).push(act); drawInk();
 }
@@ -1045,6 +1133,228 @@ function clearInk(){
 }
 
 
+/* ---------- 글자 넣기 (도구 tx) ---------- */
+/* 누른 자리에 글자 칸이 열리고, Enter로 넣으면 글자 획 {t:"tx", text, fs, pts:둘레 상자}이 됨(지우개·되돌리기·같이 쓰기 모두 보통 획처럼) */
+const TXFONT = fs => `${fs}px Body,"Malgun Gothic",sans-serif`;
+function paintText(st, g){
+  const [x, y] = st.pts[0], fs = st.fs || 30;
+  g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  g.fillStyle = st.c; g.font = TXFONT(fs); g.textBaseline = "top";
+  String(st.text || "").split("\n").forEach((ln, i)=>g.fillText(ln, x + 2, y + i*fs*1.25 + fs*.12));
+  g.restore();
+}
+function txOpen(q){
+  const el = document.createElement("textarea"), fs = SIZES.tx[sel.tx.s];
+  el.className = "bd-tx"; el.rows = 1; el.spellcheck = false;
+  el.style.left = q[0] + "px"; el.style.top = (q[1] - fs*.6) + "px"; el.style.font = TXFONT(fs); el.style.color = colorOf("pen");
+  const grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
+  el.addEventListener("input", grow);
+  el.addEventListener("keydown", e=>{
+    e.stopPropagation();
+    if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); txCommit(); }
+    else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
+  });
+  el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
+  bd.appendChild(el); TXE = {el, x:q[0], y:q[1] - fs*.6, k:skey(), fs, c:colorOf("pen")}; grow();
+  setTimeout(()=>el.focus(), 0);
+}
+function txCommit(cancel){
+  const E = TXE; if(!E) return; TXE = null;
+  const text = E.el.value.replace(/\s+$/, ""); E.el.remove();
+  if(cancel || !text.trim()) return;
+  const lines = text.split("\n"); ctx.save(); ctx.font = TXFONT(E.fs);
+  const w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 4, h = lines.length*E.fs*1.25; ctx.restore();
+  const x = E.x, y = E.y;
+  const st = {t:"tx", c:E.c, w:1, fs:E.fs, text, pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]], k:E.k, id:ME + Date.now().toString(36), o:ME};
+  touched = true; (INK[E.k] ||= []).push(st); pushAct(E.k, {a:"add", st}); send({type:"add", who:ME, st}); drawInk();
+}
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", ()=>{ doneSig = ""; drawInk(); });   /* 글꼴이 늦게 오면 글자를 다시 그림 */
+
+/* ---------- 골라서 옮기기 (도구 ls, 올가미) ---------- */
+/* 둘러 그리면 안에 든 필기(점이 반 넘게 들어간 획, 글자는 가운데)를 고름. 상자 안을 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기 */
+let lsSentAt = 0;
+const HANDLE = 14;
+function selStrokes(){ if(!SEL) return []; const a = INK[SEL.k] || []; return a.filter(s=>SEL.ids.has(s.id)); }
+function selBox(){
+  const ss = selStrokes(); if(!ss.length) return null;
+  let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+  ss.forEach(st=>{ const x = boxOf(st), m = st.t==="tx" ? 0 : (st.w || 2)/2; l = Math.min(l, x.l-m); t = Math.min(t, x.t-m); r = Math.max(r, x.r+m); b = Math.max(b, x.b+m); });
+  return {l:l-6, t:t-6, r:r+6, b:b+6};
+}
+function inPoly(x, y, P){ let c = false; for(let i=0, j=P.length-1; i<P.length; j=i++){ const a = P[i], b = P[j]; if((a[1]>y) !== (b[1]>y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
+const snap = st => ({pts:st.pts.map(p=>p.slice()), w:st.w, fs:st.fs});
+function lsDown(q){
+  const B = SEL && SEL.k===skey() ? selBox() : null;
+  if(B && Math.abs(q[0]-B.r) <= HANDLE && Math.abs(q[1]-B.b) <= HANDLE){
+    LSD = {mode:"scale", q0:q, B, orig:new Map(selStrokes().map(s=>[s.id, snap(s)]))};
+  } else if(B && q[0] >= B.l && q[0] <= B.r && q[1] >= B.t && q[1] <= B.b){
+    LSD = {mode:"move", q0:q, B, orig:new Map(selStrokes().map(s=>[s.id, snap(s)]))};
+  } else { SEL = null; LSD = {mode:"lasso", path:[q]}; }
+  kickFx();
+}
+function lsMove(q){
+  const D = LSD;
+  if(D.mode==="lasso"){ const L = D.path[D.path.length-1]; if(Math.hypot(q[0]-L[0], q[1]-L[1]) > 3) D.path.push(q); kickFx(); return; }
+  let f;
+  if(D.mode==="move"){ const dx = q[0]-D.q0[0], dy = q[1]-D.q0[1]; f = p => [p[0]+dx, p[1]+dy, p[2]]; D.s = 1; }
+  else{                                            /* 왼쪽 위를 기준으로 같은 비율로 키우고 줄임 */
+    const ox = D.B.l, oy = D.B.t, w0 = D.B.r-ox, h0 = D.B.b-oy;
+    const s = Math.max(.2, Math.min(6, ((q[0]-ox)*w0 + (q[1]-oy)*h0) / (w0*w0 + h0*h0)));
+    f = p => [ox + (p[0]-ox)*s, oy + (p[1]-oy)*s, p[2]]; D.s = s;
+  }
+  selStrokes().forEach(st=>{ const o = D.orig.get(st.id); if(!o) return;
+    st.pts = o.pts.map(f); if(o.w!=null) st.w = Math.max(.5, o.w*D.s); if(o.fs!=null) st.fs = o.fs*D.s; BOX.delete(st); });
+  D.moved = true; doneSig = ""; drawSoon(); kickFx();
+  if(Date.now() - lsSentAt > 50){ lsSentAt = Date.now(); send({type:"mv", k:SEL.k, list:selStrokes().map(s=>({id:s.id, pts:s.pts, w:s.w, fs:s.fs}))}); }
+}
+function lsUp(){
+  const D = LSD; LSD = null;
+  if(D.mode==="lasso"){
+    const P = D.path, k = skey();
+    if(P.length > 2){
+      const ids = new Set();
+      (INK[k] || []).forEach(st=>{
+        if(!st.pts || !st.pts.length) return;
+        if(st.t==="tx"){ const b = boxOf(st); if(inPoly((b.l+b.r)/2, (b.t+b.b)/2, P)) ids.add(st.id); return; }
+        const n = st.pts.filter(p=>inPoly(p[0], p[1], P)).length; if(n*2 >= st.pts.length) ids.add(st.id);
+      });
+      SEL = ids.size ? {k, ids} : null;
+    }
+    kickFx(); return;
+  }
+  if(!D.moved) return;
+  const list = selStrokes().map(st=>({id:st.id, b:D.orig.get(st.id), a:snap(st)}));
+  pushAct(SEL.k, {a:"mv", list}); inkRev++; touched = true;
+  send({type:"mv", k:SEL.k, list:selStrokes().map(s=>({id:s.id, pts:s.pts, w:s.w, fs:s.fs}))});
+  drawInk(); kickFx();
+}
+function mvSet(k, list){                           /* 받은 옮기기·크기 바꾸기를 그대로 */
+  const a = INK[k] || []; let n = 0;
+  list.forEach(m=>{ const st = a.find(s=>s.id===m.id); if(!st) return; st.pts = m.pts; if(m.w!=null) st.w = m.w; if(m.fs!=null) st.fs = m.fs; BOX.delete(st); n++; });
+  if(n){ inkRev++; doneSig = ""; kickFx(); }
+  return n;
+}
+function mvApply(k, list, side){                   /* 되돌리기(b: 옮기기 전) / 다시 실행(a: 옮긴 뒤) */
+  const out = list.map(x=>({id:x.id, pts:x[side].pts.map(p=>p.slice()), w:x[side].w, fs:x[side].fs}));
+  const n = mvSet(k, out); if(n) send({type:"mv", k, list:out}); return n;
+}
+function lsDelete(){
+  const k = SEL.k, a = INK[k] || [], list = [];
+  for(let j=a.length-1;j>=0;j--) if(SEL.ids.has(a[j].id)){ list.push({st:a[j], i:j}); send({type:"del", k, id:a[j].id}); a.splice(j,1); }
+  if(list.length){ pushAct(k, {a:"rm", list}); touched = true; }
+  SEL = null; drawInk(); kickFx();
+}
+function lsDraw(){                                 /* drawFx 안에서: 올가미 선과 고른 상자 */
+  if(SEL && SEL.k!==skey()) SEL = null;
+  const blue = "rgba(37,99,235,.95)";
+  if(LSD && LSD.mode==="lasso" && LSD.path.length > 1){
+    fctx.save(); fctx.setLineDash([6,5]); fctx.lineWidth = 1.6; fctx.strokeStyle = blue;
+    fctx.beginPath(); LSD.path.forEach((p,i)=>i ? fctx.lineTo(p[0], p[1]) : fctx.moveTo(p[0], p[1])); fctx.stroke(); fctx.restore();
+  }
+  const B = selBox(); if(!B) return;
+  fctx.save(); fctx.setLineDash([6,5]); fctx.lineWidth = 1.6; fctx.strokeStyle = blue;
+  fctx.strokeRect(B.l, B.t, B.r-B.l, B.b-B.t); fctx.setLineDash([]);
+  fctx.fillStyle = "#fff"; fctx.fillRect(B.r-6, B.b-6, 12, 12); fctx.strokeRect(B.r-6, B.b-6, 12, 12); fctx.restore();
+}
+
+/* ---------- 필기 잠깐 숨기기 (H) · 가리개 (C) ---------- */
+function inkOff(on, tell = true){
+  INKOFF = on; document.body.classList.toggle("inkOff", on);
+  $("hideBtn").innerHTML = on ? I.eyeoff : I.eye; $("hideBtn").classList.toggle("on2", on);
+  if(tell) send({type:"inkoff", on});
+}
+$("hideBtn").addEventListener("click", ()=>inkOff(!INKOFF));
+/* 가리개: 슬라이드 아래쪽을 덮는 판. 위 끝(y)을 끌어 내리면 조금씩 보임. 판서 판 안(필기 위, 레이저 아래)에 있어 확대해도 맞음 */
+const COVER = {on:false, y:360};
+try{ const v = +localStorage.getItem("boardCoverY"); if(v > 0 && v < 720) COVER.y = v; }catch(e){}
+const coverEl = document.createElement("div"); coverEl.id = "cover"; fx.before(coverEl);
+let coverSent = 0;
+function coverSet(on = COVER.on, y = COVER.y, tell = true){
+  COVER.on = !!on; COVER.y = Math.max(0, Math.min(712, y));
+  coverEl.classList.toggle("on", COVER.on); coverEl.style.top = COVER.y + "px";
+  $("coverBtn").classList.toggle("on2", COVER.on);
+  if(tell && (Date.now() - coverSent > 40 || !on)){ coverSent = Date.now(); send({type:"cover", on:COVER.on, y:Math.round(COVER.y)}); }
+}
+$("coverBtn").addEventListener("click", ()=>coverSet(!COVER.on));
+let coverDrag = null;
+coverEl.addEventListener("pointerdown", e=>{
+  e.preventDefault(); e.stopPropagation(); try{ coverEl.setPointerCapture(e.pointerId); }catch(err){}
+  coverDrag = {id:e.pointerId, cy:e.clientY, y0:COVER.y, s:720 / (ink.getBoundingClientRect().height || 720)};
+});
+coverEl.addEventListener("pointermove", e=>{ if(coverDrag && e.pointerId===coverDrag.id) coverSet(true, coverDrag.y0 + (e.clientY - coverDrag.cy)*coverDrag.s); });
+const coverEnd = e=>{ if(!coverDrag || e.pointerId!==coverDrag.id) return; coverDrag = null; coverSent = 0; coverSet(true, COVER.y); try{ localStorage.setItem("boardCoverY", Math.round(COVER.y)); }catch(err){} };
+coverEl.addEventListener("pointerup", coverEnd); coverEl.addEventListener("pointercancel", coverEnd);
+
+
+/* ---------- 타이머 (판서 막대의 시계 버튼, T) ---------- */
+/* 시간을 정해 시작하면 왼쪽 위에 남은 시간이 보이고, 끝나면 빨갛게 바뀌며 삐 소리 세 번. 같이 쓰기 상대 화면에도 맞춰짐 */
+const TM = {dur:180000, left:180000, end:0, run:false, done:false};
+try{ const d = +localStorage.getItem("boardTimer"); if(d > 0) TM.dur = TM.left = d; }catch(e){}
+let tmT = 0;
+const tmFmt = ms => { const s = Math.ceil(ms/1000); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const tmLeft = () => TM.run ? Math.max(0, TM.end - performance.now()) : TM.left;
+function tmAudio(){ try{ const A = tmAudio.a ||= new (window.AudioContext || window.webkitAudioContext)(); if(A.state==="suspended") A.resume(); return A; }catch(e){ return null; } }
+function tmBeep(){
+  const A = tmAudio(); if(!A) return;
+  [0, .4, .8].forEach(d=>{
+    const o = A.createOscillator(), g = A.createGain(), t0 = A.currentTime + d;
+    o.frequency.value = 880; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.3, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .3);
+    o.connect(g); g.connect(A.destination); o.start(t0); o.stop(t0 + .32);
+  });
+}
+function tmInputs(){ const s = Math.round(TM.dur/1000); $("tmM").value = Math.floor(s/60); $("tmS").value = s%60; }
+function tmDraw(){
+  clearTimeout(tmT);
+  const l = tmLeft();
+  if(TM.run && l <= 0){ TM.run = false; TM.left = 0; TM.done = true; tmBeep(); }
+  const sh = $("tmrShow"), on = TM.run || TM.done || TM.left < TM.dur;
+  sh.style.display = on ? "block" : "none";
+  sh.textContent = tmFmt(TM.done ? 0 : l);
+  sh.classList.toggle("done", TM.done); sh.classList.toggle("pause", !TM.run && !TM.done);
+  $("tmGo").textContent = TM.run ? "멈춤" : (TM.left > 0 && TM.left < TM.dur ? "계속" : "시작");
+  $("timerBtn").classList.toggle("live", TM.run);
+  if(TM.run) tmT = setTimeout(tmDraw, Math.min(250, (l % 1000) + 5));
+}
+function tmSend(){ send({type:"timer", dur:TM.dur, left:tmLeft(), run:TM.run, done:TM.done}); }
+function tmSet(sec){
+  sec = Math.max(1, Math.min(5999, Math.round(sec) || 0));
+  TM.dur = TM.left = sec*1000; TM.run = false; TM.done = false;
+  try{ localStorage.setItem("boardTimer", TM.dur); }catch(e){}
+  tmInputs(); tmDraw(); tmSend();
+}
+function tmGo(){
+  tmAudio();                                        /* 누른 순간 소리를 열어 둬야 끝날 때 소리가 남 */
+  if(TM.run){ TM.left = tmLeft(); TM.run = false; }
+  else{ if(TM.done || TM.left <= 0) TM.left = TM.dur; TM.done = false; TM.run = true; TM.end = performance.now() + TM.left; $("tmr").classList.remove("open"); }
+  tmDraw(); tmSend();
+}
+function tmReset(){ TM.run = false; TM.done = false; TM.left = TM.dur; tmDraw(); tmSend(); }
+function tmPanel(open = !$("tmr").classList.contains("open")){
+  const m = $("tmr"); m.classList.toggle("open", open); if(!open) return;
+  tmInputs();
+  const r = $("timerBtn").getBoundingClientRect(), vis = r.width > 0;
+  m.style.left = (vis ? Math.min(r.left - 100*BK, innerWidth - 250*BK) : 10) + "px";
+  m.style.bottom = (vis ? innerHeight - r.top + 8*BK : innerHeight - 60*BK - 160*BK) + "px";
+}
+$("timerBtn").addEventListener("click", ()=>{ $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open"); tmPanel(); });
+$("tmr").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.tm) tmSet(+b.dataset.tm);
+  else if(b.id==="tmGo") tmGo();
+  else if(b.id==="tmReset") tmReset();
+});
+$("tmr").addEventListener("change", e=>{ if(e.target.id==="tmM" || e.target.id==="tmS") tmSet((+$("tmM").value || 0)*60 + (+$("tmS").value || 0)); });
+$("tmr").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.target.blur(); tmGo(); } if(e.key==="Escape") tmPanel(false); });
+$("tmrShow").addEventListener("click", ()=>{ if(TM.done) tmReset(); else tmPanel(); });
+function tmApply(msg){
+  TM.dur = msg.dur; TM.left = msg.left; TM.run = !!msg.run; TM.done = !!msg.done;
+  if(TM.run) TM.end = performance.now() + TM.left;
+  if($("tmr").classList.contains("open")) tmInputs();
+  tmDraw();
+}
+tmInputs(); tmDraw();
+
+
 /* ---------- 레이저·상대 커서 ---------- */
 const LASER = {};                                 /* 누구 → {pts:[{x,y,t}], down, hover, q:받은 것 줄, off} */
 let laserDown = false, fxOn = false, lastLaser = 0, laserBuf = [], laserT = 0;
@@ -1053,6 +1363,10 @@ const LDELAY = 70;                                /* 받는 쪽: 이만큼 늦�
 /* 레이저: 누르고 있는 동안만 빨간 점이 따라오고, 떼면 꼬리가 부드럽게 줄어들며 사라짐 */
 function laserPush(L, x, y, t){
   const a = L.pts, last = a[a.length-1];
+  /* 손떨림 거르기: 조금 움직이면 덜 따라가고(떨림이 줄어듦), 크게 움직이면 바로 따라감. 점(머리)은 실제 자리에 그대로 */
+  if(!a.length || !L.f) L.f = {x, y};
+  else{ const d = Math.hypot(x-L.f.x, y-L.f.y), k = Math.min(1, .3 + d/30); L.f.x += (x-L.f.x)*k; L.f.y += (y-L.f.y)*k; }
+  x = L.f.x; y = L.f.y;
   if(last){ if(t < last.t) t = last.t; if(Math.hypot(x-last.x, y-last.y) < 1.2){ last.t = t; return; } }
   a.push({x, y, t}); if(a.length > 500) a.splice(0, a.length-500);
 }
@@ -1132,7 +1446,7 @@ function smoothPts(a){                              /* 점 사이를 곡선(Catm
   const out = [a[0]];
   for(let i=0;i<n-1;i++){
     const p0 = a[Math.max(0,i-1)], p1 = a[i], p2 = a[i+1], p3 = a[Math.min(n-1,i+2)];
-    const m = Math.min(8, Math.floor(Math.hypot(p2.x-p1.x, p2.y-p1.y)/3));
+    const m = Math.min(14, Math.floor(Math.hypot(p2.x-p1.x, p2.y-p1.y)/2));
     for(let j=1;j<=m;j++){
       const s = j/(m+1), s2 = s*s, s3 = s2*s;
       out.push({x:.5*(2*p1.x + (-p0.x+p2.x)*s + (2*p0.x-5*p1.x+4*p2.x-p3.x)*s2 + (-p0.x+3*p1.x-3*p2.x+p3.x)*s3),
@@ -1155,6 +1469,8 @@ function ribbon(a, now, maxW){                     /* 시간이 지날수록 가
   for(let i=1;i<n;i++) fctx.lineTo(L[i][0], L[i][1]);
   for(let i=n-1;i>=0;i--) fctx.lineTo(R[i][0], R[i][1]);
   fctx.closePath(); fctx.fill();
+  const z = a[n-1], wz = maxW * Math.pow(Math.max(0, 1 - (now - z.t)/LIFE), .7) / 2;   /* 머리 쪽 끝은 둥글게 */
+  if(wz > .3){ fctx.beginPath(); fctx.arc(z.x, z.y, wz, 0, 7); fctx.fill(); }
 }
 function drawFx(){
   const now = performance.now(), cut = now - LIFE;
@@ -1171,12 +1487,14 @@ function drawFx(){
     }
     if(!Lz.down && a.length && a[a.length-1].t < cut) Lz.pts = [];
     if(Lz.down || Lz.hover || Lz.pts.length || (Lz.q && Lz.q.length)) alive = true;
-    if(Lz.pts.length >= 2){
-      const sm = smoothPts(Lz.pts);
-      fctx.fillStyle = "rgba(255,40,40,.22)"; ribbon(sm, now, 13);
-      fctx.fillStyle = "rgba(255,55,55,.9)"; ribbon(sm, now, 4.2);
+    const h = Lz.down && Lz.hover ? Lz.hover : Lz.down && Lz.pts.length ? Lz.pts[Lz.pts.length-1] : Lz.hover;
+    if(Lz.pts.length >= 2 || (Lz.down && h && Lz.pts.length)){
+      const src = Lz.down && h ? Lz.pts.concat([{x:h.x, y:h.y, t:now}]) : Lz.pts;   /* 꼬리 끝을 점(실제 자리)까지 이어 줌 */
+      const sm = smoothPts(src);
+      fctx.fillStyle = "rgba(255,40,40,.09)"; ribbon(sm, now, 17);   /* 바깥 빛: 옅은 띠 두 겹으로 가장자리가 부드럽게 */
+      fctx.fillStyle = "rgba(255,40,40,.16)"; ribbon(sm, now, 10);
+      fctx.fillStyle = "rgba(255,55,55,.92)"; ribbon(sm, now, 4.2);
     }
-    const h = Lz.down && Lz.pts.length ? Lz.pts[Lz.pts.length-1] : Lz.hover;
     if(h){                                         /* 빛나는 빨간 점 */
       const g = fctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 15);
       g.addColorStop(0, "rgba(255,50,50,.55)"); g.addColorStop(1, "rgba(255,0,0,0)");
@@ -1185,6 +1503,7 @@ function drawFx(){
       fctx.fillStyle = "rgba(255,236,236,.95)"; fctx.beginPath(); fctx.arc(h.x, h.y, 1.9, 0, 7); fctx.fill();
     }
   }
+  lsDraw();
   if(ERING && document.body.classList.contains("drawing")){
     alive = true;
     fctx.save(); fctx.lineWidth = 3; fctx.strokeStyle = "rgba(255,255,255,.9)"; fctx.setLineDash(ERING.se ? [5,4] : []);
@@ -1320,6 +1639,10 @@ function apply(msg, from){
   else if(t==="blank"){ insertBlank(msg.id, msg.after, false); }
   else if(t==="unblank"){ removeBlank(msg.id); }
   else if(t==="cur"){ showRcur(msg); }
+  else if(t==="timer"){ tmApply(msg); }
+  else if(t==="mv"){ mvSet(msg.k, msg.list); }
+  else if(t==="cover"){ coverSet(msg.on, msg.y, false); }
+  else if(t==="inkoff"){ inkOff(!!msg.on, false); }
   else if(t==="app"){ dispatchEvent(new CustomEvent("boardapp", {detail:msg.data})); }   /* 페이지가 보낸 자기 메시지(예: 소리 맞추기) */
   else if(t==="laser"){
     const Lz = LASER[msg.who] ||= {pts:[], down:false, hover:null};
@@ -1459,7 +1782,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 /* ---------- 필기 PDF 저장 : 판서를 장마다 그림으로 얹고 인쇄(→ PDF로 저장) ---------- */
 let savedSig = "", prepared = false;
 const inkCount = () => Object.values(INK).reduce((s,a)=>s + a.length, 0);
-const inkSig = () => Object.entries(INK).map(([k,a])=>k + a.length + (a.length ? a[a.length-1].id : "") + "o" + a.filter(s=>s.op).length).join("|");   /* 암기펜 열림도 저장되게 */
+const inkSig = () => "r" + inkRev + Object.entries(INK).map(([k,a])=>k + a.length + (a.length ? a[a.length-1].id : "") + "o" + a.filter(s=>s.op).length).join("|");   /* 암기펜 열림도 저장되게 */
 const unsaved = () => inkCount() > 0 && inkSig() !== savedSig;
 function preparePrint(onlyInk){
   cleanupPrint();
@@ -1622,12 +1945,19 @@ addEventListener("keydown", e=>{
     e.preventDefault(); zoomSmooth(k==="0" ? 1 : (zT ? zT.s : ZM.s)*(k==="-" || k==="_" ? 1/1.25 : 1.25)); return;
   }
   if(k==="p"||k==="P"){ togglePen(); return; }
+  if(k==="t"||k==="T"){ tmPanel(); return; }
+  if(k==="h"||k==="H"){ inkOff(!INKOFF); return; }
+  if(k==="c"||k==="C"){ coverSet(!COVER.on); return; }
+  if(k==="Escape" && $("tmr").classList.contains("open")){ tmPanel(false); return; }
   if(document.body.classList.contains("drawing")){
     if(k==="e"||k==="E"){ setTool(tool==="er" || tool==="se" ? drawBase : eraseMode); return; }
     if(k==="l"||k==="L"){ setTool(tool==="laser" ? drawBase : "laser"); return; }
     if(k==="s"||k==="S"){ setTool(tool==="se" ? drawBase : "se"); return; }
     if(k==="m"||k==="M"){ setTool(tool==="mm" ? drawBase : "mm"); return; }
+    if((k==="Delete" || k==="Backspace") && SEL){ lsDelete(); return; }
     if(k==="Delete"){ clearInk(); return; }
+    if(k==="x"||k==="X"){ setTool(tool==="tx" ? drawBase : "tx"); return; }
+    if(k==="o"||k==="O"){ setTool(tool==="ls" ? drawBase : "ls"); return; }
     if(k==="Escape"){ togglePen(false); return; }
   }
 });
