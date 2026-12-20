@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-17-7";
+const VERSION = "2026-12-20";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -85,6 +85,7 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 #tmrShow.pause{color:#c7ccd6}
 #tmrShow.done{background:#dc2626}
 #timerBtn.live{color:#7ee08a}
+#bd button.bd-txx{position:absolute;pointer-events:auto;z-index:4;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:50%;background:#e5322d;color:#fff;font:700 16px/26px "Malgun Gothic",sans-serif;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 #bd textarea.bd-tx{position:absolute;pointer-events:auto;margin:0;padding:0 2px;border:1px dashed #2563eb;background:rgba(255,255,255,.75);outline:none;resize:none;overflow:hidden;white-space:pre;line-height:1.25;min-width:60px;z-index:3}
 #cover{position:absolute;left:0;width:1280px;bottom:0;display:none;pointer-events:auto;touch-action:none;cursor:ns-resize;background:#eef0f3;border-top:3px solid #8b93a3}
 #cover.on{display:block}
@@ -244,7 +245,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
   <li><b>펜 지우개</b> 펜 뒤쪽 지우개나 옆 버튼을 누르면 바로 지우개(쓰는 도중에도), 펜을 떼면 원래 쓰던 도구로 (지우개 종류는 지우개 버튼에서 고른 것)</li>
   <li><b>암기펜</b> <kbd>M</kbd> 외울 곳을 칠하면 가려져요. 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 끈 채로도). 색은 동그라미에서 고르기</li>
-  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억). 글꼴은 굵기 옆 글꼴 이름 버튼으로(누를 때마다 혜민 → 미소 → 써라운드 → 고딕 → 슬라이드 글꼴), 처음엔 혜민체. 이미 넣은 글자를 글자 도구로 누르면 다시 고칠 수 있어요(내용을 다 지우고 <kbd>Enter</kbd>면 그 글자가 지워짐). 칸이 열려 있는 동안 색·크기·굵기·글꼴 버튼을 누르면 그 글자에 바로 바뀌어요</li>
+  <li><b>글자</b> <kbd>X</kbd> 누른 자리에 글자를 쳐요. <kbd>Enter</kbd>로 넣기(줄 바꿈은 <kbd>Shift</kbd>+<kbd>Enter</kbd>), <kbd>Esc</kbd>로 취소. 색은 펜 색, 크기는 점 크기 버튼, 굵기는 <b>가</b> 버튼(누를 때마다 보통 → 굵게 → 아주 굵게, 마지막 굵기 기억). 글꼴은 굵기 옆 글꼴 이름 버튼으로(누를 때마다 혜민 → 미소 → 써라운드 → 고딕 → 슬라이드 글꼴), 처음엔 혜민체. 이미 넣은 글자를 글자 도구로 누르면 다시 고칠 수 있어요(칸 오른쪽 위 빨간 <b>×</b>를 누르거나 내용을 다 지우고 <kbd>Enter</kbd>면 그 글자가 지워짐). 칸이 열려 있는 동안 색·크기·굵기·글꼴 버튼을 누르면 그 글자에 바로 바뀌어요</li>
   <li><b>골라서 옮기기</b> <kbd>O</kbd> 필기를 둘러 고르면 파란 점선 상자. 상자를 끌면 옮기고, 오른쪽 아래 네모를 끌면 크기, <kbd>Delete</kbd>로 지우기</li>
   <li><b>필기 숨기기</b> <kbd>H</kbd> 눈 버튼으로 필기를 잠깐 감췄다 다시 보이기 (지워지지 않아요)</li>
   <li><b>가리개</b> <kbd>C</kbd> 슬라이드 아래쪽을 판으로 덮어요. 판을 끌어 내리면 조금씩 보여요 (판서를 끈 채로도)</li>
@@ -1203,7 +1204,12 @@ function txOpen(q, old){                           /* old: 이미 넣은 글자�
   el.className = "bd-tx"; el.rows = 1; el.spellcheck = false;
   el.style.left = x0 + "px"; el.style.top = y0 + "px"; txLook(el, fs, fw, ff, c);
   if(old) el.value = old.text || "";
-  const grow = el.grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px"; };
+  const xb = document.createElement("button");    /* 글자 지우기 X: 칸 오른쪽 위 */
+  xb.className = "bd-txx"; xb.type = "button"; xb.title = "이 글자 지우기"; xb.textContent = "\u00d7";
+  xb.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); });
+  xb.addEventListener("click", e=>{ e.preventDefault(); e.stopPropagation(); if(TXE && TXE.el===el){ el.value = ""; txCommit(); } });
+  const grow = el.grow = () => { el.style.width = "0px"; el.style.width = (el.scrollWidth + 8) + "px"; el.style.height = "0px"; el.style.height = el.scrollHeight + "px";
+    xb.style.left = (x0 + el.offsetWidth + 4) + "px"; xb.style.top = (y0 - 13) + "px"; };
   el.addEventListener("input", grow);
   el.addEventListener("keydown", e=>{
     e.stopPropagation();
@@ -1211,7 +1217,7 @@ function txOpen(q, old){                           /* old: 이미 넣은 글자�
     else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
   });
   el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
-  bd.appendChild(el); TXE = {el, x:x0, y:y0, k:skey(), fs, fw, ff, c, st:old || null}; grow();
+  bd.appendChild(el); bd.appendChild(xb); TXE = {el, xb, x:x0, y:y0, k:skey(), fs, fw, ff, c, st:old || null}; grow();
   if(old){ doneSig = ""; drawInk(); }
   setTimeout(()=>{ el.focus(); if(old){ const n = el.value.length; el.setSelectionRange(n, n); } }, 0);
 }
@@ -1225,7 +1231,7 @@ function txStyle(kind){                            /* 글자 칸이 열린 채 �
 }
 function txCommit(cancel){
   const E = TXE; if(!E) return; TXE = null;
-  const text = E.el.value.replace(/\s+$/, ""); E.el.remove();
+  const text = E.el.value.replace(/\s+$/, ""); E.el.remove(); E.xb && E.xb.remove();
   const old = E.st;
   if(old){                                         /* 이미 있던 글자 고치기 */
     const a = INK[E.k] || [], i = a.indexOf(old);
