@@ -22,7 +22,7 @@ html,body,#stage{touch-action:none}
 .drawing #ink{pointer-events:auto;cursor:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%273.2%27 fill=%27%231d2433%27 stroke=%27white%27 stroke-width=%271.4%27/%3E%3C/svg%3E\") 6 6, crosshair}
 .drawing.er #ink{cursor:none}
 .drawing.laser #ink{cursor:none}
-#fx{pointer-events:none}
+#fx,#tip{pointer-events:none}
 .rcur{position:absolute;left:0;top:0;display:none;pointer-events:none;transform:translate(-3px,-2px)}
 .rcur svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .rcur b{position:absolute;left:16px;top:16px;font:700 11px Body,"Malgun Gothic",sans-serif;color:#fff;background:#7c3aed;border-radius:6px;padding:1px 6px;white-space:nowrap}
@@ -89,7 +89,7 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 #bd textarea.bd-tx{position:absolute;pointer-events:auto;margin:0;padding:0 2px;border:1px dashed #2563eb;background:rgba(255,255,255,.75);outline:none;resize:none;overflow:hidden;white-space:pre;line-height:1.25;min-width:60px;z-index:3}
 #cover{position:absolute;left:0;width:1280px;bottom:0;display:none;pointer-events:auto;touch-action:none;cursor:ns-resize;background:#eef0f3;border-top:3px solid #8b93a3}
 #cover.on{display:block}
-.inkOff #ink,.inkOff #hlc{opacity:0}
+.inkOff #ink,.inkOff #hlc,.inkOff #tip{opacity:0}
 #pen button.on2{color:#7ee08a}
 #co{position:fixed;left:var(--col,14px);bottom:10px;transform:scale(var(--bk,1));transform-origin:left bottom;width:300px;display:none;flex-direction:column;gap:10px;z-index:11;background:#1d2433;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14px Body,"Malgun Gothic",sans-serif}
 #co.open{display:flex}
@@ -170,7 +170,7 @@ const eyes = () => I.eye.replace("<svg ", '<svg class="on-i" ') + I.eyeoff.repla
 /* ---------- 화면 요소 만들기 ---------- */
 const $ = id => document.getElementById(id);
 document.body.insertAdjacentHTML("beforeend", `
-<div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas>
+<div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="tip" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas>
   <div class="rcur" id="rcur"><svg viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7Z" fill="#7c3aed" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>상대</b></div></div>
 <div id="pen" class="bar">
   <span id="colors"></span><span class="sep"></span><span id="sizes"></span><span class="sep"></span>
@@ -312,6 +312,10 @@ function toast(msg){ const t = $("bdToast"); t.textContent = msg; t.classList.ad
 
 /* ---------- 페이지와 연결 ---------- */
 const bd = $("bd"), ink = $("ink"), ctx = ink.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
+const tip = $("tip"), tctx = tip.getContext("2d");   /* 긋는 중인 내 획의 끝부분만 매번 새로 그리는 얇은 판 (아래 '긋는 중 빠르게 그리기') */
+/* 판서 판 해상도: 슬라이드 1px당 화면 점 수(RES). 예전엔 늘 2배(2560×1440)였는데, 그램 16인치(2880×1800)처럼 화면이 더 촘촘하면
+   2배 판을 늘려 보여 줘서 선이 살짝 흐렸음 → 화면에 맞춰 2~2.5배(그램은 2.25배 = 2880×1620, 화면 점과 1:1) */
+let RES = 2;
 /* 형광펜은 글자 뒤에 칠한 것처럼: 판서 판(#bd) 밖에 따로 둔 캔버스에 그리고 곱하기(multiply)로 섞음.
    #bd 안에 두면 #bd가 따로 겹을 이뤄 슬라이드 글자와 섞이지 않음. 크기·위치(transform)는 #bd를 그대로 따라감 */
 const hlc = document.createElement("canvas"); hlc.id = "hlc"; hlc.width = ink.width; hlc.height = ink.height; bd.before(hlc);
@@ -446,6 +450,7 @@ let remoteGo = false;
 window.go = function(i){
   if(!remoteGo && !canNav()){ toast("지금은 상대만 슬라이드를 넘길 수 있어요."); return; }
   zStop(); flingStop(); if(ZM.s!==1) zoomTo(1);
+  if(TXE) txCommit();                              /* 글자 칸은 그 칸이 열린 슬라이드에 넣고 닫음(새 슬라이드 위에 남지 않게) */
   pageGo(i); blankUI();
   if(!remoteGo){ if(coLoaded) touched = true; send({type:"go", k:skey()}); }
   drawInk();
@@ -621,6 +626,7 @@ $("pen").addEventListener("click", e=>{
 });
 $("pen").addEventListener("pointerdown", e=>{      /* 글자 칸이 열려 있으면 색·크기·굵기·글꼴 버튼을 눌러도 칸이 닫히지 않게 */
   const b = e.target.closest("button"); if(TXE && b && (b.dataset.c || b.dataset.wt || b.dataset.fn || b.dataset.s)) e.preventDefault();
+  if(TXE && e.target.closest(".pick")) e.preventDefault();   /* 무지개 색 고르기(label 안 input)는 버튼이 아니라 위에서 안 걸렸음 */
 });
 /* 색 고르기 창: 끌면서 고르는 동안(input)은 맨 앞 칸 하나만 바꾸고, 다 고르면(change) 같은 색은 합치고 저장 */
 let picking = null;
@@ -631,6 +637,7 @@ $("pen").addEventListener("input", e=>{
   if(picking!==k){ picking = k; CUSTOM[k].unshift(v); }
   else CUSTOM[k][0] = v;
   sel[k].c = PAL[k].length; buildBar();
+  if(TXE && tool==="tx") txStyle("c", true);        /* 글자 칸이 열려 있으면 고르는 색을 그 글자에 바로(색 고르기 창이 닫히지 않게 칸에 다시 초점은 안 줌) */
 });
 $("pen").addEventListener("change", e=>{
   if(e.target.type!=="color") return;
@@ -640,6 +647,7 @@ $("pen").addEventListener("change", e=>{
   if(pi>=0){ CUSTOM[k] = rest.slice(0, NCUST(k)); sel[k].c = pi; }   /* 기본 색과 같으면 그 칸을 고름 */
   else{ CUSTOM[k] = [v].concat(rest).slice(0, NCUST(k)); sel[k].c = PAL[k].length; }
   buildBar(); saveColors();
+  if(TXE && tool==="tx") txStyle("c");
 });
 $("eraseMenu").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
@@ -682,7 +690,7 @@ function grain(c){
 }
 
 /* ---------- 그리기 ---------- */
-function paintPencil(st, g){
+function paintPencil(st, g, s0 = 0, s1 = Infinity){   /* s0~s1: 이 범위에서 시작하는 4점 묶음만 그림(긋는 중 이어 그리기용) */
   const p = st.pts, w = st.w;
   let seed = 7; for(const ch of String(st.id||"")) seed = (seed*31 + ch.charCodeAt(0)) % 9973;
   const h = (k, i)=>{ const v = Math.sin(k*12.9898 + i*78.233 + seed*.618) * 43758.5453; return v - Math.floor(v); };
@@ -698,8 +706,8 @@ function paintPencil(st, g){
   for(let k=0;k<K;k++){
     const off = (k/(K-1) - .5) * w * .85, shade = .75 + .35*h(k, -1);
     const at = i=>{ const j = (h(k, i) - .5) * w * .1, o = (off+j) * tp(i); return [p[i][0] + nrm[i][0]*o, p[i][1] + nrm[i][1]*o]; };
-    if(p.length===1){ const [x,y] = at(0); g.globalAlpha = .7*shade; g.beginPath(); g.arc(x, y, lw/2, 0, 7); g.fill(); continue; }
-    for(let s=0; s<p.length-1; s+=4){
+    if(p.length===1){ if(s0) continue; const [x,y] = at(0); g.globalAlpha = .7*shade; g.beginPath(); g.arc(x, y, lw/2, 0, 7); g.fill(); continue; }
+    for(let s=s0; s<p.length-1 && s<s1; s+=4){
       const e = Math.min(p.length-1, s+4);
       let pr = 0, ta = 0; for(let i=s;i<=e;i++){ pr += (p[i][2] ?? .5); ta += tp(i); } pr /= (e-s+1); ta /= (e-s+1);
       g.globalAlpha = Math.min(1, (.6 + .8*pr) * shade * (.8 + .2*ta));
@@ -735,6 +743,74 @@ const done = document.createElement("canvas"); done.width = ink.width; done.heig
 const dctx = done.getContext("2d"); let doneSig = "", doneAt = null;
 const doneH = document.createElement("canvas"); doneH.width = ink.width; doneH.height = ink.height;
 const dhctx = doneH.getContext("2d"); let hlShown = false;
+/* ---------- 긋는 중 빠르게 그리기 ----------
+   예전: 펜이 움직일 때마다 판 전체를 지우고, 다 그은 필기 + 지금 획 전체를 처음부터 다시 그림 → 획이 길수록(특히 색연필) 느려짐.
+   지금: 내 펜·색연필 획은 모양이 더는 안 바뀌는 앞부분을 판서 판에 이어서 덧그리기만 하고(INC.f까지 그림),
+         아직 바뀌는 끝부분만 위의 얇은 판(tip)에 매번 새로 그림. 결과 모양은 예전과 똑같음.
+   끝부분은 선 보정 때문에 덜 따라온 자리(raw)까지 그려서 펜 끝에 붙어 보이게 함.
+   윈도우 크롬·엣지에서는 Ink API로 '화면에 그려진 끝 → 지금 펜 자리'를 운영체제가 바로 이어 그려 줌(한두 화면 늦는 것을 메움).
+   Ink API가 없는 브라우저는 펜이 곧 갈 자리(예측 점)까지 tip에 미리 그림 */
+let INC = null, tipOn = false, PRES = null;
+try{ navigator.ink?.requestPresenter?.({presentationArea: ink}).then(p=>{ PRES = p; }, ()=>{}); }catch(err){}
+const incOk = st => !!st && (st.t==="pen" || st.t==="pc") && !st.shape && !st.snap;
+function penDraw(st, g, a, b, tail){                 /* paint()의 펜 곡선과 같은 모양에서 조각 a+1..b(+끝까지 직선) */
+  const p = st.pts, N = p.length; if(!N || (!tail && b <= a)) return;
+  g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  g.strokeStyle = st.c; g.lineWidth = st.w; g.lineCap = "round"; g.lineJoin = "round";
+  const s0 = a+1===1 ? p[0] : [(p[a][0]+p[a+1][0])/2, (p[a][1]+p[a+1][1])/2];
+  g.beginPath(); g.moveTo(s0[0], s0[1]);
+  for(let i=a+1;i<=b;i++) g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0]+p[i+1][0])/2, (p[i][1]+p[i+1][1])/2);
+  if(tail){ if(N===1) g.lineTo(p[0][0]+.1, p[0][1]); else g.lineTo(p[N-1][0], p[N-1][1]); }
+  g.stroke(); g.restore();
+}
+function pencilStable(st){                          /* 색연필: 끝이 가늘어지는 구간(T) 밖으로 나간 4점 묶음은 모양이 그대로 → 그 앞까지 */
+  const p = st.pts, n = p.length, Tc = st.w*2.5 + 8;
+  const cum = [0]; for(let i=1;i<n;i++) cum.push(cum[i-1] + Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]));
+  const total = cum[n-1]; if(total*.3 < Tc) return 0;
+  let f = 0; while(f+4 <= n-2 && total - cum[f+4] >= Tc) f += 4;
+  return f;
+}
+const incFixed = st => st.t==="pc" ? pencilStable(st) : Math.max(0, st.pts.length-2);
+function incDraw(st, g, a, b){ if(b <= a) return; if(st.t==="pc") paintPencil(st, g, a, b); else penDraw(st, g, a, b, false); }
+function clearTip(){ if(!tipOn) return; tctx.setTransform(1,0,0,1,0,0); tctx.clearRect(0,0,tip.width,tip.height); tipOn = false; }
+function drawTip(st, f, pred){
+  tctx.setTransform(1,0,0,1,0,0); tctx.clearRect(0,0,tip.width,tip.height); tctx.setTransform(RES,0,0,RES,0,0); tipOn = true;
+  const p = st.pts, L = p[p.length-1], ext = [];
+  if(st.raw && Math.hypot(st.raw[0]-L[0], st.raw[1]-L[1]) > .05) ext.push(st.raw);
+  if(pred) pred.forEach(q=>ext.push(q));
+  const t = ext.length ? {...st, pts:p.concat(ext)} : st;
+  if(st.t==="pc") paintPencil(t, tctx, f); else penDraw(t, tctx, f, t.pts.length-2, true);
+}
+function inkTrail(e, st, r){                        /* Ink API: 지금 그린 끝(이 이벤트 자리)부터 펜까지 운영체제가 이어 그림 */
+  if(!PRES || e.pointerType!=="pen" || !e.isTrusted) return;
+  /* 색연필은 결이 있어 꽉 찬 색보다 옅게 보이므로 운영체제가 잇는 선도 옅게(진한 선이 앞서가다 옅어지는 깜빡임 방지) */
+  const c = st.t==="pc" && /^#[0-9a-f]{6}$/i.test(st.c) ? `rgba(${[1,3,5].map(i=>parseInt(st.c.slice(i, i+2), 16)).join(",")},.55)` : st.c;
+  try{ PRES.updateInkTrailStartPoint(e, {color:c, diameter:Math.max(1, st.w * (st.t==="pc" ? .9 : 1) * r.width/1280)}); }catch(err){}
+}
+/* 펜이 움직일 때(pointermove 안에서 바로): 새로 정해진 앞부분만 덧그리고 끝부분만 새로. 안 되는 경우(상대가 긋는 중 등)는 false → 평소대로 전부 다시 그림 */
+function incStep(e, r){
+  const st = stroke, I = INC;
+  if(!I || I.st!==st || !incOk(st) || st.k!==I.k || I.k!==skey() || I.sig!==doneSig || drawQ) return false;
+  for(const id in LIVE) if(LIVE[id].k===I.k) return false;
+  const f = incFixed(st);
+  /* 색연필은 4점 묶음마다 따로 칠하는 획이라 바로 덧그려도 다 그은 모양과 같음.
+     펜은 조각마다 잘라 그리면 이음매 가장자리가 두 번 칠해져 살짝 굵고 거칠어 보였다가 펜을 떼면 바뀜 → 64조각씩 모아서만 판서 판에 옮김 */
+  if(f > I.f && (st.t==="pc" || f - I.f >= 64)){ ctx.setTransform(RES,0,0,RES,0,0); incDraw(st, ctx, I.f, f); I.f = f; }
+  drawTip(st, I.f, PRES ? null : (e.getPredictedEvents?.() || []).map(x=>pos(x, r)));
+  inkTrail(e, st, r);
+  return true;
+}
+/* 화면 촘촘함에 맞춰 판서 판 해상도 바꾸기(긋는 중엔 미룸) */
+function fitRes(){
+  if(stroke) return;
+  const sc = Math.abs(BASE.a) || 1, want = Math.min(2.5, Math.max(2, Math.round((window.devicePixelRatio || 1) * sc * 8) / 8));
+  if(want===RES) return;
+  RES = want; const W = Math.round(1280*RES), H = Math.round(720*RES);
+  for(const c of [ink, fx, hlc, done, doneH, tip]){ c.width = W; c.height = H; }
+  tipOn = false; INC = null; doneSig = ""; doneAt = null; drawInk(); kickFx();
+}
+addEventListener("resize", ()=>setTimeout(fitRes, 60));
+setTimeout(fitRes, 0);
 /* 형광펜은 형광펜 판에, 문지르는 지우개는 두 판 모두에, 나머지는 판서 판에 */
 const onHl = st => st.t==="hl", onBoth = st => st.t==="er";
 function paintTo(st, g, gh){ if(onHl(st)) paint(st, gh); else { paint(st, g); if(onBoth(st)) paint(st, gh); } }
@@ -743,21 +819,24 @@ function drawInk(){
   const k = skey(), arr = INK[k] || [], sig = sigOf(k, arr);
   if(sig !== doneSig){
     const d = doneAt, n = arr.length;           /* 획 하나만 늘었으면 그 획만 더 그림(전부 다시 그리지 않음) */
-    if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(2,0,0,2,0,0); dhctx.setTransform(2,0,0,2,0,0); paintTo(arr[n-1], dctx, dhctx); }
-    else { for(const g of [dctx, dhctx]){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,done.width,done.height); g.setTransform(2,0,0,2,0,0); }
+    if(doneSig && d && d.k===k && n===d.n+1 && n>1 && arr[0].id===d.first && arr[n-2].id===d.last){ dctx.setTransform(RES,0,0,RES,0,0); dhctx.setTransform(RES,0,0,RES,0,0); paintTo(arr[n-1], dctx, dhctx); }
+    else { for(const g of [dctx, dhctx]){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,done.width,done.height); g.setTransform(RES,0,0,RES,0,0); }
       arr.forEach(st=>paintTo(st, dctx, dhctx)); }
     doneSig = sig; hlShown = true; doneAt = {k, n, first: n ? arr[0].id : "", last: n ? arr[n-1].id : ""};
   }
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ink.width,ink.height); ctx.drawImage(done, 0, 0);
-  ctx.setTransform(2,0,0,2,0,0);
-  const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke) live.push(stroke);
+  ctx.setTransform(RES,0,0,RES,0,0);
+  const mine = incOk(stroke) && stroke.k===k ? stroke : null;   /* 내 펜·색연필 획: 앞부분은 판서 판, 끝부분은 tip (위 '긋는 중 빠르게 그리기') */
+  const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke && !mine) live.push(stroke);
   /* 형광펜 판은 바뀔 때만 다시 그림(긋는 중인 형광펜·지우개가 있거나, 방금 끝났거나, 장이 바뀜) */
   const hlNow = live.some(st=>onHl(st) || onBoth(st));
   if(hlShown || hlNow){
     hctx.setTransform(1,0,0,1,0,0); hctx.clearRect(0,0,hlc.width,hlc.height); hctx.drawImage(doneH, 0, 0);
-    hctx.setTransform(2,0,0,2,0,0);
+    hctx.setTransform(RES,0,0,RES,0,0);
   }
   live.forEach(st=>paintTo(st, ctx, hctx));
+  if(mine){ const f = incFixed(mine); incDraw(mine, ctx, 0, f); INC = {st:mine, sig:doneSig, k, f}; drawTip(mine, f, null); }
+  else { INC = null; clearTip(); }
   hlShown = hlNow;
   ERINC = stroke && stroke.t==="er" ? {st:stroke, n:stroke.pts.length, sig:doneSig} : null;
   if(document.body.classList.contains("drawing")) buildUndoState();
@@ -843,10 +922,18 @@ function recognize(st){
 
 /* ---------- 입력 ---------- */
 const SMOOTH = .42;                               /* 선 보정: 1이면 보정 없음, 작을수록 더 매끈 */
+/* 펜(태블릿 펜)은 빠르게 그을수록 보정을 줄임(최대 .85): 천천히 쓸 땐 떨림을 잡고, 빠르게 그을 땐 선이 펜에 바로 붙어 오고
+   글자 모서리가 뭉개지지 않게. 늘 .42면 빠른 획에서 선 끝이 펜보다 처져 따라오다 뒤늦게 휘어 들어와 출렁여 보였음. 마우스는 예전 그대로 */
+const smoothK = (st, L, q)=>{
+  if(st.t==="er") return 1;                        /* 지우개는 보정 없이 커서(동그라미) 자리를 그대로 지움 */
+  if(!st.pen) return SMOOTH;
+  const u = Math.min(1, Math.max(0, (Math.hypot(q[0]-L[0], q[1]-L[1]) - 1.5) / 6));
+  return SMOOTH + (.85 - SMOOTH) * u;
+};
 let holdT = 0, holdAt = null;
 function addPt(q){
   const L = stroke.pts[stroke.pts.length-1], lp = L[2] ?? .5, qp = q[2] ?? .5;
-  const k = stroke.t==="er" ? 1 : SMOOTH;          /* 지우개는 보정 없이 커서(동그라미) 자리를 그대로 지움 */
+  const k = smoothK(stroke, L, q);
   const s = [L[0] + (q[0]-L[0])*k, L[1] + (q[1]-L[1])*k, lp + (qp-lp)*k];
   stroke.raw = q;
   if(Math.hypot(s[0]-L[0], s[1]-L[1]) >= .8) stroke.pts.push(s);
@@ -901,7 +988,7 @@ function snapStroke(){
   else { stroke.snap = "shape"; stroke.closed = !res.open; stroke.pts = res.pts; }
   delete stroke.raw; drawInk(); sendLive(true);
 }
-function pos(e){ const r = ink.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*1280, (e.clientY-r.top)/r.height*720, e.pointerType==="pen" && e.pressure ? e.pressure : .5]; }
+function pos(e, r = ink.getBoundingClientRect()){ return [(e.clientX-r.left)/r.width*1280, (e.clientY-r.top)/r.height*720, e.pointerType==="pen" && e.pressure ? e.pressure : .5]; }
 let lastLive = 0, liveSent = null;               /* liveSent: 지난번에 보낸 획(id, 점 배열, 보낸 점 수) */
 /* 긋는 중 보내기: 상대가 받을 수 있으면 새로 늘어난 점만 보냄(예전엔 40ms마다 획 전체를 보내 긴 획일수록 밀렸음).
    점 배열이 통째로 바뀌는 경우(도형, 꾹 눌러 정리, 형광펜)는 전체를 보냄 */
@@ -936,6 +1023,8 @@ function startStroke(e){
   const c = base==="er" ? "#000" : colorOf(k);
   stroke = {t:base, c, w:SIZES[base][sel[base].s], pts:[q], k:skey(), id:ME + Date.now().toString(36), o:ME};
   Object.defineProperty(stroke, "t0", {value:performance.now(), enumerable:false});   /* 시작 시각(저장·전송엔 안 들어감) */
+  Object.defineProperty(stroke, "pen", {value:e.pointerType==="pen", enumerable:false});   /* 태블릿 펜으로 긋는지(선 보정용, 저장·전송엔 안 들어감) */
+  rawFed = false;
   if(tool==="shape"){ stroke.shape = shapeKind; stroke.x0 = q[0]; stroke.y0 = q[1]; stroke.closed = shapeKind==="tri" || shapeKind==="heart" || shapeKind==="star" || (shapeKind==="circle" && base!=="pc"); }
   if((base==="pen" || base==="pc") && tool!=="er") TEXTR = textRects();   /* 밑줄 맞추기용 글자 위치 */
   holdAt = q; clearTimeout(holdT);
@@ -947,11 +1036,11 @@ ink.addEventListener("pointerdown", startStroke);
 ink.addEventListener("pointermove", e=>{
   if(e.pointerType==="touch") return;
   if(activeId!==null && e.pointerId!==activeId) return;
-  if(tool==="laser"){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>laserAt(pos(x), laserDown ? "move" : "hover", x.timeStamp)); return; }
-  if(tool==="se"){ if(seDown){ const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>eraseAt(pos(x))); } return; }
+  if(tool==="laser"){ const r = ink.getBoundingClientRect(), ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>laserAt(pos(x, r), laserDown ? "move" : "hover", x.timeStamp)); return; }
+  if(tool==="se"){ if(seDown){ const r = ink.getBoundingClientRect(), ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>eraseAt(pos(x, r))); } return; }
   if(tool==="ls"){ if(LSD) lsMove(pos(e)); return; }
   if(!stroke) return;
-  const q = pos(e);
+  const r = ink.getBoundingClientRect(), q = pos(e, r);      /* 위치 계산용 판 크기는 한 번만 읽음 */
   if(stroke.shape==="line"){
     if(!holdAt || Math.hypot(q[0]-holdAt[0], q[1]-holdAt[1]) > 4){ holdAt = q; clearTimeout(holdT); if(!stroke.free) holdT = setTimeout(freeAngle, 450); }
     const a = [stroke.x0, stroke.y0];
@@ -965,8 +1054,23 @@ ink.addEventListener("pointermove", e=>{
   }
   else if(stroke.snap==="line") stroke.pts = underline(stroke.pts[0], hv(stroke.pts[0], q, 15));
   else if(stroke.snap) return;
-  else { const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>addPt(pos(x))); }
+  else {
+    if(rawFed) return;                             /* 이미 pointerrawupdate에서 받아 그림(아래) */
+    const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(x=>addPt(pos(x, r)));
+    if(incStep(e, r)){ sendLive(); return; }      /* 펜·색연필: 다음 화면을 기다리지 않고 바로, 바뀐 곳만 그림 */
+  }
   drawSoon(); sendLive();
+});
+/* 펜·색연필을 자유롭게 긋는 동안은 pointerrawupdate로 받음(크롬·엣지, https).
+   pointermove는 브라우저가 다음 화면 직전에 모아서 한 번에 주므로 최대 한 화면(약 16ms) 늦음. rawupdate는 펜 신호가 오는 즉시 옴 */
+let rawFed = false;
+if("onpointerrawupdate" in window) ink.addEventListener("pointerrawupdate", e=>{
+  if(e.pointerType==="touch" || !stroke || activeId===null || e.pointerId!==activeId) return;
+  if(!incOk(stroke) || (tool!=="pen" && tool!=="pc")) return;   /* 도형·직선·꾹 눌러 정리된 획·형광펜·지우개는 pointermove에서 */
+  rawFed = true;
+  const r = ink.getBoundingClientRect(), ev = e.getCoalescedEvents?.() || [];
+  (ev.length ? ev : [e]).forEach(x=>addPt(pos(x, r)));
+  if(incStep(e, r)) sendLive(); else { drawSoon(); sendLive(); }
 });
 let drawQ = 0;                                    /* 긋는 중 다시 그리기는 한 화면(프레임)에 한 번만 */
 function drawSoon(){ if(!drawQ) drawQ = requestAnimationFrame(()=>{ drawQ = 0; if(!eraseStep()) drawInk(); }); }
@@ -979,7 +1083,7 @@ function eraseStep(){
   for(const id in LIVE) if(LIVE[id].k===st.k) return false;
   const p = st.pts; if(p.length <= I.n) return true;
   for(const g of [ctx, hctx]){
-    g.save(); g.setTransform(2,0,0,2,0,0); g.globalCompositeOperation = "destination-out";
+    g.save(); g.setTransform(RES,0,0,RES,0,0); g.globalCompositeOperation = "destination-out";
     g.lineWidth = st.w; g.lineCap = g.lineJoin = "round";
     g.beginPath(); g.moveTo(p[I.n-1][0], p[I.n-1][1]); for(let i=I.n;i<p.length;i++) g.lineTo(p[i][0], p[i][1]);
     g.stroke(); g.restore();
@@ -1166,6 +1270,7 @@ function redoInk(){
   (UNDO[k] ||= []).push(act); drawInk();
 }
 function clearInk(){
+  if(SEL){ SEL = null; kickFx(); }                 /* 올가미로 골라 둔 것도 바로 풀기(되돌리기·다시 실행과 같게) */
   const k = skey(), a = INK[k] || []; if(!a.length) return;
   pushAct(k, {a:"rm", list:a.map((st,i)=>({st, i})).reverse()});
   INK[k] = []; send({type:"clear", k}); drawInk();
@@ -1216,7 +1321,8 @@ function txOpen(q, old){                           /* old: 이미 넣은 글자�
     if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); txCommit(); }
     else if(e.key==="Escape"){ e.preventDefault(); txCommit(true); }
   });
-  el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el) txCommit(); }, 0));
+  /* 칸 밖을 누르면 넣기. 단, 색 고르기 창(운영체제 창)이 떠서 브라우저 창 자체가 초점을 잃은 때는 닫지 않음(돌아오면 이어서 씀) */
+  el.addEventListener("blur", ()=>setTimeout(()=>{ if(TXE && TXE.el===el && document.hasFocus() && !document.activeElement?.closest?.(".pick")) txCommit(); }, 0));
   bd.appendChild(el); bd.appendChild(xb); TXE = {el, xb, x:x0, y:y0, k:skey(), fs, fw, ff, c, st:old || null}; grow();
   if(old){ doneSig = ""; drawInk(); }
   setTimeout(()=>{ el.focus(); if(old){ const n = el.value.length; el.setSelectionRange(n, n); } }, 0);
@@ -1224,10 +1330,10 @@ function txOpen(q, old){                           /* old: 이미 넣은 글자�
 function txLook(el, fs, fw, ff, c){
   el.style.font = TXFONT(fs, fw, ff); el.style.color = c; el.style.webkitTextStroke = fw===2 ? (fs*.07) + "px " + c : "";
 }
-function txStyle(kind){                            /* 글자 칸이 열린 채 색·크기·굵기·글꼴 버튼을 누르면 그것만 그 글자에 바로 */
+function txStyle(kind, keepFocus){                            /* 글자 칸이 열린 채 색·크기·굵기·글꼴 버튼을 누르면 그것만 그 글자에 바로 */
   const E = TXE; if(!E || !kind) return;
   if(kind==="c") E.c = colorOf("pen"); else if(kind==="fs") E.fs = SIZES.tx[sel.tx.s]; else if(kind==="fw") E.fw = TXW; else if(kind==="ff") E.ff = TXFN;
-  txLook(E.el, E.fs, E.fw, E.ff, E.c); E.el.grow && E.el.grow(); E.el.focus();
+  txLook(E.el, E.fs, E.fw, E.ff, E.c); E.el.grow && E.el.grow(); if(!keepFocus) E.el.focus();
 }
 function txCommit(cancel){
   const E = TXE; if(!E) return; TXE = null;
@@ -1563,7 +1669,7 @@ function ribbon(a, now, maxW){                     /* 시간이 지날수록 가
 }
 function drawFx(){
   const now = performance.now(), cut = now - LIFE;
-  fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fx.width,fx.height); fctx.setTransform(2,0,0,2,0,0);
+  fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fx.width,fx.height); fctx.setTransform(RES,0,0,RES,0,0);
   let alive = false;
   for(const who in LASER){
     const Lz = LASER[who];
@@ -2005,7 +2111,9 @@ setInterval(cloudPush, 3000);
 addEventListener("pagehide", ()=>{                 /* 닫을 때 못 올린 것이 있으면 마지막으로 한 번 */
   if(!cloudRoom || cloudRoom!==room || storeSig()===cloudSig) return;
   const rec = inkRecord();
-  try{ navigator.sendBeacon(cloudUrl(cloudRoom) + "?x-http-method-override=" + (rec ? "PUT" : "DELETE"), rec ? JSON.stringify(rec) : ""); }catch(e){}
+  /* sendBeacon은 늘 POST로 나가서 덮어쓰기(PUT)·지우기(DELETE)를 주소 뒤 꼬리표로 알려야 했음 → 평소 저장(cloudPush)과 똑같이 PUT·DELETE로 보냄.
+     keepalive: 창이 닫혀도 끝까지 보냄(보낼 수 있는 크기는 sendBeacon과 같은 64KB까지) */
+  try{ fetch(cloudUrl(cloudRoom), rec ? {method:"PUT", body:JSON.stringify(rec), keepalive:true} : {method:"DELETE", keepalive:true}).catch(()=>{}); }catch(e){}
 });
 addEventListener("pagehide", ()=>storeInk(true));
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) storeInk(true); });
