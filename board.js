@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-20";
+const VERSION = "2026-12-22";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -33,8 +33,7 @@ html,body,#stage{touch-action:none}
 #ui #coBtn span{display:none}
 #ui .navrow{display:flex;gap:1px;align-items:center}
 #ui > span:not(.sep){text-align:center;padding:2px 0!important}
-#ui .navrow button.nav{flex:1;min-width:40px;height:38px}
-#ui .navrow svg{width:21px;height:21px}
+#ui .navrow button.nav{flex:1;min-width:0}
 #penDock{right:14px;left:auto;transform-origin:right bottom;gap:1px}
 #penDock #penShow{display:none;width:12px;padding:0}
 #penDock.hid{opacity:.45;padding:2px}
@@ -55,15 +54,24 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 .bar button.locked,#ui.bar button.locked{opacity:.35;cursor:not-allowed}
 .bar svg{width:17px;height:17px;flex:none}
 .bar .sep{width:1px;height:20px;background:rgba(255,255,255,.14);margin:0 3px}
+/* 왼쪽 버튼 줄과 이전·다음 버튼은 작게 (2026-12-21) */
+#ui.bar{padding:3px;border-radius:10px}
+#ui.bar button,#penDock button.nav{height:26px;padding:0 7px;gap:4px;font-size:12px;border-radius:7px}
+#ui.bar button.ic,#penDock button.nav{width:26px;padding:0;justify-content:center}
+#ui.bar svg,#penDock button.nav svg{width:14px;height:14px}
+#penDock .sep{height:16px}
 #ui.bar #coBtn.live{background:#16a34a;color:#fff}
 #ui .off{display:none}
 .hideKo #koBtn .on-i,.hideNt #ntBtn .on-i{display:none}
 .hideKo #koBtn .off,.hideNt #ntBtn .off{display:block}
 .hideKo #ui #koBtn,.hideNt #ui #ntBtn{color:#7d8699}
 #pen #colors,#pen #sizes{display:flex;gap:1px;align-items:center;padding:0 2px}
-#pen #colors{min-width:220px}
+#sizeMenu{position:fixed;display:none;align-items:center;gap:8px;padding:6px 10px;z-index:12;transform:scale(var(--bk,1));transform-origin:left bottom}
+#sizeMenu.open{display:flex}
+#sizeMenu input{width:190px;height:22px;margin:0;accent-color:#fff;cursor:pointer}
+#sizeMenu b{min-width:30px;text-align:right;color:#fff;font:600 13px Body,"Malgun Gothic",sans-serif}
 #pen #sizes button.fn{width:64px;overflow:hidden;white-space:nowrap;padding:0 6px;color:#fff;font-size:15px}
-#pen #sizes{min-width:216px}   /* 도구를 바꿔도 판서 막대 폭이 그대로 (기본 색+직접 고른 색 최대 7개+고르기, 굵기 최대 5칸) */
+/* 굵기 칸·색 칸은 막대 맨 끝에 두고 빈 자리를 두지 않음: 도구를 바꿔도 앞쪽 버튼들은 제자리 (2026-12-21) */
 #pen button.c{width:20px;height:20px;padding:0;margin:0 3px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
 #pen button.c:hover{transform:scale(1.12)}
 #pen button.c.on{box-shadow:0 0 0 2px #1d2433,0 0 0 3.5px #fff}
@@ -133,7 +141,7 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 img.bd-print{display:none}
 @media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}img.bd-print.hl{z-index:49;mix-blend-mode:multiply}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
 
-@media print{#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#shapeMenu,#bdToast,#ui,#penDock,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
+@media print{#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#shapeMenu,#sizeMenu,#bdToast,#ui,#penDock,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
 `;
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
 
@@ -173,7 +181,6 @@ document.body.insertAdjacentHTML("beforeend", `
 <div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="tip" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas>
   <div class="rcur" id="rcur"><svg viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7Z" fill="#7c3aed" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>상대</b></div></div>
 <div id="pen" class="bar">
-  <span id="colors"></span><span class="sep"></span><span id="sizes"></span><span class="sep"></span>
   <button class="ic on" data-t="pen" title="펜">${I.pen}</button>
   <button class="ic" data-t="pc" title="색연필">${I.pc}</button>
   <button class="ic" data-t="hl" title="형광펜 (곧은 선)">${I.hl}</button>
@@ -191,6 +198,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="ic" id="hideBtn" title="필기 잠깐 숨기기 (H)">${I.eye}</button>
   <button class="ic" id="coverBtn" title="가리개 (C): 끌어서 조금씩 보여 주기">${I.cover}</button>
   <button class="ic" id="timerBtn" title="타이머 (T)">${I.timer}</button>
+  <span class="sep" id="szSep"></span><span id="sizes"></span><span class="sep"></span><span id="colors"></span>
 </div>
 <div id="tmr">
   <div class="row"><input id="tmM" type="number" min="0" max="99" inputmode="numeric"><span>분</span><input id="tmS" type="number" min="0" max="59" inputmode="numeric"><span>초</span></div>
@@ -198,6 +206,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="row"><button class="main" id="tmGo">시작</button><button id="tmReset">처음으로</button></div>
 </div>
 <div id="tmrShow" title="타이머"></div>
+<div id="sizeMenu" class="bar"><input id="szR" type="range" title="굵기"><b id="szV"></b></div>
 <div id="eraseMenu" class="bar">
   <button data-em="er" title="문지른 곳만 지워요 (E)">${I.er}<span>지우개</span></button>
   <button data-em="se" title="닿은 선을 통째로 지워요 (S)">${I.se}<span>획 지우개</span></button>
@@ -252,7 +261,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>타이머</b> <kbd>T</kbd> 시계 버튼 → 분·초를 넣거나 1·3·5·10분 → 시작. 왼쪽 위 남은 시간을 누르면 멈춤·처음으로, 끝나면 빨갛게 바뀌고 삐 소리 (같이 쓰기 상대 화면에도 보여요)</li>
   <li><b>레이저</b> <kbd>L</kbd> 평소엔 빨간 점이 커서 대신 따라다니고, 누르고 움직이면 꼬리가 생겨요 (상대 화면에도 보여요)</li>
   <li><b>도형</b> 직선·원·세모·하트·별 — 끌어서 그려요. 색연필로 쓰면 손으로 그린 느낌</li>
-  <li>색: 동그라미 / 무지개 동그라미로 아무 색이나 · 굵기: 점 크기 버튼</li>
+  <li>색: 동그라미 / 무지개 동그라미로 아무 색이나 · 굵기: 점 크기 버튼. 고른 점을 한 번 더 누르면 막대가 나와 굵기를 마음대로 바꿔요(다음에 열어도 그대로)</li>
   <li>무지개로 고른 색은 펜·색연필·형광펜·암기펜마다 동그라미로 남고, 마지막에 쓴 색과 함께 이 기기에 저장돼요</li></ul>
   <h4>꾹 누르기</h4>
   <ul><li>그리다가 멈추고 꾹 누르고 있으면 반듯하게: 선 → 직선, 대충 그린 동그라미·세모·네모 → 반듯한 모양</li>
@@ -266,7 +275,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <ul><li>되돌리기 <kbd>Ctrl</kbd>+<kbd>Z</kbd> · 다시 실행 <kbd>Ctrl</kbd>+<kbd>Y</kbd> · 이 장 모두 지우기 휴지통 / <kbd>Delete</kbd></li>
   <li>되돌리기는 내가 한 일만 하나씩 돌려요 — 내가 그은 선, 획 지우개로 지운 선, 모두 지우기</li></ul>
   <h4>슬라이드</h4>
-  <ul><li>넘기기 <kbd>←</kbd> <kbd>→</kbd> · 해석 숨기기 <kbd>K</kbd> · 문법 숨기기 <kbd>N</kbd> · 전체화면 <kbd>F</kbd></li>
+  <ul><li>넘기기 <kbd>←</kbd> <kbd>→</kbd>, 손가락으로 옆으로 쓸기, 아래 양쪽 구석의 화살표 · 해석 숨기기 <kbd>K</kbd> · 문법 숨기기 <kbd>N</kbd> · 전체화면 <kbd>F</kbd></li>
   <li><b>확대</b> 두 손가락으로 벌리기, <kbd>Ctrl</kbd>+휠, <kbd>+</kbd> <kbd>-</kbd>. 확대한 채로 두 손가락이나 휠로 옮기기(판서를 끄면 한 손가락·마우스로 끌어도 돼요). 위쪽 "원래 크기" 또는 <kbd>0</kbd>으로 돌아오기, 장을 넘겨도 돌아와요</li>
   <li><b>빈 칠판</b> 칠판 버튼 → 지금 장 다음에 빈 장 추가. 지울 때는 "칠판 지우기"를 두 번</li></ul>
   <h4>같이 쓰기 (온라인 과외)</h4>
@@ -299,7 +308,7 @@ ui.innerHTML = `
   <div class="navrow"><button class="ic nav" id="prevBtn" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn" title="다음 (→)">${I.next}</button></div>`;
 /* 판서 버튼은 오른쪽 아래 구석에 따로 (다른 버튼이 생기거나 없어져도 자리 그대로). 옆 작은 버튼으로 숨기고, 숨기면 가는 손잡이만 남음 */
 const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-document.body.insertAdjacentHTML("beforeend", `<div id="penDock" class="bar"><button id="penShow" title="판서 버튼 보이기">${CHEV("M15 6l-6 6 6 6")}</button><button id="penHide" title="판서 버튼 숨기기">${CHEV("M9 6l6 6-6 6")}</button><button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="penDock" class="bar"><button class="ic nav" id="prevBtn2" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn2" title="다음 (→)">${I.next}</button><span class="sep"></span><button id="penShow" title="판서 버튼 보이기">${CHEV("M15 6l-6 6 6 6")}</button><button id="penHide" title="판서 버튼 숨기기">${CHEV("M9 6l6 6-6 6")}</button><button id="penBtn" title="판서 (P)">${I.pen}<span>판서</span></button></div>`);
 const penHid = on => { $("penDock").classList.toggle("hid", on); try{ localStorage.setItem("boardPenHid", on ? "1" : ""); }catch(e){} setTimeout(uiScale, 0); };
 $("penHide").onclick = ()=>penHid(true); $("penShow").onclick = ()=>penHid(false);
 try{ if(localStorage.getItem("boardPenHid")) $("penDock").classList.add("hid"); }catch(e){}
@@ -320,7 +329,10 @@ let RES = 2;
    #bd 안에 두면 #bd가 따로 겹을 이뤄 슬라이드 글자와 섞이지 않음. 크기·위치(transform)는 #bd를 그대로 따라감 */
 const hlc = document.createElement("canvas"); hlc.id = "hlc"; hlc.width = ink.width; hlc.height = ink.height; bd.before(hlc);
 const hctx = hlc.getContext("2d");
-const hlSync = () => { hlc.style.transform = bd.style.transform; hlc.style.willChange = bd.style.willChange; hlc.style.display = bd.style.display; };
+/* 형광펜이 없는 장에서는 형광펜 판을 숨김(hlUse): 화면 전체 크기의 겹, 그것도 곱하기로 섞는 겹이 하나 줄어
+   그래픽 가속이 꺼진 브라우저에서 글씨 쓸 때 화면이 훨씬 덜 밀림(그램 크롬, 가속 끔: 초당 7장 → 20장) */
+let hlUse = false;
+const hlSync = () => { hlc.style.transform = bd.style.transform; hlc.style.willChange = bd.style.willChange; hlc.style.display = hlUse ? bd.style.display : "none"; };
 new MutationObserver(hlSync).observe(bd, {attributes:true, attributeFilter:["style"]}); hlSync();
 const data = () => typeof SS !== "undefined" ? SS : S;           /* 슬라이드 데이터 (slides와 같은 순서) */
 /* 확대: 페이지가 화면에 맞춘 크기(BASE) 위에 배율·이동(ZM)을 얹음. 판서 좌표는 슬라이드 기준(1280×720)이라 확대해도 그대로 맞음.
@@ -395,7 +407,7 @@ $("zoomBtn").onclick = ()=>zoomSmooth(1);
 const pts2 = t => [[t[0].clientX, t[0].clientY], [t[1].clientX, t[1].clientY]];
 const tmid = p => [(p[0][0]+p[1][0])/2, (p[0][1]+p[1][1])/2];
 const tdist = p => Math.hypot(p[0][0]-p[1][0], p[0][1]-p[1][1]) || 1;
-const inPanel = el => el && el.closest && el.closest("#help, #co, #saveAsk, #shapeMenu, #eraseMenu");
+const inPanel = el => el && el.closest && el.closest("#help, #co, #saveAsk, #shapeMenu, #eraseMenu, #sizeMenu");
 let pinchNow = null, pinchRaf = 0;
 document.addEventListener("touchstart", e=>{
   if(e.touches.length===2 && !stroke && !inPanel(e.target) && performance.now()-lastPen > 500){
@@ -419,6 +431,37 @@ document.addEventListener("touchmove", e=>{
 document.addEventListener("touchend", e=>{ if(e.touches.length!==2 && pinch){ if(pinchNow) pinchApply(); pinch = null; pinchNow = null; moving(); if(!settle()) fling(); } });
 document.addEventListener("touchcancel", ()=>{ if(pinch){ pinch = null; pinchNow = null; vel = null; moving(); } });
 document.addEventListener("gesturestart", e=>e.preventDefault());       /* 아이패드 사파리 */
+/* 한 손가락으로 옆으로 쓸면 이전·다음 장(왼쪽으로 쓸면 다음). 확대 중이 아닐 때, 판서를 켠 채로도.
+   펜을 쓰는 중이거나 펜이 방금까지 떠 있었으면(손바닥), 넓게 닿았으면(손바닥) 무시.
+   페이지가 같은 손짓을 스스로 처리했으면(장이 바뀌었거나 장 안이 바뀜) 한 번 더 넘기지 않음 */
+let swipe = null, swGo = 0, swMut = 0;
+const swMO = new MutationObserver(()=>{ swMut = performance.now(); });
+const swipeOff = () => { if(swipe){ swipe = null; swMO.disconnect(); } };
+const fat = t => Math.max(t.radiusX || 0, t.radiusY || 0) > 32;
+document.addEventListener("touchstart", e=>{
+  swipeOff();
+  const t = e.touches[0], el = e.target;
+  if(e.touches.length!==1 || ZM.s!==1 || stroke || fat(t) || performance.now()-lastPen < 800) return;
+  if(!el || !el.closest || !(stage.contains(el) || bd.contains(el)) || el.closest("#cover, input, textarea, select, audio, video, [contenteditable]")) return;
+  swipe = {x:t.clientX, y:t.clientY, t:performance.now(), c:cur};
+  if(slides[cur]) swMO.observe(slides[cur], {attributes:true, childList:true, characterData:true, subtree:true});
+}, {passive:true});
+document.addEventListener("touchend", e=>{
+  const s = swipe; if(!s) return;
+  const t = e.changedTouches[0];
+  if(e.touches.length || !t || ZM.s!==1 || stroke || fat(t) || performance.now()-lastPen < 800){ swipeOff(); return; }
+  const dx = t.clientX - s.x, dy = t.clientY - s.y, need = Math.max(60, stage.getBoundingClientRect().width * .08);
+  if(performance.now()-s.t > 600 || Math.abs(dx) < need || Math.abs(dy) > Math.abs(dx)*.6){ swipeOff(); return; }
+  const at = e.timeStamp;
+  setTimeout(()=>{                                 /* 페이지 쪽 처리가 끝난 뒤에 */
+    if(swipe!==s) return;
+    if(swMO.takeRecords().length) swMut = performance.now();
+    swipeOff();
+    if(cur!==s.c || swGo >= at || swMut >= at) return;
+    $(dx < 0 ? "nextBtn" : "prevBtn").click();
+  }, 0);
+});
+document.addEventListener("touchcancel", swipeOff);
 addEventListener("wheel", e=>{
   if(e.ctrlKey || e.metaKey){
     e.preventDefault();
@@ -448,6 +491,7 @@ stage.addEventListener("click", e=>{ if(panEat){ e.stopPropagation(); e.preventD
 const pageGo = window.go, pageTg = window.tg;
 let remoteGo = false;
 window.go = function(i){
+  swGo = performance.now();
   if(!remoteGo && !canNav()){ toast("지금은 상대만 슬라이드를 넘길 수 있어요."); return; }
   zStop(); flingStop(); if(ZM.s!==1) zoomTo(1);
   if(TXE) txCommit();                              /* 글자 칸은 그 칸이 열린 슬라이드에 넣고 닫음(새 슬라이드 위에 남지 않게) */
@@ -499,6 +543,21 @@ const INK = {}, REDO = {};                         /* 슬라이드 이름 → �
 const PAL = {pen:["#e5322d","#2563eb","#16a34a","#111827"], pc:["#d93a2b","#ee7f1f","#2f66cf","#2f8f52","#4d515a"], hl:["#ffe14d","#7ee08a","#ff8fc7","#7cc8ff"], mm:["#fce59a","#fbc7d7","#ffcdb4","#c6eec0","#bdebe8","#d9c6f5"]};
 const SIZES = {pen:[2,4,7,11], pc:[3,6,10], hl:[14,24,36], mm:[16,26,40], tx:[22,30,42,60], er:[10,20,36,60,100], se:[3,10,22]};   /* se = 선에 닿았다고 보는 거리 */
 const sel = {pen:{c:0,s:0}, pc:{c:0,s:1}, hl:{c:0,s:1}, mm:{c:0,s:1}, tx:{s:1}, er:{s:2}, se:{s:1}};
+/* 굵기: 칸마다 값을 마음대로 바꿀 수 있음(고른 칸을 한 번 더 누르면 조절 막대). 바꾼 값과 고른 칸은 이 기기에 저장돼 다음에 열어도 그대로 */
+const SIZE0 = JSON.parse(JSON.stringify(SIZES));
+const SZLIM = {pen:[1,24,.5], pc:[2,30,.5], hl:[6,70,1], mm:[8,80,1], tx:[14,120,1], er:[6,200,2], se:[2,50,1]};   /* 가장 가늘게, 가장 굵게, 한 칸 */
+const SZKEY = "boardSizes";
+function saveSizes(){ try{ const s = {}; for(const k in SIZES) s[k] = sel[k].s; localStorage.setItem(SZKEY, JSON.stringify({v:SIZES, s})); }catch(e){} }
+(function loadSizes(){
+  try{
+    const d = JSON.parse(localStorage.getItem(SZKEY) || "null"); if(!d) return;
+    for(const k in SIZES){
+      const v = d.v && d.v[k], L = SZLIM[k];
+      if(Array.isArray(v) && v.length===SIZES[k].length && v.every(x=>typeof x==="number" && x>=L[0] && x<=L[1])) SIZES[k] = v;
+      const i = d.s && d.s[k]; if(Number.isInteger(i) && i>=0 && i<SIZES[k].length) sel[k].s = i;
+    }
+  }catch(e){}
+})();
 let eraseMode = "se";                              /* 처음 지우개는 획 지우개 */
 /* 직접 고른 색: 도구마다 기본 색 옆에 최근 것부터 쌓임(기본 색과 합쳐 7개까지). 고른 색과 함께 이 기기에 저장돼 다음에도 그대로 */
 const CUSTOM = {pen:[], pc:[], hl:[], mm:[]};
@@ -542,13 +601,15 @@ function uiScale(){
   p.style.left = x + "px"; document.documentElement.style.setProperty("--col", x + "px");
   p.classList.remove("lift");
   const a = p.getBoundingClientRect(), b = d.getBoundingClientRect();
-  if(a.width && b.width && a.right > b.left - 8) p.classList.add("lift");
+  /* 굵기 칸·색 칸 폭은 도구마다 달라서, 가장 넓을 때(둘 합쳐 436px) 기준으로 정함: 도구를 바꿀 때 막대가 위아래로 오르내리지 않게 */
+  const widest = a.width + Math.max(0, 436 - $("sizes").offsetWidth - $("colors").offsetWidth) * BK;
+  if(a.width && b.width && a.left + widest > b.left - 8) p.classList.add("lift");
 }
 addEventListener("resize", ()=>{ uiScale(); setTimeout(penCursor, 50); }); setTimeout(uiScale, 0); addEventListener("load", uiScale);
 function togglePen(on = !document.body.classList.contains("drawing")){
   document.body.classList.toggle("drawing", on); uiScale();
   $("penBtn").classList.toggle("on", on);
-  if(!on){ $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open"); hideLaser(); ERING = null; }
+  if(!on){ $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open"); szMenu(false); hideLaser(); ERING = null; }
 }
 /* 펜 커서: 지금 굵기·색 그대로의 점 (화면 배율 반영) */
 function penCursor(){
@@ -576,15 +637,15 @@ function buildBar(){
   const cust = $("cust"); if(cust.innerHTML !== cuHTML) cust.innerHTML = cuHTML;
   const pk = box.querySelector(".pick input"); if(pk && document.activeElement!==pk) pk.value = colorOf(k);
   box.querySelectorAll(".c").forEach(b=>b.classList.toggle("on", !["er","laser","se","ls"].includes(tool) && sel[k].c===+b.dataset.c));
-  const ws = SIZES[st], cc = colorOf(k);
+  const ws = SIZES[st], cc = colorOf(k), D0 = SIZE0[st];
   $("sizes").innerHTML = ws.map((w,i)=>{
-    const d = Math.round(4 + i*12/(ws.length-1));
+    const d = Math.round(Math.min(19, Math.max(3, 4 + 12*(w-D0[0])/(D0[D0.length-1]-D0[0]))));   /* 점 크기는 지금 굵기 값대로 */
     const look = st==="hl" || st==="mm" ? `width:18px;height:${Math.max(4,d-3)}px;border-radius:2px;background:${cc}`
                : st==="er" || st==="se" ? `width:${d}px;height:${d}px;background:none;border:2px ${st==="se" ? "dashed" : "solid"} #fff`
                : `width:${d}px;height:${d}px;background:${cc};box-shadow:0 0 0 1px rgba(255,255,255,.35)`;
     return `<button class="s${sel[st].s===i?" on":""}" data-s="${i}" title="${st==="tx" ? "글자 크기" : "굵기"} ${i+1}"><i style="${look}"></i></button>`;
   }).join("") + (st==="tx" ? `<button class="s wt" data-wt="1" title="글자 굵기: ${TXWN[TXW]} (누를 때마다 보통 → 굵게 → 아주 굵게)"><b style="font:${TXW ? 700 : 400} 17px Body,'Malgun Gothic',sans-serif;color:#fff;${TXW===2 ? "-webkit-text-stroke:1.2px #fff;" : ""}">가</b></button><button class="s fn" data-fn="1" title="글꼴: ${TXF[TXFN][0]} (누를 때마다 바뀜)" style="font-family:${TXF[TXFN][1].replace(/"/g, "'")},Body,sans-serif">${TXF[TXFN][0]}</button>` : "");
-  $("sizes").style.visibility = tool==="laser" || tool==="ls" ? "hidden" : "";
+  { const off = tool==="laser" || tool==="ls" ? "none" : ""; $("sizes").style.display = off; $("szSep").style.display = off; }
   document.querySelectorAll("#pen [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool));
   $("shapeBtn").innerHTML = I[shapeKind];
   document.body.classList.toggle("er", tool==="er" || tool==="se");
@@ -594,6 +655,7 @@ function buildBar(){
   buildUndoState(); penCursor();
 }
 function setTool(t){
+  szMenu(false);
   if(t!=="tx") txCommit();
   if(t!=="ls" && SEL){ SEL = null; kickFx(); }
   if(t==="er" || t==="se") eraseMode = t;
@@ -602,8 +664,27 @@ function setTool(t){
   if(t!=="laser") hideLaser();
   buildBar(); uiScale();
 }
+/* 굵기 조절 막대: 고른 굵기 칸을 한 번 더 누르면 그 칸 위에 열림. 끌면 그 칸의 굵기가 바로 바뀌고 저장됨 */
+let szOpen = false;
+function szMenu(on){
+  const m = $("sizeMenu"); if(!m) return;
+  if(!on){ if(szOpen){ szOpen = false; m.classList.remove("open"); } return; }
+  const st = sizeOf(tool), b = document.querySelector("#sizes button.s.on"), L = SZLIM[st]; if(!b || !L) return;
+  const r = $("szR"), v = SIZES[st][sel[st].s];
+  r.min = L[0]; r.max = L[1]; r.step = L[2]; r.value = v; $("szV").textContent = v;
+  const br = b.getBoundingClientRect();
+  szOpen = true; m.classList.add("open");
+  m.style.left = Math.max(6, br.left + br.width/2 - 125*BK) + "px"; m.style.bottom = (innerHeight - br.top + 8*BK) + "px";
+}
+$("szR").addEventListener("input", ()=>{
+  const st = sizeOf(tool), v = +$("szR").value; if(!SZLIM[st] || !(v > 0)) return;
+  SIZES[st][sel[st].s] = v; $("szV").textContent = v; buildBar();
+  if(TXE && tool==="tx") txStyle("fs");
+});
+$("szR").addEventListener("change", saveSizes);
 $("pen").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
+  const szWas = szOpen; szMenu(false);
   if(b.id==="eraseBtn"){
     const m = $("eraseMenu"), r = b.getBoundingClientRect();
     $("shapeMenu").classList.remove("open"); setTool(eraseMode);
@@ -621,7 +702,7 @@ $("pen").addEventListener("click", e=>{
   else if(b.dataset.c){ if(["er","laser","se","ls"].includes(tool)) setTool(drawBase); sel[palOf(sizeOf(tool))].c = +b.dataset.c; buildBar(); saveColors(); }
   else if(b.dataset.wt){ TXW = (TXW + 1) % 3; try{ localStorage.setItem("boardTextWeight", TXW); }catch(e){} buildBar(); }
   else if(b.dataset.fn){ TXFN = TXFK[(TXFK.indexOf(TXFN) + 1) % TXFK.length]; try{ localStorage.setItem("boardTextFont", TXFN); }catch(e){} TXFONT(30, 0, TXFN); buildBar(); }
-  else if(b.dataset.s){ sel[sizeOf(tool)].s = +b.dataset.s; buildBar(); }
+  else if(b.dataset.s){ const st = sizeOf(tool), i = +b.dataset.s, again = sel[st].s===i; sel[st].s = i; saveSizes(); buildBar(); if(again && !szWas) szMenu(true); }
   if(TXE && tool==="tx") txStyle(b.dataset.c ? "c" : b.dataset.wt ? "fw" : b.dataset.fn ? "ff" : b.dataset.s ? "fs" : "");
 });
 $("pen").addEventListener("pointerdown", e=>{      /* 글자 칸이 열려 있으면 색·크기·굵기·글꼴 버튼을 눌러도 칸이 닫히지 않게 */
@@ -772,6 +853,18 @@ function pencilStable(st){                          /* 색연필: 끝이 가늘�
 }
 const incFixed = st => st.t==="pc" ? pencilStable(st) : Math.max(0, st.pts.length-2);
 function incDraw(st, g, a, b){ if(b <= a) return; if(st.t==="pc") paintPencil(st, g, a, b); else penDraw(st, g, a, b, false); }
+/* tip 판은 화면 크기지만 획 끝부분이 있는 자리만 보이게 잘라 둠(clip-path). 통째로 보이게 두면 그을 때마다 브라우저가 화면 전체를 다시 합쳐서
+   그래픽 가속이 꺼진 브라우저에서 글씨가 밀림(그램, 가속 끔: 초당 37장 → 118장). 자른 자리는 끝부분이 그 밖으로 나가거나 너무 클 때만 옮김 */
+let tipBox = null;
+function tipClip(q, f, w){
+  const m = w + 6, P = 40; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for(let i = Math.max(0, f); i < q.length; i++){ const a = q[i]; if(a[0] < x0) x0 = a[0]; if(a[0] > x1) x1 = a[0]; if(a[1] < y0) y0 = a[1]; if(a[1] > y1) y1 = a[1]; }
+  x0 -= m; y0 -= m; x1 += m; y1 += m;
+  const b = tipBox;
+  if(b && x0 >= b[0] && y0 >= b[1] && x1 <= b[2] && y1 <= b[3] && (b[2]-b[0])*(b[3]-b[1]) <= 4*(x1-x0+2*P)*(y1-y0+2*P)) return;
+  tipBox = [Math.floor(x0-P), Math.floor(y0-P), Math.ceil(x1+P), Math.ceil(y1+P)];
+  tip.style.clipPath = "inset(" + Math.max(0, tipBox[1]) + "px " + Math.max(0, 1280-tipBox[2]) + "px " + Math.max(0, 720-tipBox[3]) + "px " + Math.max(0, tipBox[0]) + "px)";
+}
 function clearTip(){ if(!tipOn) return; tctx.setTransform(1,0,0,1,0,0); tctx.clearRect(0,0,tip.width,tip.height); tipOn = false; }
 function drawTip(st, f, pred){
   tctx.setTransform(1,0,0,1,0,0); tctx.clearRect(0,0,tip.width,tip.height); tctx.setTransform(RES,0,0,RES,0,0); tipOn = true;
@@ -779,6 +872,7 @@ function drawTip(st, f, pred){
   if(st.raw && Math.hypot(st.raw[0]-L[0], st.raw[1]-L[1]) > .05) ext.push(st.raw);
   if(pred) pred.forEach(q=>ext.push(q));
   const t = ext.length ? {...st, pts:p.concat(ext)} : st;
+  tipClip(t.pts, f, st.w);
   if(st.t==="pc") paintPencil(t, tctx, f); else penDraw(t, tctx, f, t.pts.length-2, true);
 }
 function inkTrail(e, st, r){                        /* Ink API: 지금 그린 끝(이 이벤트 자리)부터 펜까지 운영체제가 이어 그림 */
@@ -830,6 +924,7 @@ function drawInk(){
   const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke && !mine) live.push(stroke);
   /* 형광펜 판은 바뀔 때만 다시 그림(긋는 중인 형광펜·지우개가 있거나, 방금 끝났거나, 장이 바뀜) */
   const hlNow = live.some(st=>onHl(st) || onBoth(st));
+  const hlHas = arr.some(onHl) || live.some(onHl); if(hlHas!==hlUse){ hlUse = hlHas; hlSync(); }
   if(hlShown || hlNow){
     hctx.setTransform(1,0,0,1,0,0); hctx.clearRect(0,0,hlc.width,hlc.height); hctx.drawImage(doneH, 0, 0);
     hctx.setTransform(RES,0,0,RES,0,0);
@@ -1033,6 +1128,7 @@ function startStroke(e){
   drawInk();
 }
 ink.addEventListener("pointerdown", startStroke);
+ink.addEventListener("pointerdown", ()=>{ if(szOpen) szMenu(false); });   /* 쓰기 시작하면 굵기 조절 막대는 닫힘 */
 ink.addEventListener("pointermove", e=>{
   if(e.pointerType==="touch") return;
   if(activeId!==null && e.pointerId!==activeId) return;
@@ -1164,7 +1260,19 @@ ink.addEventListener("contextmenu", e=>e.preventDefault());   /* 펜 옆 버튼�
 /* 판서 중에도 슬라이드 안 버튼(정답 등)이 눌리게: 그림판 아래 누를 수 있는 것을 콕 찍으면(짧게, 거의 안 움직이고) 점은 버리고 그것을 누름 */
 const TAPPABLE = ".q, button, a[href], [onclick], input, select, label, summary, [role=button]";
 let tapAt = null;
-const tapTarget = (x, y) => { for(const el of document.elementsFromPoint(x, y)){ if(bd.contains(el)) continue; const t = el.closest(TAPPABLE); if(t && stage.contains(t)) return t; } return null; };
+/* 손가락 커서로 누르게 꾸민 것(목차 줄, 주소 없는 링크 등)도 버튼으로 봄. 장의 1/4보다 큰 것과 문단(p) 속 글은 필기 자리라 뺌 */
+const pointerTap = el => {
+  if(!el || el===stage || !stage.contains(el) || el.closest("p") || getComputedStyle(el).cursor!=="pointer") return null;
+  let r = el; while(r.parentElement && r.parentElement!==stage && getComputedStyle(r.parentElement).cursor==="pointer") r = r.parentElement;
+  const b = r.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return b.width * b.height <= s.width * s.height * .25 ? el : null;
+};
+const tapTarget = (x, y) => {
+  let top = null;
+  for(const el of document.elementsFromPoint(x, y)){ if(bd.contains(el)) continue; top = top || el; const t = el.closest(TAPPABLE); if(t && stage.contains(t)) return t; }
+  return pointerTap(top);
+};
+const TYPEIN = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=color]):not([type=file])";
 ink.addEventListener("pointerdown", e=>{ if(e.pointerType==="touch") return; tapAt = {x:e.clientX, y:e.clientY, t:performance.now(), el:tapTarget(e.clientX, e.clientY)}; }, true);
 ink.addEventListener("pointermove", e=>{ const p = tapAt; if(p && e.pointerType!=="touch") p.m = Math.max(p.m||0, Math.hypot(e.clientX-p.x, e.clientY-p.y)); }, true);
 ink.addEventListener("pointerup", e=>{
@@ -1177,6 +1285,7 @@ ink.addEventListener("pointerup", e=>{
   if(!p || !p.el || performance.now()-p.t > 300 || (p.m||0) > 6 || Math.hypot(e.clientX-p.x, e.clientY-p.y) > 6) return;   /* 움직인 거리 전체로 판단: 빈칸에 o를 쓰고 제자리로 와도 그림으로 남음 */
   if(stroke){ stroke = null; clearTimeout(holdT); holdAt = null; send({type:"live", who:ME, st:{k:null}}); drawInk(); }
   p.el.click();
+  if(p.el.matches(TYPEIN)){ try{ p.el.focus(); }catch(err){} }   /* 글자 넣는 칸(쪽 이동 등)은 바로 칠 수 있게 */
 }, true);                                          /* 그리기 끝내기(endStroke)보다 먼저 */
 /* 암기펜: 칠한 곳을 콕 누르면 보였다 가렸다 (판서를 켰을 때도, 껐을 때도). 같이 쓰기 상대에게도 맞춰짐 */
 function mmHit(x, y){
@@ -1597,6 +1706,9 @@ function laserFlush(force, down){
 }
 function hideLaser(){ const L = LASER.me; laserBuf = []; clearTimeout(laserT); if(L && (L.down || L.pts.length || L.hover)){ L.down = false; L.pts = []; L.hover = null; laserDown = false; send({type:"laser", who:ME, out:true}); kickFx(); } }
 function kickFx(){ if(!fxOn){ fxOn = true; requestAnimationFrame(drawFx); } }
+/* 레이저·지우개 고리·올가미가 없을 때는 이 판도 숨김(같은 까닭: 겹 하나 줄이기) */
+let fxVis = false; fx.style.display = "none";
+const fxShow = on => { if(on!==fxVis){ fxVis = on; fx.style.display = on ? "" : "none"; } };
 /* 받은 레이저: 보낸 쪽 시각을 내 시각으로 옮겨(off) 줄(q)에 넣고, drawFx가 LDELAY만큼 늦춰 차례로 재생 */
 function laserRecv(Lz, msg){
   const now = performance.now();
@@ -1705,6 +1817,7 @@ function drawFx(){
     fctx.beginPath(); fctx.arc(ERING.x, ERING.y, ERING.r, 0, 7); fctx.stroke();
     fctx.lineWidth = 1.4; fctx.strokeStyle = "rgba(29,36,51,.85)"; fctx.stroke(); fctx.restore();
   }
+  fxShow(alive || !!(LSD && LSD.mode==="lasso" && LSD.path.length > 1) || !!selBox());
   if(alive) requestAnimationFrame(drawFx); else fxOn = false;
 }
 const rcur = $("rcur"); let rcurT = 0, lastCur = 0, curOut = true;
@@ -1864,7 +1977,7 @@ function lockUI(){
     b.disabled = !!other;
   });
   $("coLockSt").textContent = other ? "상대가 '나만'으로 정했어요. 상대만 넘길 수 있어요." : LOCK===CID ? "나만 슬라이드를 넘길 수 있어요." : "";
-  document.querySelectorAll("#ui .nav, #blankBtn, #unblankBtn").forEach(b=>b.classList.toggle("locked", !!other));
+  document.querySelectorAll("#ui .nav, #penDock .nav, #blankBtn, #unblankBtn").forEach(b=>b.classList.toggle("locked", !!other));
 }
 document.querySelectorAll("#coLock [data-lock]").forEach(b=>b.onclick = ()=>{
   if(LOCK && LOCK!==CID) return;
@@ -2121,6 +2234,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.hidden) storeInk
 /* ---------- 버튼·단축키 ---------- */
 $("prevBtn").onclick = ()=>window.go(cur-1);
 $("nextBtn").onclick = ()=>window.go(cur+1);
+$("prevBtn2").onclick = ()=>$("prevBtn").click(); $("nextBtn2").onclick = ()=>$("nextBtn").click();   /* 오른쪽 아래의 이전·다음: 왼쪽 것을 누른 것과 똑같이(페이지가 왼쪽 버튼에 걸어 둔 동작도 그대로) */
 $("penBtn").onclick = ()=>togglePen();
 $("coBtn").onclick = ()=>coPanel();
 $("koBtn").onclick = ()=>window.tg("hideKo");
