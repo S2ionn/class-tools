@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-22-4";
+const VERSION = "2026-12-22-5";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -132,6 +132,8 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 #penSet label{display:grid;grid-template-columns:76px 1fr 38px;align-items:center;gap:8px}
 #penSet label b{text-align:right;font-weight:400;color:#8d8074}
 #penSet input{min-width:0;width:100%;margin:0;accent-color:#d95f47}
+#penSet label.ck{grid-template-columns:1fr auto;cursor:pointer}
+#penSet .ck input{width:20px;height:20px}
 #penSet .sv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1.5px solid #ecdfc9;padding-top:10px}
 #penSet .sv button.p{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#8d8074;background:#f6eddd}
 #penSet .sv button.p.on{background:#fff0b8}
@@ -455,6 +457,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li>펜과 마우스로만 써져요. 손가락·손바닥이 닿아도 그려지지 않아요</li></ul>
   <h4>도구 (오른쪽 아래 막대)</h4>
   <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게</li>
+  <li><b>문질러 지우기</b> 펜으로 쓴 글씨 위를 지그재그로 빠르게 문지르면 그 글씨가 지워져요. 되돌리기로 살릴 수 있고, 펜 버튼을 한 번 더 눌러 여는 창에서 끌 수 있어요</li>
   <li><b>펜 스타일</b> 펜 버튼을 한 번 더 누르면 창이 열려요. <b>만년필</b>, <b>볼펜</b>, <b>화필</b>을 고르고 획 안정화와 굵기를 맞춰요. 만년필과 화필은 필압, 끝 뾰족하기도 있어요. <b>지금 펜 저장</b>으로 여섯 개까지 남겨 두고 눌러서 바로 써요</li>
   <li><b>형광펜 두께</b> 형광펜 버튼을 누르면 <b>글자 두께</b>(글자 높이에 맞춰), <b>아래 절반</b>(글자 아래쪽만), <b>직접</b>(고른 굵기) 가운데 고를 수 있어요. 글자가 없는 곳에서는 고른 굵기로 칠해져요</li>
   <li><b>형광펜</b> 곧은 선, 거의 수평이면 딱 수평 · <b>지우개</b> <kbd>E</kbd> — 지우개 버튼을 누르면 <b>지우개</b>(문지른 곳만) / <b>획 지우개</b>(<kbd>S</kbd>, 닿은 선을 통째로) 고르기. 크기는 점 크기 버튼</li>
@@ -1032,7 +1035,7 @@ function penSet(b){
   const m = $("penSet");
   m.innerHTML = `<canvas id="psV"></canvas><div class="kd">${[1,0,2].map(k=>`<button data-k="${k}"><canvas></canvas>${PKN[k]}</button>`).join("")}</div>
     <label>획 안정화<input type="range" data-p="stab" min="0" max="100"><b></b></label><label>굵기<input type="range" data-p="w" min="${SZLIM.pen[0]}" max="${SZLIM.pen[1]}" step="${SZLIM.pen[2]}"><b></b></label>
-    <label class="v">필압<input type="range" data-p="pv" min="0" max="100"><b></b></label><label class="v">끝 뾰족하기<input type="range" data-p="pe" min="0" max="100"><b></b></label><div class="sv"></div>`;
+    <label class="v">필압<input type="range" data-p="pv" min="0" max="100"><b></b></label><label class="v">끝 뾰족하기<input type="range" data-p="pe" min="0" max="100"><b></b></label><label class="ck">문질러 지우기<input type="checkbox" data-p="scr"></label><div class="sv"></div>`;
   m.classList.add("open"); penSetDraw(true);
   const r = b.getBoundingClientRect(); menuX(m, r.left - 150*BK); m.style.bottom = (innerHeight - $("pen").getBoundingClientRect().top + 8*BK) + "px";
 }
@@ -1041,7 +1044,7 @@ function penSetDraw(all){
   penSample($("psV"), n, 265, 64, 16);
   m.querySelectorAll(".kd button").forEach(b=>{ const k = +b.dataset.k; b.classList.toggle("on", k===PEN.k); if(all) penSample(b.firstChild, {k, w:4, c:"#3d3a36", pv:PEN.pv[k], pe:PEN.pe[k]}, 74, 26, 7); });
   m.querySelectorAll("label.v").forEach(l=>l.style.display = PEN.k ? "" : "none");
-  m.querySelectorAll("input").forEach(i=>{ const p = i.dataset.p, v = p==="w" ? n.w : Math.round(n[p]*100); if(document.activeElement!==i || +i.value!==v) i.value = v; i.nextSibling.textContent = p==="w" ? v : v + "%"; });
+  m.querySelector(".ck input").checked = SCR; m.querySelectorAll("input[type=range]").forEach(i=>{ const p = i.dataset.p, v = p==="w" ? n.w : Math.round(n[p]*100); if(document.activeElement!==i || +i.value!==v) i.value = v; i.nextSibling.textContent = p==="w" ? v : v + "%"; });
   if(!all) return;
   const same = p => p.k===n.k && p.w===n.w && p.c===n.c && (p.ls||0)===n.ls && p.pv===n.pv && p.pe===n.pe && p.stab===n.stab, sv = m.querySelector(".sv");
   sv.innerHTML = PENS.map((p, i)=>`<span><button class="p${same(p) ? " on" : ""}" data-i="${i}"><canvas></canvas></button><button class="x" data-x="${i}" title="이 펜 지우기">\u00d7</button></span>`).join("") + (PENS.length<6 && !PENS.some(same) ? `<button class="p add">지금 펜 저장</button>` : "");
@@ -1049,6 +1052,7 @@ function penSetDraw(all){
 }
 $("penSet").addEventListener("input", e=>{
   const p = e.target.dataset.p, v = +e.target.value; if(!p) return;
+  if(p==="scr"){ SCR = e.target.checked; try{ localStorage.setItem("boardScratch", SCR ? "1" : "0"); }catch(err){} return; }
   if(p==="w"){ SIZES.pen[sel.pen.s] = v; buildBar(); } else if(p==="stab") STAB = v/100; else PEN[p][PEN.k] = v/100;
   penSetDraw();
 });
@@ -1591,7 +1595,7 @@ function addPt(q, t){
   stroke.raw = q;
   if(Math.hypot(s[0]-L[0], s[1]-L[1]) >= (stroke.t==="pen" ? .5 : .8) / Math.max(1, ZM.s)) stroke.pts.push(s);   /* 확대해서 작게 쓸 때도 점이 성기지 않게 */
   if(!holdAt || Math.hypot(q[0]-holdAt[0], q[1]-holdAt[1]) > 4){   /* 움직이는 동안은 꾹 누르기 시간 다시 셈 */
-    holdAt = q; clearTimeout(holdT);
+    holdAt = q; moveT = t; clearTimeout(holdT);
     if(stroke.t==="pen" || stroke.t==="pc") holdT = setTimeout(snapStroke, 550);
   }
 }
@@ -1653,7 +1657,7 @@ function freeAngle(){                             /* 직선 도구: 꾹 누르�
   stroke.free = true; toast("자유 각도로 그려요");
 }
 function snapStroke(){
-  if(!stroke || stroke.snap || stroke.shape) return;
+  if(!stroke || stroke.snap || stroke.shape || scratchHits(stroke).size) return;   /* 문질러 지우는 중이면 직선으로 바꾸지 않음 */
   const res = recognize(stroke); if(!res) return;
   if(res.kind==="line"){ stroke.snap = "line"; stroke.pts = underline(stroke.pts[0], hv(stroke.pts[0], stroke.raw || stroke.pts[stroke.pts.length-1], 15)); }
   else { stroke.snap = "shape"; stroke.closed = !res.open; stroke.pts = res.pts; }
@@ -1787,6 +1791,7 @@ const endStroke = e=>{
   }
   if(stroke.t==="pen" && !stroke.shape && !stroke.snap && stroke.pts.every(p=>Math.hypot(p[0]-stroke.pts[0][0], p[1]-stroke.pts[0][1]) < 1.2)) stroke.pts.length = 1;   /* 콕 찍은 점은 점 하나로 */
   const keep = stroke.t==="hl" || stroke.t==="mm" || stroke.shape ? stroke.pts.length>1 : true;   /* 형광펜·도형은 클릭만 하면 버림 */
+  if(scratchOut(stroke)){ stroke = null; drawInk(); return; }
   if(keep){ touched = true; (INK[stroke.k] ||= []).push(stroke); pushAct(stroke.k, {a:"add", st:stroke}); send({type:"add", who:ME, st:stroke}); }
   stroke = null; drawInk();
 };
@@ -1906,6 +1911,62 @@ function eraseAt(q){                             /* 빠르게 문질러도 건�
   const from = seLast || q; seLast = q;
   const n = Math.max(1, Math.ceil(Math.hypot(q[0]-from[0], q[1]-from[1]) / 4));
   for(let i=1;i<=n;i++) eraseOne([from[0] + (q[0]-from[0])*i/n, from[1] + (q[1]-from[1])*i/n]);
+}
+/* 문질러 지우기: 펜으로 쓴 것 위를 지그재그로 빠르게 문지르고 떼면 그 획들이 지워지고 문지른 선도 남지 않음(되돌리기 한 번에 살아남).
+   지그재그인지(scratchHull): 한 방향으로 다섯 번 넘게 왔다 갔다, 폭이 고르고, 천천히 칠하는 것보다 빠를 때.
+   지울 획(scratchHits): 문지른 자리(볼록한 둘레) 안에 60% 넘게 들었거나, 35% 넘게 들고 세 번 넘게 가로지른 획이 하나라도 있으면 지우려는 것으로 보고, 가장자리에 걸친 획까지 조금 넉넉하게 같이 지움.
+   큰 도형은 85%(안쪽을 빗금으로 칠할 때 테두리가 지워지지 않게). 형광펜, 암기펜, 메모지는 건드리지 않음 */
+let SCR = true, moveT = 0; try{ SCR = localStorage.getItem("boardScratch")!=="0"; }catch(e){}   /* moveT: 긋는 동안 마지막으로 움직인 때 */
+function swings(u, gap){                           /* 값이 gap 넘게 되돌아갈 때마다 끊은 길이들 */
+  const out = []; let hi = u[0], lo = u[0], dir = 0, last = u[0];
+  for(const v of u){
+    if(v > hi) hi = v; if(v < lo) lo = v;
+    if(dir>=0 && hi - v > gap){ if(dir) out.push(hi-last); last = hi; dir = -1; lo = v; }
+    else if(dir<=0 && v - lo > gap){ if(dir) out.push(last-lo); last = lo; dir = 1; hi = v; }
+  }
+  const e = Math.abs(u[u.length-1] - last); if(e > gap) out.push(e); return out;
+}
+function scratchHull(st){
+  if(!SCR || !st || st.t!=="pen" || st.shape || st.snap || st.pts.length < 10) return null;
+  const p = st.pts, z = Math.max(1, ZM.s); let len = 0, cx = 0, sy = 0;
+  for(let i=1;i<p.length;i++){ const dx = p[i][0]-p[i-1][0], dy = p[i][1]-p[i-1][1], L = Math.hypot(dx, dy), a = 2*Math.atan2(dy, dx); len += L; cx += L*Math.cos(a); sy += L*Math.sin(a); }
+  if(len*z < 110 || Math.hypot(cx, sy) < len*.4 || len*z < .22*(moveT - st.ts)) return null;
+  const th = Math.atan2(sy, cx)/2, c = Math.cos(th), s = Math.sin(th), u = p.map(q=>q[0]*c + q[1]*s);
+  let w = swings(u, 5/z); if(w.length < 5) return null;
+  const mid = w.slice().sort((a, b)=>a-b)[w.length>>1]; w = swings(u, Math.max(5/z, mid*.4));   /* 떨림은 빼고 다시 셈 */
+  if(w.length < 5 || w.reduce((a, b)=>a+b)/w.length < Math.max(...w)*.42) return null;
+  const Q = p.map(q=>[q[0], q[1]]).sort((a, b)=>a[0]-b[0] || a[1]-b[1]), H = [], X = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+  for(const pass of [Q, Q.slice().reverse()]){ const h = []; for(const q of pass){ while(h.length>1 && X(h[h.length-2], h[h.length-1], q) <= 0) h.pop(); h.push(q); } h.pop(); H.push(...h); }
+  return H.length > 2 ? H : null;
+}
+function scratchHits(st){                          /* 지울 획의 id들 */
+  const H = scratchHull(st), ids = new Set(); if(!H) return ids;
+  const p = st.pts, hb = boxOf({pts:H}), mx = (hb.l+hb.r)/2, my = (hb.t+hb.b)/2, hw = (hb.r-hb.l)/2 || 1, hh = (hb.b-hb.t)/2 || 1, m = Math.min(14, Math.max(5, Math.min(hw, hh)*.4));
+  const H2 = H.map(h=>[mx + (h[0]-mx)*(hw+m)/hw, my + (h[1]-my)*(hh+m)/hh]), side = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]), more = [];
+  let sure = false;
+  for(const t of INK[st.k] || []){
+    if(!["pen","pc","tx"].includes(t.t) || t.bg || !t.pts || !t.pts.length) continue;
+    const b = boxOf(t); if(b.r < hb.l-m || b.l > hb.r+m || b.b < hb.t-m || b.t > hb.b+m) continue;
+    let all = 0, inn = 0, in2 = 0; const at = (x, y) => { all++; if(inPoly(x, y, H)) inn++; if(inPoly(x, y, H2)) in2++; };
+    if(t.t==="tx"){ for(let i=0;i<9;i++) for(let j=0;j<3;j++) at(b.l + (b.r-b.l)*(i+.5)/9, b.t + (b.b-b.t)*(.3 + j*.2)); if(inn/all >= .5){ ids.add(t.id); sure = true; } continue; }
+    const q = t.pts, e = q[q.length-1], dx = e[0]-q[0][0], dy = e[1]-q[0][1], D = Math.hypot(dx, dy); at(q[0][0], q[0][1]); let len = 0;
+    for(let i=1;i<q.length;i++){ const d = Math.hypot(q[i][0]-q[i-1][0], q[i][1]-q[i-1][1]), n = Math.max(1, Math.ceil(d/4)); len += d; for(let k=1;k<=n;k++) at(q[i-1][0] + (q[i][0]-q[i-1][0])*k/n, q[i-1][1] + (q[i][1]-q[i-1][1])*k/n); }
+    if(D > 50 && D > len*.95){                       /* 문지른 자리와 나란한 곧은 선(밑줄 등)은 한가운데를 지날 때만: 밑줄 위에 이어 쓴 글씨(minimum 등)를 적어도 밑줄이 남게 */
+      const ex = Math.abs(dx)/D, ey = Math.abs(dy)/D, off = Math.abs((mx-q[0][0])*dy - (my-q[0][1])*dx)/D, across = hw*ey + hh*ex;
+      if(hw*ex + hh*ey > across && off > across*.6) continue;
+    }
+    const f = inn/all, f2 = in2/all, big = Math.min(b.r-b.l, b.b-b.t) > 70 && (t.closed || t.shape || D < 24);
+    if(big){ if(f >= .85){ ids.add(t.id); sure = true; } continue; }
+    if(f >= .6){ ids.add(t.id); sure = true; continue; }
+    let n = 0; if(f2 >= .2) for(let i=1;i<q.length && n<3;i++) for(let k=1;k<p.length && n<3;k++) if(side(q[i-1], q[i], p[k-1])*side(q[i-1], q[i], p[k]) < 0 && side(p[k-1], p[k], q[i-1])*side(p[k-1], p[k], q[i]) < 0) n++;
+    if(f >= .35 && n >= 3){ ids.add(t.id); sure = true; } else if(f2 >= .6 || (n && f2 >= .3)) more.push(t.id);
+  }
+  if(sure) more.forEach(id=>ids.add(id)); return ids;
+}
+function scratchOut(st){                           /* 지웠으면 true */
+  const ids = scratchHits(st); if(!ids.size) return false; const k = st.k, a = INK[k], list = [];
+  for(let j=a.length-1;j>=0;j--) if(ids.has(a[j].id)){ list.push({st:a[j], i:j}); send({type:"del", k, id:a[j].id}); a.splice(j, 1); }
+  touched = true; pushAct(k, {a:"rm", list}); send({type:"live", who:ME, st:{k:null}}); return true;
 }
 /* 획마다 둘레 상자를 한 번만 계산해 두고, 상자에서 먼 선은 점 하나하나 재지 않음(획이 많아도 지우개가 버벅이지 않게) */
 const BOX = new WeakMap();
