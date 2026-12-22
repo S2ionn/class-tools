@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-22";
+const VERSION = "2026-12-22-2";
 
 /* ---------- 스타일 ---------- */
 const CSS = `
@@ -44,7 +44,7 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 #penDock #penHide svg,#penDock #penShow svg{width:13px;height:13px}
 #ui:hover,.drawing #ui,#ui:has(.live){opacity:1}
 #penDock.hid:hover{opacity:1}
-#pen{left:12px;display:none;z-index:10;transform-origin:left bottom}
+#pen{right:14px;left:auto;display:none;z-index:10;transform-origin:right bottom}
 #pen.lift{bottom:calc(16px + 44px*var(--bk,1))}
 .drawing #pen{display:flex}
 .bar button,#ui.bar button{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#d5d9e2;font:600 13.5px Body,"Malgun Gothic",sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
@@ -72,10 +72,10 @@ body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
 #sizeMenu b{min-width:30px;text-align:right;color:#fff;font:600 13px Body,"Malgun Gothic",sans-serif}
 #pen #sizes button.fn{width:64px;overflow:hidden;white-space:nowrap;padding:0 6px;color:#fff;font-size:15px}
 /* 굵기 칸·색 칸은 막대 맨 끝에 두고 빈 자리를 두지 않음: 도구를 바꿔도 앞쪽 버튼들은 제자리 (2026-12-21) */
-#pen button.c{width:20px;height:20px;padding:0;margin:0 3px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
+#pen button.c{width:20px;height:20px;padding:0;margin:0 2px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .15s}
 #pen button.c:hover{transform:scale(1.12)}
 #pen button.c.on{box-shadow:0 0 0 2px #1d2433,0 0 0 3.5px #fff}
-#pen .pick{position:relative;display:block;width:20px;height:20px;margin:0 3px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff4d4d,#ffd84d,#5ee35e,#4dd8ff,#5b6bff,#e44dff,#ff4d4d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .15s}
+#pen .pick{position:relative;display:block;width:20px;height:20px;margin:0 2px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff4d4d,#ffd84d,#5ee35e,#4dd8ff,#5b6bff,#e44dff,#ff4d4d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .15s}
 #pen .pick:hover{transform:scale(1.12)}
 #pen .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 #pen button.s{width:28px;padding:0;justify-content:center}
@@ -181,24 +181,24 @@ document.body.insertAdjacentHTML("beforeend", `
 <div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="tip" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas>
   <div class="rcur" id="rcur"><svg viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7Z" fill="#7c3aed" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>상대</b></div></div>
 <div id="pen" class="bar">
-  <button class="ic on" data-t="pen" title="펜">${I.pen}</button>
-  <button class="ic" data-t="pc" title="색연필">${I.pc}</button>
-  <button class="ic" data-t="hl" title="형광펜 (곧은 선)">${I.hl}</button>
-  <button class="ic" data-t="mm" title="암기펜: 칠한 곳을 가리고, 콕 누르면 보였다 가렸다 (M)">${I.mm}</button>
-  <button class="ic" id="eraseBtn" title="지우개 — 눌러서 종류 고르기 (E)">${I.er}</button>
+  <button class="ic" id="clearBtn" title="이 장 모두 지우기 (Delete)">${I.trash}</button>
+  <button class="ic" id="timerBtn" title="타이머 (T)">${I.timer}</button>
+  <button class="ic" id="coverBtn" title="가리개 (C): 끌어서 조금씩 보여 주기">${I.cover}</button>
+  <button class="ic" id="hideBtn" title="필기 잠깐 숨기기 (H)">${I.eye}</button>
+  <span class="sep" id="szSep"></span><span id="sizes"></span><span class="sep"></span><span id="colors"></span>
+  <span class="sep"></span>
   <button class="ic" data-t="laser" title="레이저 포인터 (L)">${I.laser}</button>
-  <button class="ic" data-t="shape" id="shapeBtn" title="도형">${I.circle}</button>
-  <button class="ic" data-t="tx" title="글자 넣기 (X)">${I.text}</button>
   <button class="ic" data-t="ls" title="골라서 옮기기 (O): 둘러 고르고, 끌어 옮기고, 오른쪽 아래 네모로 크기">${I.lasso}</button>
+  <button class="ic" data-t="tx" title="글자 넣기 (X)">${I.text}</button>
+  <button class="ic" data-t="shape" id="shapeBtn" title="도형">${I.circle}</button>
+  <button class="ic" data-t="mm" title="암기펜: 칠한 곳을 가리고, 콕 누르면 보였다 가렸다 (M)">${I.mm}</button>
+  <button class="ic" data-t="hl" title="형광펜 (곧은 선)">${I.hl}</button>
+  <button class="ic" data-t="pc" title="색연필">${I.pc}</button>
   <span class="sep"></span>
   <button class="ic" id="undoBtn" title="되돌리기 (Ctrl+Z)">${I.undo}</button>
   <button class="ic" id="redoBtn" title="다시 실행 (Ctrl+Y)">${I.redo}</button>
-  <button class="ic" id="clearBtn" title="이 장 모두 지우기 (Delete)">${I.trash}</button>
-  <span class="sep"></span>
-  <button class="ic" id="hideBtn" title="필기 잠깐 숨기기 (H)">${I.eye}</button>
-  <button class="ic" id="coverBtn" title="가리개 (C): 끌어서 조금씩 보여 주기">${I.cover}</button>
-  <button class="ic" id="timerBtn" title="타이머 (T)">${I.timer}</button>
-  <span class="sep" id="szSep"></span><span id="sizes"></span><span class="sep"></span><span id="colors"></span>
+  <button class="ic" id="eraseBtn" title="지우개 — 눌러서 종류 고르기 (E)">${I.er}</button>
+  <button class="ic on" data-t="pen" title="펜">${I.pen}</button>
 </div>
 <div id="tmr">
   <div class="row"><input id="tmM" type="number" min="0" max="99" inputmode="numeric"><span>분</span><input id="tmS" type="number" min="0" max="59" inputmode="numeric"><span>초</span></div>
@@ -248,7 +248,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <h4>시작</h4>
   <ul><li>오른쪽 아래 <b>판서</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기. 판서 버튼 옆 작은 화살표로 판서 버튼을 숨기고, 남은 가는 손잡이를 누르면 다시 보여요 (숨겨도 <kbd>P</kbd>로 켜져요)</li>
   <li>펜과 마우스로만 써져요. 손가락·손바닥이 닿아도 그려지지 않아요</li></ul>
-  <h4>도구 (왼쪽 아래 막대)</h4>
+  <h4>도구 (오른쪽 아래 막대)</h4>
   <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게</li>
   <li><b>형광펜</b> 곧은 선, 거의 수평이면 딱 수평 · <b>지우개</b> <kbd>E</kbd> — 지우개 버튼을 누르면 <b>지우개</b>(문지른 곳만) / <b>획 지우개</b>(<kbd>S</kbd>, 닿은 선을 통째로) 고르기. 크기는 점 크기 버튼</li>
   <li><b>판서 중 버튼</b> 판서를 켠 채로도 슬라이드 안의 버튼(정답 등)을 콕 찍으면 눌려요. 끌면 그대로 그려져요</li>
@@ -598,12 +598,19 @@ function uiScale(){
   document.documentElement.style.setProperty("--bk", BK);
   const p = $("pen"), u = $("ui"), d = $("penDock"); if(!p || !u || !d) return;
   const ur = u.getBoundingClientRect(), x = ur.width && getComputedStyle(u).display!=="none" ? ur.right + 8 : 12;
-  p.style.left = x + "px"; document.documentElement.style.setProperty("--col", x + "px");
-  p.classList.remove("lift");
-  const a = p.getBoundingClientRect(), b = d.getBoundingClientRect();
-  /* 굵기 칸·색 칸 폭은 도구마다 달라서, 가장 넓을 때(둘 합쳐 436px) 기준으로 정함: 도구를 바꿀 때 막대가 위아래로 오르내리지 않게 */
-  const widest = a.width + Math.max(0, 436 - $("sizes").offsetWidth - $("colors").offsetWidth) * BK;
-  if(a.width && b.width && a.left + widest > b.left - 8) p.classList.add("lift");
+  document.documentElement.style.setProperty("--col", x + "px");
+  /* 판서 막대는 오른손으로 쓰기 좋게 오른쪽 아래, 판서 버튼(#penDock) 바로 왼쪽에 붙임. 오른쪽 끝이 고정이라 도구를 바꿔도 펜·지우개 등은 제자리.
+     inline !important: 막대를 왼쪽에 두는 규칙(#pen{left:..!important})이 남아 있는 페이지(천일문)에서도 오른쪽에 붙게 */
+  const imp = (el, k, v) => el.style.setProperty(k, v, "important");
+  const b = d.getBoundingClientRect(), gap = b.width ? innerWidth - b.left + 6 : 14;
+  imp(p, "left", "auto"); imp($("sizes"), "min-width", "0"); imp($("colors"), "min-width", "0");
+  const a = p.getBoundingClientRect();
+  /* 굵기 칸·색 칸 폭은 도구마다 달라서, 가장 넓을 때(둘 합쳐 420px, 레이저·골라서 옮기기 때 숨는 칸막이 9px 포함) 기준으로 정함: 도구를 바꿀 때 막대가 위아래로 오르내리지 않게 */
+  const widest = a.width + (Math.max(0, 420 - $("sizes").offsetWidth - $("colors").offsetWidth) + ($("szSep").offsetWidth ? 0 : 9)) * BK;
+  const pl = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--penl")) || 0;   /* 천일문: 슬라이드 안 이전·다음 버튼의 오른쪽 끝 */
+  const up = !!(a.width && b.width && innerWidth - gap - widest < Math.max(x, pl - 4*BK));
+  p.classList.toggle("lift", up); imp(p, "right", (up ? 14 : gap) + "px");
+  if(up) imp(p, "bottom", `calc(16px + 44px*${BK})`); else p.style.removeProperty("bottom");
 }
 addEventListener("resize", ()=>{ uiScale(); setTimeout(penCursor, 50); }); setTimeout(uiScale, 0); addEventListener("load", uiScale);
 function togglePen(on = !document.body.classList.contains("drawing")){
@@ -666,6 +673,8 @@ function setTool(t){
 }
 /* 굵기 조절 막대: 고른 굵기 칸을 한 번 더 누르면 그 칸 위에 열림. 끌면 그 칸의 굵기가 바로 바뀌고 저장됨 */
 let szOpen = false;
+/* 막대 버튼 위에 뜨는 작은 창의 가로 자리: 화면 밖으로 나가지 않게 */
+function menuX(m, x){ m.style.left = "0px"; const w = m.getBoundingClientRect().width; m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + "px"; }
 function szMenu(on){
   const m = $("sizeMenu"); if(!m) return;
   if(!on){ if(szOpen){ szOpen = false; m.classList.remove("open"); } return; }
@@ -674,7 +683,7 @@ function szMenu(on){
   r.min = L[0]; r.max = L[1]; r.step = L[2]; r.value = v; $("szV").textContent = v;
   const br = b.getBoundingClientRect();
   szOpen = true; m.classList.add("open");
-  m.style.left = Math.max(6, br.left + br.width/2 - 125*BK) + "px"; m.style.bottom = (innerHeight - br.top + 8*BK) + "px";
+  menuX(m, br.left + br.width/2 - 125*BK); m.style.bottom = (innerHeight - br.top + 8*BK) + "px";
 }
 $("szR").addEventListener("input", ()=>{
   const st = sizeOf(tool), v = +$("szR").value; if(!SZLIM[st] || !(v > 0)) return;
@@ -688,13 +697,13 @@ $("pen").addEventListener("click", e=>{
   if(b.id==="eraseBtn"){
     const m = $("eraseMenu"), r = b.getBoundingClientRect();
     $("shapeMenu").classList.remove("open"); setTool(eraseMode);
-    m.classList.toggle("open"); m.style.left = (r.left - 60*BK) + "px"; m.style.bottom = (innerHeight - r.top + 8*BK) + "px";
+    m.classList.toggle("open"); menuX(m, r.left - 60*BK); m.style.bottom = (innerHeight - r.top + 8*BK) + "px";
     return;
   }
   if(b.id==="shapeBtn"){ $("eraseMenu").classList.remove("open");
     const m = $("shapeMenu"), r = b.getBoundingClientRect();
     setTool("shape");
-    m.classList.toggle("open"); m.style.left = (r.left - 40*BK) + "px"; m.style.bottom = (innerHeight - r.top + 8*BK) + "px";
+    m.classList.toggle("open"); menuX(m, r.left - 40*BK); m.style.bottom = (innerHeight - r.top + 8*BK) + "px";
     return;
   }
   $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open");
@@ -1637,7 +1646,7 @@ function tmPanel(open = !$("tmr").classList.contains("open")){
   const m = $("tmr"); m.classList.toggle("open", open); if(!open) return;
   tmInputs();
   const r = $("timerBtn").getBoundingClientRect(), vis = r.width > 0;
-  m.style.left = (vis ? Math.min(r.left - 100*BK, innerWidth - 250*BK) : 10) + "px";
+  menuX(m, vis ? r.left - 100*BK : 10);
   m.style.bottom = (vis ? innerHeight - r.top + 8*BK : innerHeight - 60*BK - 160*BK) + "px";
 }
 $("timerBtn").addEventListener("click", ()=>{ $("shapeMenu").classList.remove("open"); $("eraseMenu").classList.remove("open"); tmPanel(); });
