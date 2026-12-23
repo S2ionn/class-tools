@@ -1,0 +1,169 @@
+이 폴더의 woff2 파일은 아래 글꼴을 웹에서 쓰기 좋게 글자 묶음별로 나눈 것이다.
+원래 글꼴 이름은 조각 파일에서 뺐고, 모두 SIL Open Font License 1.1을 따른다. 파일 이름의 앞 글자(예: hnd-ra.woff2의 hnd)가 글꼴을 가리킨다.
+
+The woff2 files in this folder are subsets of the fonts below, distributed under the SIL Open Font License, Version 1.1.
+
+my11  내 손글씨 11월 손글씨 (November Handwriting)
+    Hanja and some symbols are redrawn from the stroke skeletons of Noto Sans KR, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', and of Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols 2, Noto Music, Noto Emoji and the Noto Sans and Noto Serif fonts for individual scripts, (c) 2012-2022 Google and The Noto Project Authors. Simplified and rare Chinese characters are redrawn from the skeletons of Droid Sans Fallback, (c) Google, licensed under the Apache License, Version 2.0.
+myyc  내 손글씨 유채꽃 손글씨 (Yuchae Handwriting)
+    Hanja and some symbols are redrawn from the stroke skeletons of Noto Sans KR, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', and of Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols 2, Noto Music, Noto Emoji and the Noto Sans and Noto Serif fonts for individual scripts, (c) 2012-2022 Google and The Noto Project Authors. Simplified and rare Chinese characters are redrawn from the skeletons of Droid Sans Fallback, (c) Google, licensed under the Apache License, Version 2.0.
+mygs  내 손글씨 가상 손글씨 (Gasang Handwriting)
+    Hanja and some symbols are redrawn from the stroke skeletons of Noto Sans KR, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', and of Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols 2, Noto Music, Noto Emoji and the Noto Sans and Noto Serif fonts for individual scripts, (c) 2012-2022 Google and The Noto Project Authors. Simplified and rare Chinese characters are redrawn from the skeletons of Droid Sans Fallback, (c) Google, licensed under the Apache License, Version 2.0.
+mydj  내 손글씨 다정함 손글씨 (Dajeong Handwriting)
+    Hanja and some symbols are redrawn from the stroke skeletons of Noto Sans KR, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', and of Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols 2, Noto Music, Noto Emoji and the Noto Sans and Noto Serif fonts for individual scripts, (c) 2012-2022 Google and The Noto Project Authors. Simplified and rare Chinese characters are redrawn from the skeletons of Droid Sans Fallback, (c) Google, licensed under the Apache License, Version 2.0.
+mygj  내 손글씨 긍지 손글씨 (Geungji Handwriting)
+    Hanja and some symbols are redrawn from the stroke skeletons of Noto Sans KR, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', and of Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols 2, Noto Music, Noto Emoji and the Noto Sans and Noto Serif fonts for individual scripts, (c) 2012-2022 Google and The Noto Project Authors. Simplified and rare Chinese characters are redrawn from the skeletons of Droid Sans Fallback, (c) Google, licensed under the Apache License, Version 2.0.
+cdd  카페24 동동 (Cafe24 Dongdong)
+    Copyright ⓒ Cafe24 Corp. All Rights Reserved. Cafe24 Dongdong is a trademark of Cafe24.
+cgb  카페24 고운밤 (카페24 고운밤)
+    Copyright (c) 2020 by Cafe24. All rights reserved.
+cbn  카페24 빛나는별 (카페24 빛나는별 Regular)
+    Copyright (c) 2019 by Cafe24. All rights reserved.
+csa  카페24 써라운드 에어 (카페24 써라운드 에어)
+    Copyright ⓒ Cafe24 Corp. All Rights Reserved.
+csm  카페24 슈퍼매직 (카페24 슈퍼매직 Regular)
+    Copyright ⓒ Cafe24 Corp. All Rights Reserved.
+hbd  학교안심 받아쓰기 (Hakgyoansim Badasseugi TTF L)
+    Copyright © KERIS. All rights reserved.
+hcp  학교안심 칠판지우개 (Hakgyoansim Chilpanjiugae TTF L)
+    Copyright © KERIS. All rights reserved.
+hgr  학교안심 그림일기 (Hakgyoansim Geurimilgi TTF R)
+    Copyright © KERIS. All rights reserved.
+hnd  학교안심 나들이 (Hakgyoansim Nadeuri TTF L)
+    Copyright © KERIS. All rights reserved.
+hbp  학교안심 분필 (Hakgyoansim Bunpil R)
+    Copyright © KERIS. All rights reserved.
+hga  학교안심 가을소풍 (Hakgyoansim Gaeulsopung L)
+    Copyright © KERIS. All rights reserved.
+hwj  학교안심 우주 (Hakgyoansim Wooju R)
+    Copyright © KERIS. All rights reserved.
+hbm  학교안심 보드마카 (Hakgyoansim Boadmarker R)
+    Copyright (c) 2025 by KERIS. All rights reserved.
+hcg  학교안심 책갈피 (Hakgyoansim Chaekgalpi R)
+    Copyright (c) 2025 by KERIS. All rights reserved.
+hmd  학교안심 민들레홀씨 (Hakgyoansim Mindeulleholssi R)
+    Copyright (c) 2025 by KERIS. All rights reserved.
+hng  학교안심 날개 (Hakgyoansim Nalgae R)
+    Copyright (c) 2025 by KERIS. All rights reserved.
+hsg  학교안심 시간표 (Hakgyoansim Siganpyo R)
+    Copyright (c) 2025 by KERIS. All rights reserved.
+m10  모나 모나10 (Mona10 Regular)
+    Copyright (c) 2025, Monad ABXY
+m1x  모나 모나10x12 (Mona10x12 Regular)
+    Copyright (c) 2025, Monad ABXY
+m12  모나 모나12 (Mona12 Regular)
+    Copyright (c) 2025, Monad ABXY
+m8x  모나 모나8x12 (Mona8x12 Regular)
+    Copyright (c) 2025, Monad ABXY
+s10  모나 모나S10 (MonaS10 Regular)
+    Copyright (c) 2025, Monad ABXY
+s1x  모나 모나S10x12 (MonaS10x12 Regular)
+    Copyright (c) 2025, Monad ABXY
+s12  모나 모나S12 (MonaS12 Regular)
+    Copyright (c) 2025, Monad ABXY
+s8x  모나 모나S8x12 (MonaS8x12 Regular)
+    Copyright (c) 2025, Monad ABXY
+nbp  그 밖 나눔바른펜 (NanumBarunpen)
+    Copyright © 2014 NHN Corporation. All rights reserved. Font designed by YoonDesign Inc.
+njc  그 밖 느좋체 (느좋체 R)
+    Copyright (c) 2026 Neujot. Based on Pretendard (Copyright (c) 2021 Kil Hyung-jin, https://github.com/orioncactus/pretendard), licensed under the SIL Open Font License 1.1.
+rdb  그 밖 리디바탕 (RIDIBatang)
+    Copyright © 2019 RIDI & Sandoll. All rights reserved. Font designed by Sandoll Inc.
+bth  그 밖 빗썸 고딕 (Bithumb Gothic Basic)
+    Copyright © 2026 Bithumb Co.
+bto  그 밖 빗썸 고딕 오리지널 (Bithumb Gothic Original)
+    Copyright © 2026 Bithumb Co.
+clv  영어와 그림 Cafe24 Lovingu (Cafe24 Lovingu)
+    Copyright ⓒ Cafe24 Corp. All Rights Reserved.
+mem  영어와 그림 모나12 이모지 (Mona12 Emoji Regular)
+    Copyright (c) 2025, Monad ABXY
+mec  영어와 그림 모나12 컬러 이모지 (Mona12 Color Emoji Regular)
+    Copyright (c) 2025, Monad ABXY
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
