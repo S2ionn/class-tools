@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-23";
+const VERSION = "2026-12-23-2";
 
 /* ---------- 스타일 ---------- */
 /* 창과 막대에 쓰는 글꼴: IM혜민체 보통(UIF)과 굵게(UIB)에서 화면 글에 쓰인 글자만 뽑아 넣음. 화면 글을 고치면 scripts/uifont.py 다시 실행 */
@@ -31,9 +31,6 @@ html,body,#stage{touch-action:none}
 .drawing.er #ink{cursor:none}
 .drawing.laser #ink{cursor:none}
 #fx,#tip{pointer-events:none}
-.rcur{position:absolute;left:0;top:0;display:none;pointer-events:none;transform:translate(-3px,-2px)}
-.rcur svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.rcur b{position:absolute;left:16px;top:16px;font:600 11px var(--bdt);color:#fff;background:#7c3aed;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .bar{position:fixed;bottom:10px;transform:scale(var(--bk,1));display:flex;align-items:center;gap:1px;z-index:9;background:#fff;border:1px solid #d8dbe1;border-radius:6px;padding:4px;color:var(--bdk)}
 #ui{left:12px;right:auto;flex-direction:column;align-items:stretch;transform-origin:left bottom;gap:1px;opacity:.92}
 #ui.bar > button{width:auto!important;justify-content:center}
@@ -461,8 +458,7 @@ const eyes = () => I.eye.replace("<svg ", '<svg class="on-i" ') + I.eyeoff.repla
 /* ---------- 화면 요소 만들기 ---------- */
 const $ = id => document.getElementById(id);
 document.body.insertAdjacentHTML("beforeend", `
-<div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="tip" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas>
-  <div class="rcur" id="rcur"><svg viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7Z" fill="#7c3aed" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>상대</b></div></div>
+<div id="bd"><canvas id="ink" width="2560" height="1440"></canvas><canvas id="tip" width="2560" height="1440"></canvas><canvas id="fx" width="2560" height="1440"></canvas></div>
 <div id="pen" class="bar">
   <button class="ic" id="clearBtn" title="이 장 모두 지우기 (Delete)">${I.trash}</button>
   <button class="ic" id="hideBtn" title="필기 잠깐 숨기기 (H)">${I.eye}</button>
@@ -629,7 +625,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <li><b>빈 칠판</b> 칠판 버튼 → 지금 장 다음에 빈 장 추가. 지울 때는 "칠판 지우기"를 두 번</li></ul>
   <h4>같이 쓰기 (온라인 과외)</h4>
   <ul><li>같이 쓰기 → 방 이름 → 시작 → <b>수업방에 올릴 링크 복사</b> → 수업방에 붙여 넣기. 둘 다 그 링크로 들어오면 자동 연결</li>
-  <li>판서·슬라이드·해석/문법 가리기·퀴즈 정답·레이저·상대 커서가 맞춰져요</li>
+  <li>판서·슬라이드·해석/문법 가리기·퀴즈 정답·레이저가 맞춰져요</li>
   <li>연결되면 <b>슬라이드 넘기기 [둘 다] [나만]</b> — 선생님이 먼저 "나만"을 누르면 학생은 못 넘겨요</li></ul>
 </div></div>
 <div id="saveAsk"><div class="box">
@@ -3496,7 +3492,7 @@ $("recList").addEventListener("click", async e=>{
 addEventListener("beforeunload", e=>{ if(REC.mr){ try{ REC.mr.requestData(); }catch(err){} e.preventDefault(); e.returnValue = ""; } });   /* 녹음 중에 창을 닫으려 하면 한 번 물음 */
 tmInputs(); tmDraw(); recDraw();
 
-/* ---------- 레이저·상대 커서 ---------- */
+/* ---------- 레이저 ---------- */
 const LASER = {};                                 /* 누구 → {pts:[{x,y,t}], down, hover, q:받은 것 줄, off} */
 let laserDown = false, fxOn = false, lastLaser = 0, laserBuf = [], laserT = 0;
 const LIFE = 320;                                 /* 꼬리가 남아 있는 시간(ms) */
@@ -3657,23 +3653,6 @@ function drawFx(){
   fxShow(alive || angOn || !!(LSD && LSD.mode==="lasso" && LSD.path.length > 1) || !!selBox());
   if(alive) requestAnimationFrame(drawFx); else fxOn = false;
 }
-const rcur = $("rcur"); let rcurT = 0, lastCur = 0, curOut = true;
-function showRcur(m){
-  if(m.x==null || m.draw || m.laser){ rcur.style.display = "none"; return; }   /* 상대가 쓰는 중이거나 레이저일 땐 화살표 숨김 */
-  rcur.style.display = "block"; rcur.style.left = m.x + "px"; rcur.style.top = m.y + "px";
-  clearTimeout(rcurT); rcurT = setTimeout(()=>rcur.style.display = "none", 5000);
-}
-addEventListener("pointermove", e=>{               /* 내 커서 위치를 상대에게 (내 화면엔 표시 안 함) */
-  if(!conns.length || Date.now()-lastCur < 60) return;
-  lastCur = Date.now();
-  const r = stage.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*1280, y = (e.clientY-r.top)/r.height*720;
-  const inside = x>=0 && x<=1280 && y>=0 && y<=720;
-  if(!inside){ if(!curOut){ curOut = true; send({type:"cur", x:null}); } return; }
-  curOut = false;
-  send({type:"cur", x, y, draw:!!stroke, laser:tool==="laser" && document.body.classList.contains("drawing")});
-});
-document.addEventListener("mouseleave", ()=>{ if(conns.length){ curOut = true; send({type:"cur", x:null}); } });
-
 /* ---------- 퀴즈 정답 열기 동기화 ---------- */
 const QUIZ = {};                                   /* 슬라이드 이름 → {번호: 열림} */
 stage.addEventListener("click", e=>{
@@ -3822,7 +3801,6 @@ function apply(msg, from){
   else if(t==="lock"){ LOCK = msg.owner || null; lockUI(); toast(LOCK ? "상대가 슬라이드 넘기기를 '나만'으로 정했어요." : "이제 둘 다 슬라이드를 넘길 수 있어요."); }
   else if(t==="blank"){ insertBlank(msg.id, msg.after, false); }
   else if(t==="unblank"){ removeBlank(msg.id); }
-  else if(t==="cur"){ showRcur(msg); }
   else if(t==="timer"){ tmApply(msg); }
   else if(t==="mv"){ mvSet(msg.k, msg.list); }
   else if(t==="z"){ zPut(msg.k, msg.list); }
@@ -3835,7 +3813,7 @@ function apply(msg, from){
     kickFx();
   }
   if(isHost && t!=="sync") send(msg, from);
-  if(t==="live" || t==="cur" || t==="laser") drawSoon(); else drawInk();   /* 자주 오는 것은 한 프레임에 한 번만 다시 그림 */
+  if(t==="live" || t==="laser") drawSoon(); else drawInk();   /* 자주 오는 것은 한 프레임에 한 번만 다시 그림 */
 }
 function pid(){ let h = 5381; for(const ch of document.title) h = (h*33 ^ ch.codePointAt(0))>>>0; return `s2ionn-${h.toString(36)}-${room}`; }
 const setSt = h => $("coSt").innerHTML = h;
@@ -3887,7 +3865,7 @@ function wire(c){
   c.on("close", ()=>{
     if(!conns.includes(c)) return;
     conns = conns.filter(x=>x!==c); Object.keys(LIVE).forEach(k=>delete LIVE[k]); Object.keys(LASER).forEach(k=>{ if(k!=="me") delete LASER[k]; });
-    rcur.style.display = "none"; drawInk(); coStatus();
+    drawInk(); coStatus();
     if(!isHost && active){ clearTimeout(retryT); retryT = setTimeout(enter, 1000); }
   });
   c.on("error", ()=>{});
