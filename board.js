@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-23-4";
+const VERSION = "2026-12-23-6";
 
 /* ---------- 스타일 ---------- */
 /* 창과 막대에 쓰는 글꼴: IM혜민체 보통(UIF)과 굵게(UIB)에서 화면 글에 쓰인 글자만 뽑아 넣음. 화면 글을 고치면 scripts/uifont.py 다시 실행 */
@@ -91,8 +91,9 @@ html,body,#stage{touch-action:none}
 #pen button.s{width:28px;padding:0;justify-content:center}
 #pen button.s.on{background:var(--bdf)}
 #pen button.s i{display:block;border-radius:50%}
-#shapeMenu,#eraseMenu,#moreMenu,#lassoMenu,#noteMenu,#toolSet,#lineMenu,#hlMenu{position:fixed;display:none;gap:2px;padding:4px;z-index:12;transform:scale(var(--bk,1));transform-origin:left bottom}
-#shapeMenu.open,#eraseMenu.open,#moreMenu.open,#lassoMenu.open,#lineMenu.open,#hlMenu.open{display:flex}
+#shapeMenu,#eraseMenu,#moreMenu,#lassoMenu,#noteMenu,#toolSet,#lineMenu,#hlMenu,#pcMenu{position:fixed;display:none;gap:2px;padding:4px;z-index:12;transform:scale(var(--bk,1));transform-origin:left bottom}
+#shapeMenu.open,#eraseMenu.open,#moreMenu.open,#lassoMenu.open,#lineMenu.open,#hlMenu.open,#pcMenu.open{display:flex}
+#pcMenu canvas{width:64px;height:20px}
 #toolSet.open{display:grid;grid-template-columns:repeat(6,68px);padding:12px;gap:4px}
 #toolSet p{grid-column:1/-1;margin:2px 4px;color:var(--bdm);font:500 12.5px var(--bdt)}
 #toolSet button{position:relative;flex-direction:column;justify-content:center;gap:5px;height:54px;padding:0 2px;font-size:12px;background:var(--bdf)}
@@ -380,7 +381,7 @@ body.ntGo,body.ntGo *{cursor:move!important;user-select:none!important;-webkit-u
 img.bd-print{display:none}
 @media print{img.bd-print{display:block;position:absolute;left:0;top:0;width:1280px;height:720px;z-index:50;pointer-events:none}img.bd-print.hl{z-index:49;mix-blend-mode:multiply}.slide.bd-noprint{display:none!important}#saveAsk{display:none!important}}
 
-@media print{#bdName,#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#dropper,#lassoMenu,#noteMenu,#toolSet,#penSet,#palSet,#lineMenu,#hlMenu,#tapeMenu,#bmBox,#shapeMenu,#eraseMenu,#moreMenu,#selBar,#angBar,#recBox,#recShow,#sizeMenu,#bdToast,#ui,#penDock,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
+@media print{#bdName,#bd,#hlc,#cover,#pen,#co,#tmr,#tmrShow,#dropper,#lassoMenu,#noteMenu,#toolSet,#penSet,#palSet,#lineMenu,#hlMenu,#pcMenu,#tapeMenu,#bmBox,#shapeMenu,#eraseMenu,#moreMenu,#selBar,#angBar,#recBox,#recShow,#sizeMenu,#bdToast,#ui,#penDock,#helpBtn,#zoomBtn,#help,#saveAsk{display:none!important}}
 `;
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
 
@@ -465,7 +466,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="ic" data-t="ls" id="lsBtn" title="올가미 (O): 둘러 골라 옮기기, 크기, 앞뒤 순서, 글자로 바꾸기, 수식 계산">${I.lasso}</button>
   <span class="sep"></span>
   <button class="tl" data-t="mm" title="암기펜: 칠한 곳을 가리고, 콕 누르면 보였다 가렸다 (M)"><canvas width="84" height="138"></canvas></button>
-  <button class="tl" data-t="pc" title="색연필">${TL.pc}</button>
+  <button class="tl" data-t="pc" title="색연필: 연한 끝과 선명한 것 고르기">${TL.pc}</button>
   <button class="tl" data-t="hl" title="형광펜 (곧은 선)">${TL.hl}</button>
   <button class="tl on" data-t="pen" title="펜. 한 번 더 누르면 종류와 스타일">${TL.p0}</button>
   <button class="tl" id="eraseBtn" title="지우개: 눌러서 종류 고르기 (E)">${TL.er}</button>
@@ -509,6 +510,10 @@ document.body.insertAdjacentHTML("beforeend", `
   <button data-hm="1" title="글자 위로 그으면 글자 두께에 맞춰요">${I.hlF}<span>글자 두께</span></button>
   <button data-hm="2" title="글자 위로 그으면 아래쪽 절반만 칠해요">${I.hlH}<span>아래 절반</span></button>
   <button data-hm="0" title="고른 굵기로 그은 자리에 칠해요">${I.hl}<span>직접</span></button>
+</div>
+<div id="pcMenu" class="bar">
+  <button data-ps="1" title="끝으로 갈수록 서서히 연해져요"><canvas width="128" height="40"></canvas><span>서서히 연하게</span></button>
+  <button data-ps="2" title="끝까지 진하고 또렷해요"><canvas width="128" height="40"></canvas><span>선명하게</span></button>
 </div>
 <div id="tapeMenu"></div>
 <div id="bmBox"></div>
@@ -565,7 +570,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <ul><li>오른쪽 아래 <b>연필</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기</li>
   <li>펜과 마우스로만 써져요. 손가락·손바닥이 닿아도 그려지지 않아요</li></ul>
   <h4>도구 (오른쪽 아래 막대)</h4>
-  <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게</li>
+  <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게. 색연필 버튼을 누르면 <b>서서히 연하게</b>와 <b>선명하게</b>를 골라요</li>
   <li><b>문질러 지우기</b> 펜으로 쓴 글씨 위를 지그재그로 빠르게 문지르면 그 글씨가 지워져요. 되돌리기로 살릴 수 있고, 펜 버튼을 한 번 더 눌러 여는 창에서 끌 수 있어요</li>
   <li><b>펜 스타일</b> 펜 버튼을 한 번 더 누르면 창이 열려요. <b>만년필</b>, <b>볼펜</b>, <b>화필</b>을 고르고 획 안정화와 굵기를 맞춰요. 만년필과 화필은 필압, 끝 뾰족하기도 있어요. <b>지금 펜 저장</b>으로 여섯 개까지 남겨 두고 눌러서 바로 써요</li>
   <li><b>형광펜 두께</b> 형광펜 버튼을 누르면 <b>글자 두께</b>(글자 높이에 맞춰), <b>아래 절반</b>(글자 아래쪽만), <b>직접</b>(고른 굵기) 가운데 고를 수 있어요. 글자가 없는 곳에서는 고른 굵기로 칠해져요</li>
@@ -753,7 +758,7 @@ $("zoomBtn").onclick = ()=>zoomSmooth(1);
 const pts2 = t => [[t[0].clientX, t[0].clientY], [t[1].clientX, t[1].clientY]];
 const tmid = p => [(p[0][0]+p[1][0])/2, (p[0][1]+p[1][1])/2];
 const tdist = p => Math.hypot(p[0][0]-p[1][0], p[0][1]-p[1][1]) || 1;
-const inPanel = el => el && el.closest && el.closest("#help, #co, #saveAsk, #shapeMenu, #eraseMenu, #moreMenu, #selBar, #angBar, #recBox, #tmr, #tmrShow, #sizeMenu, #lassoMenu, #noteMenu, #toolSet, #penSet, #palSet, #lineMenu, #hlMenu, #tapeMenu, #bmBox");
+const inPanel = el => el && el.closest && el.closest("#help, #co, #saveAsk, #shapeMenu, #eraseMenu, #moreMenu, #selBar, #angBar, #recBox, #tmr, #tmrShow, #sizeMenu, #lassoMenu, #noteMenu, #toolSet, #penSet, #palSet, #lineMenu, #hlMenu, #pcMenu, #tapeMenu, #bmBox");
 let pinchNow = null, pinchRaf = 0;
 document.addEventListener("touchstart", e=>{
   if(e.touches.length===2 && !stroke && !inPanel(e.target) && performance.now()-lastPen > 500){
@@ -1061,7 +1066,7 @@ function setTool(t){
 function ulTool(){ if(shapeKind!=="ul"){ shapeLast = shapeKind; shapeKind = "ul"; } setTool("shape"); }
 /* 굵기 조절 막대: 고른 굵기 칸을 한 번 더 누르면 그 칸 위에 열림. 끌면 그 칸의 굵기가 바로 바뀌고 저장됨 */
 let szOpen = false;
-function menusOff(){ for(const id of ["shapeMenu","eraseMenu","moreMenu","lassoMenu","noteMenu","toolSet","penSet","lineMenu","hlMenu","tapeMenu","palSet"]) $(id).classList.remove("open"); }
+function menusOff(){ for(const id of ["shapeMenu","eraseMenu","moreMenu","lassoMenu","noteMenu","toolSet","penSet","lineMenu","hlMenu","pcMenu","tapeMenu","palSet"]) $(id).classList.remove("open"); }
 /* 막대 버튼 위에 뜨는 작은 창의 가로 자리: 화면 밖으로 나가지 않게 */
 function menuX(m, x){ m.style.left = "0px"; const w = m.getBoundingClientRect().width; m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + "px"; }
 function szMenu(on){
@@ -1095,6 +1100,12 @@ $("pen").addEventListener("click", e=>{
   if(b.dataset.t==="hl"){                           /* 형광펜: 두께를 직접, 글자에 맞춰, 글자 아래 절반 */
     const m = $("hlMenu"), r = b.getBoundingClientRect(), was = m.classList.contains("open"); menusOff(); if(tool!=="hl") setTool("hl");
     m.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.hm===HLM)); m.classList.toggle("open", !was); menuX(m, r.left - 150*BK); m.style.bottom = (innerHeight - r.top + 8*BK) + "px"; return;
+  }
+  if(b.dataset.t==="pc"){                           /* 색연필: 끝이 서서히 연한 것과 선명한 것. 고르는 칸에는 지금 색으로 실제 획을 그려 보임 */
+    const m = $("pcMenu"), r = b.getBoundingClientRect(), was = m.classList.contains("open"); menusOff(); if(tool!=="pc") setTool("pc"); if(was) return;
+    m.querySelectorAll("button").forEach(x=>{ const k = +x.dataset.ps, g = x.querySelector("canvas").getContext("2d"); x.classList.toggle("on", k===PCK); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,64,20);
+      paintPencil({t:"pc", c:colorOf("pc"), w:6, sf:k, id:"menu", pts:Array.from({length:28}, (_, i)=>[5+i*2, 10 + 3*Math.sin(i/4.3), .5])}, g); });
+    m.classList.add("open"); menuX(m, r.left - 110*BK); m.style.bottom = (innerHeight - r.top + 8*BK) + "px"; return;
   }
   if(b.id==="eraseBtn"){
     const m = $("eraseMenu"), r = b.getBoundingClientRect();
@@ -1305,6 +1316,7 @@ function wrTint(k, v, tell){                       /* 표시 색 바꾸기(wk �
 }
 $("lineMenu").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; LSTY = +b.dataset.l; menusOff(); buildBar(); });
 $("hlMenu").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; HLM = +b.dataset.hm; try{ localStorage.setItem("boardHl", HLM); }catch(err){} menusOff(); });
+$("pcMenu").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; PCK = +b.dataset.ps; try{ localStorage.setItem("boardPencil", PCK); }catch(err){} menusOff(); });
 /* 기능 고르기: 안 쓰는 버튼은 숨김(단축키는 그대로). 펜과 더보기 버튼은 늘 보임. 이 기기에 저장 */
 const TOOLS = [["laser",'#pen [data-t="laser"]',"레이저"],["nt",'#pen [data-t="nt"]',"메모지"],["tx",'#pen [data-t="tx"]',"글자"],["ul","#ulBtn","밑줄"],["shape","#shapeBtn","도형"],["ls","#lsBtn","올가미"],
   ["mm",'#pen [data-t="mm"]',"암기펜",I.mm],["pc",'#pen [data-t="pc"]',"색연필",I.pc],["hl",'#pen [data-t="hl"]',"형광펜",I.hl],["erase","#eraseBtn","지우개",I.er],["undo","#undoBtn","되돌리기"],["redo","#redoBtn","다시 실행"],
@@ -1378,8 +1390,8 @@ const PAPER = (()=>{                              /* 0~1 종이 결 값 (128×12
   }
   return out;
 })();
-function grain(c, sf){                             /* sf: 결이 더 보이고 옅은 진짜 색연필(2026-12-23부터 쓴 획) */
-  const key = sf ? c+"s" : c; if(GRAIN[key]) return GRAIN[key];
+function grain(c, sf){                             /* sf 1: 결이 더 보이고 옅은 색연필. sf 2(선명)와 예전 획은 결이 꽉 찬 진한 색 */
+  sf = sf===1; const key = sf ? c+"s" : c; if(GRAIN[key]) return GRAIN[key];
   const N = 128, cv = document.createElement("canvas"); cv.width = cv.height = N;
   const g = cv.getContext("2d"), img = g.createImageData(N, N), lo = sf ? PCS.lo : .2, up = sf ? PCS.up : 2.6;
   const [r, gg, b] = [1,3,5].map(i=>parseInt(c.slice(i, i+2), 16));
@@ -1389,8 +1401,12 @@ function grain(c, sf){                             /* sf: 결이 더 보이고 �
   p.setTransform?.(new DOMMatrix([.5,0,0,.5,0,0]));
   return GRAIN[key] = p;
 }
-/* 색연필(sf): lo, up 종이 결(lo가 클수록 흰 점이 많음), al 진하기, nr 맨 끝의 굵기, fd 맨 끝의 진하기(가운데 대비) */
-const PCS = {lo:.21, up:2.3, al:.66, nr:.4, fd:.3};
+/* 색연필(sf): lo, up 종이 결(lo가 클수록 흰 점이 많음), al 진하기, nr 맨 끝의 굵기, fd 맨 끝의 진하기(가운데 대비),
+   fw, fb 연해지는 길이(굵기×fw + fb), fr 그 길이가 획 전체에서 차지할 수 있는 최대 비율(짧은 글씨 획이 통째로 옅어지지 않게) */
+const PCS = {lo:.21, up:2.3, al:.66, nr:.4, fd:.08, fw:4.5, fb:16, fr:.34};
+/* 색연필 두 가지(획의 sf): 1 서서히 연하게, 2 선명하게(끝은 둥글지만 연해지지 않고 색이 진함). 이 기기에 기억. sf가 없는 것은 2026-12-23 전에 쓴 획 */
+let PCK = 1; try{ if(localStorage.getItem("boardPencil")==="2") PCK = 2; }catch(e){}
+const fadeLen = w => w*PCS.fw + PCS.fb;
 
 /* ---------- 그리기 ---------- */
 function paintPencil(st, g, s0 = 0, s1 = Infinity){   /* s0~s1: 이 범위에서 시작하는 4점 묶음만 그림(긋는 중 이어 그리기용) */
@@ -1403,24 +1419,37 @@ function paintPencil(st, g, s0 = 0, s1 = Infinity){   /* s0~s1: 이 범위에서
   const cum = [0]; for(let i=1;i<p.length;i++) cum.push(cum[i-1] + Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]));
   const sf = st.sf, total = cum[cum.length-1], T = Math.max(1, Math.min(sf ? w*2.3 + 6 : w*2.5 + 8, total*(sf ? .34 : .3))), n0 = sf ? PCS.nr : .55;
   const tp = st.closed ? ()=>1 : i=>{ const u = Math.min(1, Math.min(cum[i], total-cum[i]) / T); return n0 + (1-n0)*(sf ? Math.sqrt(1 - (1-u)*(1-u)) : u*u*(3-2*u)); };
-  const fd = !sf || st.closed ? ()=>1 : i=>{ const u = Math.min(1, Math.min(cum[i], total-cum[i]) / T); return PCS.fd + (1-PCS.fd)*u*(2-u); };
+  /* 끝이 서서히 연해짐(2026-12-23): 굵기가 줄어드는 구간(T)보다 긴 구간(F)에서 고르게. 점 사이가 멀어도(빨리 그어도) 계단지지 않게 gs마다 잘게 나눠 칠함.
+     짧은 획은 F가 짧아지는 만큼 맨 끝도 덜 연하게 해서 글씨가 흐려 보이지 않게 */
+  const F0 = fadeLen(w), F = sf===2 ? 0 : Math.max(1, Math.min(F0, total*PCS.fr)), f0 = PCS.fd + .22*(1 - Math.min(1, F/F0)), gs = Math.max(1.5, F0/16);
+  const pal = sf===2 ? 1 : PCS.al;
+  const fdAt = d => { const u = Math.max(0, Math.min(1, Math.min(d, total-d) / F)); return f0 + (1-f0)*(.4*u + .6*u*u*(3-2*u)); };
   g.save();
   g.strokeStyle = g.fillStyle = grain(st.c, sf); g.lineCap = "round"; g.lineJoin = "round";
   const lw = Math.max(1.3, w/K*2.5); g.lineWidth = lw;
   for(let k=0;k<K;k++){
     const off = (k/(K-1) - .5) * w * .85, shade = .75 + .35*h(k, -1);
     const at = i=>{ const j = (h(k, i) - .5) * w * .1, o = (off+j) * tp(i); return [p[i][0] + nrm[i][0]*o, p[i][1] + nrm[i][1]*o]; };
-    if(sf && p.length===1){ if(s0 || k) continue; g.globalAlpha = Math.min(1, PCS.al*1.35); g.beginPath(); g.arc(p[0][0], p[0][1], w*.55 + .3, 0, 7); g.fill(); continue; }
+    if(sf && p.length===1){ if(s0 || k) continue; g.globalAlpha = Math.min(1, pal*1.35); g.beginPath(); g.arc(p[0][0], p[0][1], w*.55 + .3, 0, 7); g.fill(); continue; }
     if(p.length===1){ if(s0) continue; const [x,y] = at(0); g.globalAlpha = .7*shade; g.beginPath(); g.arc(x, y, lw/2, 0, 7); g.fill(); continue; }
     for(let s=s0; s<p.length-1 && s<s1; s+=4){
       const e = Math.min(p.length-1, s+4);
-      let pr = 0, ta = 0, fa = 0; for(let i=s;i<=e;i++){ pr += (p[i][2] ?? .5); ta += tp(i); fa += fd(i); } pr /= (e-s+1); ta /= (e-s+1); fa /= (e-s+1);
-      g.globalAlpha = Math.min(1, (.6 + .8*pr) * shade * (sf ? PCS.al*fa : .8 + .2*ta));
+      let pr = 0, ta = 0; for(let i=s;i<=e;i++){ pr += (p[i][2] ?? .5); ta += tp(i); } pr /= (e-s+1); ta /= (e-s+1);
+      g.globalAlpha = Math.min(1, (.6 + .8*pr) * shade * (sf ? pal : .8 + .2*ta));
       g.lineWidth = lw * (sf ? .65 + .35*ta : .85 + .15*ta);
       if(sf && !st.closed){                          /* 끝을 둥글게: 가장자리 가닥일수록 끝에서 조금 안쪽에서 시작하고 끝남(가닥마다 조금씩 달라 자로 자른 듯하지 않게) */
         const u = Math.min(1, Math.abs(k/(K-1) - .5)*2), m = Math.min(total*.42, w*.5*(1 - Math.sqrt(1 - u*u*.96)) + w*.1), lo = Math.max(cum[s], m*(.8 + .4*h(k, -2))), hi = Math.min(cum[e], total - m*(.8 + .4*h(k, -3)));
-        if(hi <= lo) continue; const mid = d => { let i = s; while(i < e-1 && cum[i+1] < d) i++; const a = at(i), b = at(i+1), v = Math.max(0, Math.min(1, (d-cum[i])/((cum[i+1]-cum[i]) || 1))); return [a[0]+(b[0]-a[0])*v, a[1]+(b[1]-a[1])*v]; };
-        g.beginPath(); const a = mid(lo), b = mid(hi); g.moveTo(a[0], a[1]); for(let i=s+1;i<e;i++) if(cum[i] > lo && cum[i] < hi){ const q = at(i); g.lineTo(q[0], q[1]); } g.lineTo(b[0], b[1]); g.stroke(); continue;
+        if(hi <= lo) continue;
+        const ix = d => { let i = s; while(i < e-1 && cum[i+1] < d) i++; return [i, Math.max(0, Math.min(1, (d-cum[i])/((cum[i+1]-cum[i]) || 1)))]; };
+        const mid = d => { const [i, v] = ix(d), a = at(i), b = at(i+1); return [a[0]+(b[0]-a[0])*v, a[1]+(b[1]-a[1])*v]; };
+        /* 4점 묶음은 둥근 끝이 겹쳐 그만큼 진하므로, 잘게 나눈 조각(겹치지 않음)도 같은 진하기가 되게 */
+        const al = g.globalAlpha, ov = 1 + Math.min(1, lw/Math.max(.1, cum[e]-cum[s]))*(1-al), ph = h(k, -4)*gs;
+        for(let d = lo; d < hi - .01;){
+          const z = d < F - .01 || d >= total-F - .01; let n = z ? (Math.floor((d+ph)/gs + 1e-6) + 1)*gs - ph : total-F; n = Math.min(hi, n); if(hi - n < .3) n = hi;
+          if(z){ g.globalAlpha = Math.min(1, al*ov*fdAt((d+n)/2)); g.lineCap = d <= lo && !s || n >= hi && e===p.length-1 ? "round" : "butt"; } else { g.globalAlpha = al; g.lineCap = "round"; }
+          g.beginPath(); const a = mid(d), b = mid(n); g.moveTo(a[0], a[1]); for(let i=s+1;i<e;i++) if(cum[i] > d && cum[i] < n){ const q = at(i); g.lineTo(q[0], q[1]); } g.lineTo(b[0], b[1]); g.stroke(); d = n;
+        }
+        continue;
       }
       g.beginPath(); const a = at(s); g.moveTo(a[0], a[1]);
       for(let i=s+1;i<=e;i++){ const b = at(i); g.lineTo(b[0], b[1]); }
@@ -1610,9 +1639,9 @@ function penDraw(st, g, a, b, tail){                 /* paint()의 펜 곡선과
   g.stroke(); g.restore();
 }
 function pencilStable(st){                          /* 색연필: 끝이 가늘어지는 구간(T) 밖으로 나간 4점 묶음은 모양이 그대로 → 그 앞까지 */
-  const p = st.pts, n = p.length, Tc = st.w*2.5 + 8;
+  const p = st.pts, n = p.length, Tc = Math.max(st.w*2.5 + 8, st.sf===1 ? fadeLen(st.w) + 1 : 0);
   const cum = [0]; for(let i=1;i<n;i++) cum.push(cum[i-1] + Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]));
-  const total = cum[n-1]; if(total*.3 < Tc) return 0;
+  const total = cum[n-1]; if(total*.3 < Tc) return 0;   /* .3은 paintPencil의 비율(.3, .34, fr)보다 작거나 같아야 함 */
   let f = 0; while(f+4 <= n-2 && total - cum[f+4] >= Tc) f += 4;
   return f;
 }
@@ -1646,7 +1675,7 @@ function drawTip(st, f, pred){
 function inkTrail(e, st, r){                        /* Ink API: 지금 그린 끝(이 이벤트 자리)부터 펜까지 운영체제가 이어 그림 */
   if(!PRES || STAB>.45 || e.pointerType!=="pen" || !e.isTrusted) return;
   /* 색연필은 결이 있어 꽉 찬 색보다 옅게 보이므로 운영체제가 잇는 선도 옅게(진한 선이 앞서가다 옅어지는 깜빡임 방지) */
-  const c = st.t==="pc" && /^#[0-9a-f]{6}$/i.test(st.c) ? `rgba(${[1,3,5].map(i=>parseInt(st.c.slice(i, i+2), 16)).join(",")},.42)` : st.c;
+  const c = st.t==="pc" && /^#[0-9a-f]{6}$/i.test(st.c) ? `rgba(${[1,3,5].map(i=>parseInt(st.c.slice(i, i+2), 16)).join(",")},${st.sf===2 ? .8 : .42})` : st.c;
   try{ PRES.updateInkTrailStartPoint(e, {color:c, diameter:Math.max(1, st.w * (st.t==="pc" ? .9 : st.pk ? 1 - (st.pe ?? .5)*.7 : 1) * r.width/1280)}); }catch(err){}
 }
 /* 펜이 움직일 때(pointermove 안에서 바로): 새로 정해진 앞부분만 덧그리고 끝부분만 새로. 안 되는 경우(상대가 긋는 중 등)는 false → 평소대로 전부 다시 그림 */
@@ -2043,7 +2072,7 @@ function startStroke(e){
   const base = tool==="shape" ? drawBase : tool, k = palOf(base);
   const c = base==="er" ? "#000" : colorOf(k);
   stroke = {t:base, c, w:SIZES[base][sel[base].s], pts:[q], k:skey(), id:ME + Date.now().toString(36), o:ME}; if(LSTY && (base==="pen" || base==="pc")) stroke.ls = LSTY;
-  if(base==="pc") stroke.sf = 1;
+  if(base==="pc") stroke.sf = PCK;
   if(base==="mm" && TAPE){ stroke.tp = TAPE; if(TPC) stroke.tc = TPC; }
   if(base==="pen" && PEN.k){ stroke.pk = PEN.k; stroke.pv = PEN.pv[PEN.k]; stroke.pe = PEN.pe[PEN.k]; stroke.nb = 1; }
   Object.defineProperty(stroke, "t0", {value:performance.now(), enumerable:false});   /* 시작 시각(저장·전송엔 안 들어감) */
