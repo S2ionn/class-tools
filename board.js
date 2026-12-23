@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화) */
 (()=>{
 "use strict";
-const VERSION = "2026-12-23-3";
+const VERSION = "2026-12-23-4";
 
 /* ---------- 스타일 ---------- */
 /* 창과 막대에 쓰는 글꼴: IM혜민체 보통(UIF)과 굵게(UIB)에서 화면 글에 쓰인 글자만 뽑아 넣음. 화면 글을 고치면 scripts/uifont.py 다시 실행 */
@@ -40,15 +40,7 @@ html,body,#stage{touch-action:none}
 #ui > span:not(.sep){text-align:center;padding:2px 0!important}
 #ui .navrow button.nav{flex:1;min-width:0}
 #penDock{right:14px;left:auto;transform-origin:right bottom;gap:1px}
-#penDock #penShow{display:none;width:12px;padding:0}
-#penDock.hid{opacity:.45;padding:2px}
-body:not(.drawing) #penDock.hid #penBtn,body:not(.drawing) #penDock.hid #penHide{display:none}
-body:not(.drawing) #penDock.hid #penShow{display:inline-flex}
-.drawing #penDock #penShow{display:none}
-#penDock #penHide{width:20px;padding:0;justify-content:center;color:#a9aeb8}
-#penDock #penHide svg,#penDock #penShow svg{width:13px;height:13px}
 #ui:hover,.drawing #ui,#ui:has(.live){opacity:1}
-#penDock.hid:hover{opacity:1}
 #pen{right:14px;left:auto;display:none;z-index:10;transform-origin:right bottom}
 #pen.lift{bottom:calc(16px + 46px*var(--bk,1))}
 .drawing #pen{display:flex}
@@ -570,7 +562,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="x" id="helpX" title="닫기">${ic('<path d="M7 7l10 10M17 7L7 17"/>')}</button>
   <h3>판서 사용설명서</h3>
   <h4>시작</h4>
-  <ul><li>오른쪽 아래 <b>연필</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기. 연필 버튼 옆 작은 화살표로 버튼을 숨기고, 남은 가는 손잡이를 누르면 다시 보여요 (숨겨도 <kbd>P</kbd>로 켜져요)</li>
+  <ul><li>오른쪽 아래 <b>연필</b> 버튼 또는 <kbd>P</kbd>로 켜고 끄기, <kbd>Esc</kbd>로 끄기</li>
   <li>펜과 마우스로만 써져요. 손가락·손바닥이 닿아도 그려지지 않아요</li></ul>
   <h4>도구 (오른쪽 아래 막대)</h4>
   <ul><li><b>펜</b> 매끈한 선 · <b>색연필</b> 크레용 느낌, 펜을 세게 누르면 진하게</li>
@@ -652,12 +644,8 @@ ui.innerHTML = `
   <button id="koBtn" title="해석 보이기/숨기기 (K)">${eyes()}<span>해석</span></button>
   <span class="sep"></span>
   <div class="navrow"><button class="ic nav" id="prevBtn" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn" title="다음 (→)">${I.next}</button></div>`;
-/* 판서 버튼은 오른쪽 아래 구석에 따로 (다른 버튼이 생기거나 없어져도 자리 그대로). 옆 작은 버튼으로 숨기고, 숨기면 가는 손잡이만 남음 */
-const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-document.body.insertAdjacentHTML("beforeend", `<div id="penDock" class="bar"><button class="ic nav" id="prevBtn2" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn2" title="다음 (→)">${I.next}</button><span class="sep"></span><button id="penShow" title="판서 버튼 보이기">${CHEV("M15 6l-6 6 6 6")}</button><button id="penHide" title="판서 버튼 숨기기">${CHEV("M9 6l6 6-6 6")}</button><button class="ic" id="penBtn" title="판서 (P)" aria-label="판서">${I.pen}</button></div>`);
-const penHid = on => { $("penDock").classList.toggle("hid", on); try{ localStorage.setItem("boardPenHid", on ? "1" : ""); }catch(e){} setTimeout(uiScale, 0); };
-$("penHide").onclick = ()=>penHid(true); $("penShow").onclick = ()=>penHid(false);
-try{ if(localStorage.getItem("boardPenHid")) $("penDock").classList.add("hid"); }catch(e){}
+/* 판서 버튼은 오른쪽 아래 구석에 따로 (다른 버튼이 생기거나 없어져도 자리 그대로) */
+document.body.insertAdjacentHTML("beforeend", `<div id="penDock" class="bar"><button class="ic nav" id="prevBtn2" title="이전 (←)">${I.prev}</button><button class="ic nav" id="nextBtn2" title="다음 (→)">${I.next}</button><span class="sep"></span><button class="ic" id="penBtn" title="판서 (P)" aria-label="판서">${I.pen}</button></div>`);
 /* 페이지가 나중에 이전·다음 옆에 붙인 것은 밖으로: 버튼(목록 등)은 세로 줄 안, 글자(쪽 번호 등)는 이전·다음 바로 위 */
 new MutationObserver(()=>{ const nr = ui.querySelector(".navrow"); if(!nr) return;
   [...nr.children].filter(e=>!e.classList.contains("nav")).forEach(e=>ui.insertBefore(e, e.tagName==="BUTTON" ? ($("ntBtn") || nr) : nr)); }).observe(ui, {childList:true, subtree:true});
