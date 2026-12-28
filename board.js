@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화), 영상통화 */
 (()=>{
 "use strict";
-const VERSION = "2026-12-29-1";
+const VERSION = "2026-12-29-2";
 /* 필기 노트(프로그램\\필기 노트)에서 쓸 때만 있는 설정. 슬라이드에는 없으므로 그때는 예전과 똑같이 1280×720으로 움직임.
    w, h 쪽 크기 / key 저장 이름 / view() 쪽이 보일 자리 {l,t,r,b} / fw() 너비 맞춤 배율(쪽 전체가 보이는 크기가 1) / turn(방향) 끝에서 더 밀었을 때 쪽 넘기기 */
 const NOTE = window.BOARD_NOTE || null, BW = NOTE ? NOTE.w : 1280, BH = NOTE ? NOTE.h : 720, BIG = !!(NOTE && NOTE.big);   /* BIG: 화이트보드(아주 큰 쪽 하나) */
@@ -5705,7 +5705,7 @@ function dropTake(v){
   el.addEventListener("mousedown", e=>e.preventDefault());   /* 글자 칸이 열려 있으면 닫히지 않게 */
   el.addEventListener("contextmenu", e=>{ e.preventDefault(); dropOff(); });
 }
-/* ---------- 캡처와 배경 제거 (A) ----------
+/* ---------- 캡처와 배경 제거 (Q. A는 교재 슬라이드의 정답 보기) ----------
    화면에서 사각형이나 올가미로 두른 자리만 그림으로 떠서 바로 복사함. 슬라이드는 사진 저장과 같은 방법(shotSlide)으로, 노트는 앱이 window.BoardCap.shot으로 만들어 줌.
    도구(tool)는 건드리지 않음: 화면 위에 얇은 판(#capLay)을 하나 덮고 거기서만 손짓을 받음.
    배경 제거: 한 가지 색(capFlat)은 셈만으로, 사람과 물건(capNet)은 처음 쓸 때 모델을 한 번 받아 이 기기 안에서 돌림. 그림은 밖으로 나가지 않음 */
@@ -5756,8 +5756,8 @@ document.body.insertAdjacentHTML("beforeend", `<div id="capLay"><svg aria-hidden
   <div class="r op"><button data-al="1">안쪽까지</button><button data-al="">바깥만</button><button class="cl" data-c="pick" title="뺄 색">${I.drop}<i></i></button></div>
   <label class="r st"><span>세기</span><input type="range" min="0" max="100"></label>
 </div>`);
-$("setBtn").insertAdjacentHTML("beforebegin", `<button id="capBtn" title="캡처 (A)">${capI.cap}<span>캡처</span></button>`); $("moreBtn").title = "타이머, 녹음, 가리개, 캡처, 기능 고르기";
-{ const li = [...document.querySelectorAll("#help li")].find(x=>x.textContent.startsWith("스포이드")); if(li) li.insertAdjacentHTML("afterend", `<li><b>캡처</b> <kbd>A</kbd> 점 세 개 버튼 안에 있어요. 사각형이나 올가미로 두른 자리만 사진으로 복사돼요. 나온 창에서 파일로 저장하거나 배경을 뺄 수 있어요. 사람이나 물건의 배경은 처음 한 번만 8MB를 받고, 사진은 이 기기 안에서만 다뤄요</li>`); }
+$("setBtn").insertAdjacentHTML("beforebegin", `<button id="capBtn" title="캡처 (Q)">${capI.cap}<span>캡처</span></button>`); $("moreBtn").title = "타이머, 녹음, 가리개, 캡처, 기능 고르기";
+{ const li = [...document.querySelectorAll("#help li")].find(x=>x.textContent.startsWith("스포이드")); if(li) li.insertAdjacentHTML("afterend", `<li><b>캡처</b> <kbd>Q</kbd> 점 세 개 버튼 안에 있어요. 사각형이나 올가미로 두른 자리만 사진으로 복사돼요. 나온 창에서 파일로 저장하거나 배경을 뺄 수 있어요. 사람이나 물건의 배경은 처음 한 번만 8MB를 받고, 사진은 이 기기 안에서만 다뤄요</li>`); }
 
 const capCv = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const capG = c => c.getContext("2d", {willReadFrequently:true}), capData = c => capG(c).getImageData(0, 0, c.width, c.height);
@@ -5817,9 +5817,9 @@ function capEnd(){
   el.addEventListener("pointercancel", e=>{ if(CAP.d && CAP.d.id===e.pointerId) cut(); }); addEventListener("resize", ()=>{ if(CAP.d) cut(); });
   el.addEventListener("wheel", e=>{ if(CAP.d){ e.preventDefault(); e.stopPropagation(); } }, {passive:false}); el.addEventListener("contextmenu", e=>e.preventDefault());
   $("capBar").addEventListener("click", e=>{ const b = e.target.closest("button"); if(b) b.dataset.ck ? capKind(b.dataset.ck) : capOff(); }); $("capBtn").addEventListener("click", capOn);
-  /* 두르는 동안에는 Esc와 A만 받고 다른 글쇠가 뒤에서 도구를 바꾸지 않게 함(확대와 화살표는 그대로) */
-  addEventListener("keydown", e=>{ if(!CAP.on || e.ctrlKey || e.metaKey || e.altKey || /^([-+=_0]|Arrow.*|Page.*|F\d+)$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if(e.key==="Escape" || /^a$/i.test(e.key) && !e.repeat) capOff(); }, true);
-  addEventListener("keydown", e=>{ const t = e.target; if(!/^a$/i.test(e.key) || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || t.matches && t.matches("input, textarea, select") || NOTE && $("back") || $("help").classList.contains("open") || $("saveAsk").classList.contains("open")) return; capOn(); });
+  /* 두르는 동안에는 Esc와 Q만 받고 다른 글쇠가 뒤에서 도구를 바꾸지 않게 함(확대와 화살표는 그대로) */
+  addEventListener("keydown", e=>{ if(!CAP.on || e.ctrlKey || e.metaKey || e.altKey || /^([-+=_0]|Arrow.*|Page.*|F\d+)$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if(e.key==="Escape" || /^q$/i.test(e.key) && !e.repeat) capOff(); }, true);
+  addEventListener("keydown", e=>{ const t = e.target; if(!/^q$/i.test(e.key) || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || t.matches && t.matches("input, textarea, select") || NOTE && $("back") || $("help").classList.contains("open") || $("saveAsk").classList.contains("open")) return; capOn(); });
 }
 
 /* ----- 뜬 그림을 보는 창 ----- CUT: src 원본 판, w h 쪽에서의 크기, pv 작은 판, mode 빈 글자 그대로 | c 한 가지 색 | m 사람, 물건, done 노트의 사진을 바꿀 때 받을 함수 */
