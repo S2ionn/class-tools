@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화), 영상통화 */
 (()=>{
 "use strict";
-const VERSION = "2026-12-28-15";
+const VERSION = "2026-12-28-16";
 /* 필기 노트(프로그램\\필기 노트)에서 쓸 때만 있는 설정. 슬라이드에는 없으므로 그때는 예전과 똑같이 1280×720으로 움직임.
    w, h 쪽 크기 / key 저장 이름 / view() 쪽이 보일 자리 {l,t,r,b} / fw() 너비 맞춤 배율(쪽 전체가 보이는 크기가 1) / turn(방향) 끝에서 더 밀었을 때 쪽 넘기기 */
 const NOTE = window.BOARD_NOTE || null, BW = NOTE ? NOTE.w : 1280, BH = NOTE ? NOTE.h : 720, BIG = !!(NOTE && NOTE.big);   /* BIG: 화이트보드(아주 큰 쪽 하나) */
@@ -1273,8 +1273,7 @@ function togglePen(on = !document.body.classList.contains("drawing")){
   if(!on){ angHide(); menusOff(); szMenu(false); hideLaser(); ERING = null; }
   noteX();
 }
-/* 펜 커서: 마우스일 때만 지금 굵기·색 그대로의 점(화면 배율 반영). 펜으로 쓸 때는 펜촉이 보이므로 아무것도 안 띄우고,
-   마우스도 누르고 긋는 동안은 숨김(2026-12-22 "점 같은 거 아예 안 보이게") */
+/* 펜 커서: 마우스는 쓰는 중에도 늘 지금 색의 작은 점, 펜은 펜촉이 보이므로 아무것도 안 띄움(2026-12-28 "마우스 표시는 작은 점으로, 펜 표시는 안 나게") */
 let curPen = false, curDown = false, curPenT = 0, mX = -1, mY = -1;
 /* 펜을 쓰는 동안은 화면 어디서든 커서를 끔(html.bdPen). 획을 그어 화면이 바뀔 때마다 브라우저가 마우스가 마지막으로 있던 자리(대개 버튼)의
    커서를 잠깐 되살려 손 모양이 깜빡이던 것(2026-12-22). 그때 오는 가짜 마우스 신호(같은 자리, 펜 신호 바로 뒤)로는 마우스로 바꾸지 않음 */
@@ -1282,8 +1281,8 @@ const curBy = (e, down) => {
   if(e.pointerType==="touch") return; const p = e.pointerType==="pen", now = performance.now();
   if(p) curPenT = now;
   else { const same = e.clientX===mX && e.clientY===mY; mX = e.clientX; mY = e.clientY; if(curPen && e.type!=="pointerdown" && (same || e.type==="pointerover" || now-curPenT < 400)) return; }
-  if(p===curPen && down===curDown) return; const was = curPen || curDown; if(p!==curPen) document.documentElement.classList.toggle("bdPen", p);
-  curPen = p; curDown = down; if(was!==(p || down)) penCursor();
+  if(p===curPen && down===curDown) return; const was = curPen; if(p!==curPen) document.documentElement.classList.toggle("bdPen", p);
+  curPen = p; curDown = down; if(was!==p) penCursor();
 };
 for(const n of ["pointerover", "pointermove"]) addEventListener(n, e=>curBy(e, !!(e.buttons & 1)), true);
 addEventListener("pointerdown", e=>curBy(e, e.target===$("ink")), true); for(const n of ["pointerup", "pointercancel"]) addEventListener(n, e=>curBy(e, false), true);
@@ -1292,11 +1291,10 @@ function penCursor(){
   const base = tool==="shape" ? drawBase : tool;
   if(base==="tx" || base==="ls" || base==="nt"){ el.style.cursor = base==="tx" ? "text" : base==="nt" ? "copy" : "crosshair"; return; }
   if(!["pen","pc","hl","mm"].includes(base)){ el.style.cursor = ""; return; }
-  if(curPen || curDown){ el.style.cursor = "none"; return; }
-  const r = stage.getBoundingClientRect(), sc = r.width/BW || 1;
-  const d = Math.min(120, Math.max(3, SIZES[base][sel[base].s]*sc)), h = Math.ceil(d/2) + 2, n = h*2;
-  const c = colorOf(palOf(base)), op = base==="hl" ? .5 : 1;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}"><circle cx="${h}" cy="${h}" r="${d/2}" fill="${c}" fill-opacity="${op}" stroke="rgba(255,255,255,.8)" stroke-width="1"/></svg>`;
+  if(curPen){ el.style.cursor = "none"; return; }
+  const d = 6, h = 5, n = h*2;
+  const c = colorOf(palOf(base)), op = 1;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}"><circle cx="${h}" cy="${h}" r="${d/2}" fill="${c}" fill-opacity="${op}" stroke="${base==="hl" || base==="mm" ? "rgba(70,70,70,.7)" : "rgba(255,255,255,.8)"}" stroke-width="1"/></svg>`;
   el.style.cursor = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${h} ${h}, crosshair`;
 }
 let shownK = "";
@@ -3857,17 +3855,69 @@ async function hwAsk(groups, langs){ fontLoad(TXFN, 0);                /* groups
   }
   const ac = new AbortController(), to = setTimeout(()=>ac.abort(), 12000);
   try{
-    const ask = async L => { const part = []; for(let i=0;i<L.length;i+=8) part.push(L.slice(i, i+8));      /* 마흔 개 넘게 한꺼번에 보내면 뒤쪽 답이 비어서 옴 */
-     return (await Promise.all(part.map(async requests=>{
-      const j = await (await fetch(HWURL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({options:"enable_pre_space", requests}), signal:ac.signal, credentials:"omit", referrerPolicy:"no-referrer"})).json();
-      if(j[0]!=="SUCCESS") throw new Error(j[0]); return requests.map((_, i)=>(j[1][i] || [])[1] || []);
-     }))).flat(); };
-    const got = await ask(reqs), no = got.map((a, i)=>a.length ? -1 : i).filter(i=>i>=0); if(no.length) (await ask(no.map(i=>reqs[i]))).forEach((a, n)=>{ got[no[n]] = a; });      /* 빈 답은 한 번 더 물음. 한글 쪽만 비면 리가 21이 됨 */
-    return groups.map((_, i)=>langs.map((_, n)=>got[i*langs.length+n]));
+    /* 인식 주소는 한꺼번에 몰아 물으면 답 몇 개를 비워 보냄(2026-12-28 시험: 24개 묶음을 네 개씩 여섯 번 한꺼번에 물으면 48개 가운데 5개, 한 묶음씩 셋으로 나눠 물으면 0개).
+       한글 쪽만 비면 엉뚱한 영어로 바뀌므로 다 찰 때까지 다시 묻고, 그래도 비면 두 쪽 다 비워 돌려줌(손글씨로 둠) */
+    const n = langs.length, got = Array(groups.length); let next = 0;
+    const one = async i => { const out = Array(n).fill(null); for(let t=0;t<5;t++){ const need = langs.map((_, q)=>q).filter(q=>!out[q]); if(t) await new Promise(f=>setTimeout(f, 150*t));
+      const j = await (await fetch(HWURL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({options:"enable_pre_space", requests:need.map(q=>reqs[i*n+q])}), signal:ac.signal, credentials:"omit", referrerPolicy:"no-referrer"})).json();
+      if(j[0]!=="SUCCESS") throw new Error(j[0]); need.forEach((q, x)=>{ const a = (j[1][x] || [])[1] || []; if(a.length) out[q] = a; }); if(out.every(Boolean)) return out; } return langs.map(()=>[]); };
+    await Promise.all([0, 1, 2].map(async ()=>{ while(next < groups.length){ const i = next++; got[i] = await one(i); } })); return got;
   } finally { clearTimeout(to); }
 }
 /* 한글 인식과 영어 인식 가운데 고르기: 좋은 것부터 후보 목록. 예전에는 '가'처럼 완성된 글자가 있어야 한글로 쳐서 ㅋ..이 7..로 바뀌었음(2026-12-28)
    ㄱ, ㄲ, ㄴ, ㅣ, ㅡ는 7, 77, L, 1, - 와 모양이 같아 영어 쪽에 글자가 있으면 그쪽으로. 둘 다 한글이 아니면 두 목록에서 순위를 더해 앞선 것 */
+/* ---------- 후보 고르기 (2026-12-28 "글자가 제대로 안바뀔 때가 많아") ----------
+   인식 주소는 획 모양만 보고 답하므로 71과 기, 1)과 11, S와 s, 띄어 쓴 '가 나 다'를 가리지 못함. 획의 높이, 벌어진 정도, 곧은지 휜지를 여기서 재어 후보와 견줌 */
+/* 획 하나의 모양: "." 점, "-" 가로줄, "1" 곧은 세로, ")" "(" 휜 세로, "7", "ㄱ". 아니면 "" */
+function skOne(p, H){
+  const X = p.map(q=>q[0]), Y = p.map(q=>q[1]), l = Math.min(...X), r = Math.max(...X), t = Math.min(...Y), b = Math.max(...Y), w = r-l, h = b-t, a = p[0], z = p[p.length-1]; let len = 0; for(let i=1;i<p.length;i++) len += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]);
+  if(Math.max(w, h) < H*.17) return "."; if(h < w*.36) return "-"; if(p.length < 3) return w < h*.4 ? "1" : "";
+  if(w < h*.45 && a[1] < t+h*.34 && z[1] > b-h*.12 && len < h*1.32+w*.5){ let m = p[0]; for(const q of p) if(q[1] < t+h*.4 && q[0]-q[1]*.8 > m[0]-m[1]*.8) m = q; const u = sk1or7(p); if(u==="7") return "7"; if(u==="1" && m[0]-a[0] > h*.12) return "1"; let d = 0, y = 0; for(const q of p){ const f = (q[1]-a[1])/(z[1]-a[1]), x = q[0]-a[0]-(z[0]-a[0])*f; if(Math.abs(x) > Math.abs(d)){ d = x; y = f; } }
+    if(Math.abs(d) < h*.085 || y < .24) return Math.abs(z[0]-a[0]) < h*.36 ? "1" : ""; return Math.abs(d) < h*.32 && y > .28 && y < .75 && !(d > 0 && m[0]-a[0] > h*.12 && m[1]-a[1] < (m[0]-a[0])*.6) && Math.abs(z[0]-a[0]) < h*.2 ? (d > 0 ? ")" : "(") : ""; }
+  if(is2(p)) return "2"; let c = p[0]; for(const q of p) if(q[0]-q[1]*.8 > c[0]-c[1]*.8) c = q; const i = p.indexOf(c);
+  if(a[0] < l+w*.25 && a[1] < t+h*.4 && c[0] > l+w*.72 && c[1] < t+h*.36 && z[1] > b-h*.08 && z[0] < c[0]+w*.12 && Y.slice(0, i+1).every(y=>y < t+h*.42) && len < (w+h)*1.25 && p.slice(i).every((q, j, A)=>!j || q[0] < Math.min(...A.slice(0, j).map(u=>u[0]))+w*.16)){ const f = (z[0]-l)/w; return f < .56 && h > w*1.3 ? "7" : f < .7 && h > w*1.6 ? sk1or7(p) : "ㄱ"; }
+  return "";
+}
+/* 세로획이 옆으로 휜 정도: 오른쪽으로 불룩하면 +, 왼쪽이면 - */
+function skBow(p){ const a = p[0], z = p[p.length-1], h = z[1]-a[1]; if(h < 4 || p.length < 3) return 0; let d = 0; for(const q of p){ const f = (q[1]-a[1])/h, x = q[0]-a[0]-(z[0]-a[0])*f; if(f > .25 && f < .78 && Math.abs(x) > Math.abs(d)) d = x; } return d/h; }
+/* 한 획으로 내려온 것이 1인지 7인지 둘 중 하나로: 위에서 옆으로 간 거리와 기울기 */
+function sk1or7(p){ const Y = p.map(q=>q[1]), t = Math.min(...Y), h = Math.max(...Y)-t, a = p[0], z = p[p.length-1]; let m = a; for(const q of p) if(q[1] < t+h*.45 && q[0]-q[1]*.8 > m[0]-m[1]*.8) m = q; const dx = m[0]-a[0];
+  if(a[1] > t+h*.4 || z[1] < t+h*.85 || z[0] > m[0]+h*.1) return ""; let len = 0; for(let i=1;i<p.length;i++) len += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]); if(len > (h+Math.max(0, dx))*1.3) return ""; return dx > h*.33 || (dx > h*.235 && a[1]-m[1] < dx*.35) ? "7" : m[0]-z[0] > h*.36 ? "" : "1"; }      /* 많이 누운 것은 ㅅ의 왼쪽 획 */
+/* 가로로 떨어진 덩어리: 겹치는 획끼리 묶음. k는 한 획짜리 덩어리의 모양 */
+function skCut(ss){
+  const B = ss.map(s=>({s, ...boxOf(s)}));
+  const t = Math.min(...B.map(b=>b.t)), H = Math.max(8, Math.max(...B.map(b=>b.b))-t), out = []; B.sort((a, b)=>a.l-b.l);
+  for(const b of B){ const c = out[out.length-1], w = b.r-b.l, mid = (b.t+b.b)/2; if(c && ((w < H*.12 && b.b-b.t < H*.14 && b.b < c.t+H*.05 && b.l-c.r < H*.12) || (c.n.length < 4 && c.b-c.t > H*.45 && w < H*.4 && b.b-b.t < H*.16 && b.b-b.t < Math.max(w*.5, H*.06) && Math.abs(b.l-c.r) < H*.06 && mid > c.t+(c.b-c.t)*.15 && mid < c.b-(c.b-c.t)*.15) || c.r-b.l > Math.min(c.r-c.l, b.r-b.l)*.16 + (c.n.length>1 || w > H*.12 ? 0 : H*.03))){ c.r = Math.max(c.r, b.r); c.t = Math.min(c.t, b.t); c.b = Math.max(c.b, b.b); c.n.push(b.s); } else out.push({l:b.l, r:b.r, t:b.t, b:b.b, n:[b.s]}); }
+  out.forEach((c, i)=>{ c.k = c.n.length===1 ? skOne(c.n[0].pts, H) : ""; c.cv = c.n.length===1 ? skBow(c.n[0].pts) : 0; c.k7 = /[127]/.test(c.k) ? c.k : c.n.length===1 && /^[()]?$/.test(c.k) && c.b-c.t > H*.4 ? sk1or7(c.n[0].pts) : ""; c.g = i ? c.l-out[i-1].r : 0; c.low = c.t > t+H*.5 && c.b-c.t < H*.42 && c.r-c.l < H*.32; }); return {c:out, H, t};
+}
+/* 글자 하나가 차지할 덩어리 수 [적게, 많게]: '가'는 ㄱ과 ㅏ가 떨어져 둘, '각'은 받침이 이어 하나 */
+const skNeed = ch => { const n = ch.charCodeAt(0)-0xAC00; if(n < 0 || n > 11171) return /[ㅃㄸㅉㄲㅆ"]/.test(ch) ? [1, 2] : /[ㅐㅔijkKHN]/.test(ch) ? [1, 2] : [1, 1]; const v = n/28%21|0, f = n%28, d = [1, 4, 8, 10, 13].includes(n/588|0) ? 2 : [9, 12, 14].includes(n/588|0) ? 1 : 0; return v<8 || v===20 ? [1, (f ? 2 : v%4===1 || v%4===3 ? 3 : 2)+d+(v > 3 && v < 8 ? 1 : 0)] : [1, (v===8 || v===12 || v===13 || v===17 || v===18 ? 1 : v===10 || v===15 ? 4 : v===14 ? 3 : 2)+d]; };
+/* 덩어리 모양 k와 어긋나는 글자: 가로줄은 - 뿐, 점은 . , 뿐, 곧은 세로는 1, 꺾인 것은 7 */
+const skNo = (ch, C, j, k) => {
+  if(/[ij]/.test(ch) && k===2) return !C.slice(j, j+2).some((c, q, A)=>/[.-]/.test(c.k) && c.b < A[1-q].t+(A[1-q].b-A[1-q].t)*.1);
+  for(let q=0;q<k;q++){ const s = C[j+q].k;
+    if(s==="-" ? !/[-~=+_ㅡ가-힣ㄱ-ㅎ÷fztHAEFe]/.test(ch) || (k===1 && !/[-~_=ㅡ]/.test(ch)) : k > 1 ? false : s==="." ? !/[.,'·:-]/.test(ch) : (/[0-9]/.test(ch) && /[127]/.test(s) && ch!==s) || (k===1 && ((ch==="1" && C[j].k7==="7") || (ch==="7" && C[j].k7==="1")))) return true; }
+  return k===1 && ((ch==="-" && !/[.-]/.test(C[j].k)) || (/[.,]/.test(ch) && !C[j].low)); };
+/* 글자를 덩어리에 나누어 맞춤: 한 글자 안에 남는 틈이 가장 좁게. 안 맞으면 null, 맞으면 글자마다 첫 덩어리 번호 */
+function skFit(text, C){
+  const T = [...text], n = T.length, m = C.length; if(!n || n > m) return null; let cost = Array(m+1).fill(1e9), from = []; cost[0] = 0;
+  for(let i=0;i<n;i++){ const [a, b] = skNeed(T[i]), nx = Array(m+1).fill(1e9), fr = Array(m+1).fill(-1);
+    for(let j=0;j<m;j++) if(cost[j] < 1e9) for(let k=a;k<=b && j+k<=m;k++){ if(skNo(T[i], C, j, k)) continue; let v = cost[j]; for(let q=1;q<k;q++) v += Math.max(0, C[j+q].g) + .01; if(v < nx[j+k]){ nx[j+k] = v; fr[j+k] = j; } }
+    cost = nx; from.push(fr); }
+  if(cost[m] >= 1e9) return null; const at = []; for(let i=n-1, j=m;i>=0;i--){ j = from[i][j]; at[i] = j; } return at;
+}
+/* 띄어쓰기를 실제로 벌어진 만큼. 글자 사이가 다른 데보다 뚜렷이 넓거나 글자 하나만큼 벌어졌을 때만 띄움. 답이 이미 띄어 준 자리는 조금만 벌어져도 둠 */
+function skSpace(text, S, all){
+  const bare = text.replace(/ /g, ""), T = [...bare]; if(T.length < 2) return bare; const at = skFit(bare, S.c), U = S.H*(/^[acemnorsuvwxzㄱ-ㅣ]+$/.test(bare) ? 1.7 : 1);
+  if(!at){ const n0 = S.c.filter((c, i)=>i && c.g > U*SP[0]).length, n1 = S.c.filter((c, i)=>i && c.g > U*SP[4]).length, off = x => { const n = x.split(" ").length-1; return n < n0 ? n0-n : n > n1 ? n-n1 : 0; };
+    return [text, ...all].filter(x=>x.replace(/ /g, "")===bare).sort((a, b)=>off(a)-off(b))[0]; }
+  const G = T.map((c, i)=>i ? S.c[at[i]].g : 0), srt = G.slice(1).sort((a, b)=>a-b), low = srt.length > 1 ? Math.max(0, srt[(srt.length-1)>>1]) : 0, hint = new Set(); let k = 0; for(const c of text){ if(c===" ") hint.add(k); else k++; }
+  if(T.length > 2 && /^[0-9A-Za-z가-힣]+$/.test(bare) && !/[a-z]{2}/.test(bare) && srt[0] > U*.42 && low > U*.6) return T.join(" ");                      /* 가 나 다, S V O */
+  const near = (a, b) => /[a-z]/.test(a) && /[a-z]/.test(b) ? 1.5 : /[0-9]/.test(a) && /[0-9]/.test(b) ? 1.4 : T.length===2 ? 1.35 : 1;
+  const sp = T.map((c, i)=>{ const g = G[i], a = T[i-1] || "", dot = /[.,]/.test(a) && !/[0-9]/.test(c) ? .7 : 1; return i > 0 && !/[.,)!?%]/.test(c) && a!=="(" && (g > U*SP[0]*dot*near(a, c) || (srt.length > 1 && g > U*SP[1]*dot*(hint.size ? 1 : near(a, c)) && g > low*SP[2]+U*SP[3]) || (hint.has(i) && g > U*SP[4]*dot && g > low*1.25)); }), n = sp.filter(Boolean).length;
+  if(hint.size && (n===hint.size || (!n && Math.max(...S.c.map(c=>c.g)) > U*.42))) return text;                      /* 띄운 수가 같으면 자리는 답을 따름 */
+  return T.map((c, i)=>(sp[i] ? " " : "") + c).join("").replace(/ ([+=×÷])(?=[^ ])|(\S)([+=×÷]) /g, (m, a, b, c)=>a ? " " + a + " " : b + " " + c + " ");
+}
 /* 숫자 21은 리, 지와 모양이 같아 한글 인식이 리나 지를 맨 앞에 냄(2026-12-28 "21이 자꾸 리나 지로 바뀌어"). 진짜 리, 지를 쓰면 숫자가 섞인 후보가 하나도 오지 않으므로,
    그 자리에 숫자가 섞인 후보(2, 21, 리1)가 있을 때만 21로 봄. 지번은 21번, 리장은 21장. 그런 후보가 없어도 첫 획이 2의 모양이면 21 */
 function hw21(ko, en, ss){
@@ -3882,30 +3932,105 @@ function is2(p){
   const X = p.map(q=>q[0]), Y = p.map(q=>q[1]), l = Math.min(...X), t = Math.min(...Y), w = Math.max(...X)-l, h = Math.max(...Y)-t, n = p.length; if(n < 6 || w < h*.25 || w > h*1.4 || Y[0] > t+h*.5) return false;
   let i = 0; for(let a=1;a<n && Y[a] < t+h*.6;a++) if(X[a] > X[i]) i = a; let j = i; while(j < n && X[j] > l+w*.25) j++; return i > 0 && j < n && Y[j] > t+h*.72 && Y.slice(j).every(y=>y > t+h*.62) && X[n-1] > l+w*.6;
 }
-function hwPick(ko, en, ss){
-  ko = ko.map(x=>x.trim()).filter(Boolean); en = en.map(x=>x.trim()).filter(Boolean); const k = ko[0] || "", e = en[0] || "", uq = a => [...new Set(a)], num = hw21(ko, en, ss); if(num!==k) return uq([num, ...ko, ...en]);
-  const math = /[+=×÷]/.test(e) && /^[0-9+=×÷.,()\/ -]+$/.test(e) && /[0-9]/.test(k) && (/[+=×÷]/.test(k) || !/[가-힣]/.test(k));      /* 7+7=14를 가+714로 읽는 것. 21명을 210=10으로 읽는 것은 아님 */
-  if((/[가-힣]/.test(k) && !math) || /[ㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏ-ㅠㅢ]/.test(k) || (/[ㄱ-ㅣ]/.test(k) && !/[0-9A-Za-z]/.test(e))) return uq(k.length===1 && /^[0-9]{1,3}$/.test(e) ? [k, e, ...ko] : ko);
-  if(k==="[" && ko[1]==="ㄷ") return uq(["ㄷ", ...ko]);
-  if(math || /[ㄱ-ㅣ]/.test(k)) return uq(en.concat(ko)); const at = (a, x) => { const i = a.indexOf(x); return i<0 ? 7 : i; };
-  return uq(en.concat(ko)).filter(x=>!/[ㄱ-ㅣ가-힣]/.test(x)).map((x, i)=>({x, i, v:at(ko, x) + at(en, x)})).sort((a, b)=>a.v-b.v || a.i-b.i).map(o=>o.x);
+/* 앞쪽이 1, 2, 7로만 이어진 숫자인지(71, 11, 21, 117): 한 획씩 떨어져 있음. '기'는 ㅣ가 ㄱ보다 훨씬 길어 아래로 내려오므로 7 다음 1이 많이 길면 숫자로 보지 않음 */
+function sk17(S){
+  let out = "", i = 0; const C = S.c, hh = []; for(;i<C.length && C[i].k7 && !/[()]/.test(C[i].k);i++){ hh.push(C[i].b-C[i].t); out += C[i].k7; if(i && C[i-1].k7!=="1" && C[i].k7==="1" && hh[i] > hh[i-1]*1.3 && C[i].b > C[i-1].b+hh[i]*.08) return null; } if(!i) return null;
+  const a = Math.min(...hh), b = Math.max(...hh), B = C.slice(0, i).map(c=>c.b); if(a < b*.52 || Math.max(...B)-Math.min(...B) > b*.45) return null; return {n:out, i, h:b};
 }
+/* 한 획으로 닫은 모양이 둘레 상자를 채우는 정도. 기울여 쓴 것은 바로 세워서 잼. ㅇ은 가장 커도 0.82, ㅁ은 보통 0.85(2026-12-28 필체 10가지로 1,280개를 잼). 닫히지 않았으면 0 */
+function skLoop(p){
+  const n = p.length, L = (q, a) => { let l = 1e9, r = -1e9; for(const v of q){ const x = v[a]; if(x < l) l = x; if(x > r) r = x; } return r-l; }, w = L(p, 0), h = L(p, 1); if(Math.min(w, h) < 5 || n < 6 || Math.hypot(p[0][0]-p[n-1][0], p[0][1]-p[n-1][1]) > Math.max(w, h)*.4) return 0;
+  let a = 0, b = 0; for(let i=0;i<n;i++){ const j = (i+1)%n; a += p[i][0]*p[j][1]-p[j][0]*p[i][1]; } a = Math.abs(a)/2;
+  for(let k=-5;k<=5;k++){ const s = k*.08, q = p.map(v=>[v[0]+v[1]*s, v[1]+v[0]*s]); b = Math.max(b, a/(L(q, 0)*h), a/(L(q, 1)*w)); } return b;
+}
+/* 두세 획으로 나눠 쓴 ㅁ: 네 변과 네 귀퉁이가 다 있고 가운데는 비었음(ㅂ은 윗변이, ㄷ은 오른쪽 변이 없고 ㄹ은 가운데로 획이 지나감) */
+function skBox(ss){
+  const P = []; for(const s of ss){ const p = s.pts; for(let i=0;i<p.length;i++){ P.push(p[i]); if(i){ const d = Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]), n = Math.min(20, d/2|0); for(let j=1;j<n;j++) P.push([p[i-1][0]+(p[i][0]-p[i-1][0])*j/n, p[i-1][1]+(p[i][1]-p[i-1][1])*j/n]); } } }
+  const X = P.map(q=>q[0]), Y = P.map(q=>q[1]), l = Math.min(...X), t = Math.min(...Y), w = Math.max(...X)-l, h = Math.max(...Y)-t; if(Math.min(w, h) < 6 || w > h*2.2 || h > w*2.2) return false;
+  const Q = P.map(q=>[(q[0]-l)/w, (q[1]-t)/h]), mid = v => v > .35 && v < .65; if(Q.some(q=>q[0] > .3 && q[0] < .7 && q[1] > .3 && q[1] < .7)) return false;
+  if(![q=>mid(q[0]) && q[1] < .2, q=>mid(q[0]) && q[1] > .8, q=>mid(q[1]) && q[0] < .2, q=>mid(q[1]) && q[0] > .8].every(f=>Q.some(f))) return false;
+  return [[0, 0], [1, 0], [0, 1], [1, 1]].reduce((a, c)=>a + Math.min(...Q.map(q=>Math.max(Math.abs(q[0]-c[0]), Math.abs(q[1]-c[1])))), 0)/4 < .105;
+}
+/* 네모로 쓴 ㅁ을 ㅇ으로 읽은 것 바로잡기(명사를 영사로, 봄을 봉으로). 닫힌 획 수가 글자의 ㅁ, ㅇ, ㅎ 수와 같을 때만 차례로 맞춰 봄 */
+function skMieum(t, ss, all){
+  const L = []; for(let i=0;i<ss.length;i++){ const f = skLoop(ss[i].pts); if(f){ L.push(f); continue; } for(const n of [2, 3]) if(i+n <= ss.length && ss.slice(i, i+n).every(s=>!skLoop(s.pts)) && skBox(ss.slice(i, i+n))){ L.push(1); i += n-1; break; } } if(!L.some(f=>f > .8)) return t; const fix = k => { const u = [...t].map(c=>{ const n = c.charCodeAt(0)-0xAC00; return n >= 0 && n < 11172 ? [n/588|0, (n%588)/28|0, n%28] : c; });
+  const at = []; u.forEach(a=>{ if(Array.isArray(a)){ if([6, 11, 18].includes(a[0])) at.push([a, 0]); if([16, 21, 27].includes(a[2])) at.push([a, 2]); } }); if(at.length!==L.length) return t;
+  at.forEach(([a, i], x)=>{ if(L[x] > k){ if(i===0 && a[0]===11) a[0] = 6; if(i===2 && a[2]===21) a[2] = 16; } });
+  return u.map(a=>Array.isArray(a) ? String.fromCharCode(0xAC00 + a[0]*588 + a[1]*28 + a[2]) : a).join(""); }, a = fix(.815); return all.includes(a) ? a : fix(.84);      /* 후보에 있는 말이면 덜 네모나도 바꿈 */
+}
+function hwPick(ko, en, ss){
+  ko = ko.map((x, i, all)=>(ss && ss.length < 90 && i < 3 ? skMieum(x.trim(), ss, all) : x.trim()).replace(/^기(?= ?[쪽번](?:$|[^가-힣]))/, "71")).filter(Boolean); en = en.map(x=>x.trim()).filter(Boolean);      /* '기쪽', '기번'이라는 말은 없음 */
+  const uq = a => [...new Set(a)], S = ss && ss.length && ss.length < 90 ? skCut(ss) : null;
+  if(!S) return hwPick0(ko, en, ss, uq);
+  if(ss.length > 1 && S.c.length===1 && S.H > 9 && S.c[0].r-S.c[0].l > 9){ const no = x => !/^[.,'`_-]+$/.test(x), k = ko.filter(no), e = en.filter(no); if(k.length + e.length && !(no(ko[0] || "a") && no(en[0] || "a"))){ ko = k.length ? k : ["."]; en = e; } }      /* 큰 획을 점으로 읽는 것 */
+  const C = S.c, all = uq([...ko, ...en]), done = (first, rest = all) => { const f = skCase(skSpace(first, S, all), S, all); return uq([f, first, ...rest]); };
+  if(/^[sS] ?[vV]( ?[oOcC0]){0,2}$/.test(ko[0] || "") || /^[sS] ?[vV]( ?[oOcC0]){0,2}$/.test(en[0] || "")){ const x = /^[sS] ?[vV]/.test(ko[0] || "") ? ko[0] : en[0]; return done(x.toUpperCase().replace(/0/g, "O")); }      /* SVOC */
+  const plus = [ko[0], en[0]].find(x=>/^[SVOCsvoc0](?: ?[t+] ?[SVOCsvoc0])+$/.test(x || "")); if(plus && C.length >= plus.replace(/ /g, "").length && !/^oto$/i.test(plus)) return done(plus.toUpperCase().replace(/T/g, "+").replace(/0/g, "O"));      /* S+V를 StV로 읽는 것 */
+  const N = sk17(S), last = C[C.length-1], par = C.length > 2 && C.length < 6 && [ko[0], en[0], ko[1], en[1]].find(x=>/^\([^()]{1,3}\)$/.test(x || ""));
+  if(ko[0]===en[0] && ko[0].length > 1 && skFit(ko[0].replace(/ /g, ""), C)) return done(ko[0]);                      /* 두 쪽 답이 같으면 믿음 */
+  if(ko[0]===en[0] && par===ko[0]) return done(par);
+  if(par && (last.k!=="1" || (last.cv > .04 && last.k7!=="7")) && (C[0].k==="(" || C[0].cv < 0 || ko[0]===par || en[0]===par)) return done(C.length===3 && C[1].k==="1" ? "(1)" : par);
+  const paren = (last.k===")" && last.k7!=="7") || (last.k==="1" && last.cv > .045 && last.k7!=="7" && all.some(x=>/^[^()]\)$/.test(x)));
+  if(C.length===2 && paren && last.b-last.t > (C[0].b-C[0].t)*1.08){ const a = N ? N.n[0] : (all.find(x=>/^[^()]\)$/.test(x)) || all.find(x=>/^[0-9]$/.test(x)) || "")[0]; if(a) return done(a + ")"); }
+  if(N && N.i===C.length && N.i > 1) return done(N.n);                                                            /* 11, 71, 117 */
+  if(N && N.i===C.length-1 && last.k===")" && last.b-last.t > N.h*.8) return done(N.n + ")");                     /* 1) 17) */
+  if(N && N.i===C.length-1 && /[.-]/.test(last.k) && last.t > S.t+S.H*.7 && last.r-last.l < S.H*.25) return done(N.n + ".");
+  if(N && !(C[N.i] && C[N.i].low)){ const a = ko.slice(0, 4).find(x=>/^[0-9]+ ?[가-힣]/.test(x) && x.match(/^[0-9]+/)[0]===N.n && skFit(x.replace(/ /g, ""), C)); if(a) return done(a); }
+  if(N && N.i > 1 && C[N.i] && N.n.endsWith("1") && (ko[0].match(/^[0-9]+(?= ?[가-힣])/) || [])[0]===N.n.slice(0, -1) && C[N.i].g < C[N.i-1].g*.8) return done(ko[0]);      /* 17번의 ㅂ 앞 획을 1로 세지 않음 */
+  if(N && N.i > 1 && N.h > S.H*.55){ const a = ko.map(x=>x.replace(/^(?:[가-힣]?[0-9A-Za-zㄱ-ㅣ?!|\/ ]{0,3}|[리러지기거끼가개내니])(?=[가-힣])/, "")).find((x, i)=>x && x!==ko[i] && /^[가-힣]/.test(x) && skFit(N.n + x.replace(/ /g, ""), C)); if(a) return done(N.n + a); }      /* 71쪽, 11월, 21번 */
+  if(N && N.i===1 && C.length > 3 && C[1].k==="." && C[1].low){ const a = all.map(x=>/^[0-9]+[.,] ?[0-9]/.test(x) ? "" : x.replace(/^[^가-힣A-Za-z]+/, "")).find((x, i)=>x && x!==all[i] && C[2].g > S.H*.1 && skFit(N.n + "." + x.replace(/ /g, ""), C)); if(a) return done(N.n + "." + a); }      /* 1. 주어를 !주어로 읽는 것 */
+  if((last.k===")" || (last.cv > .045 && last.k7!=="7" && C.length===3 && C[0].cv < -.045)) && C.length > 1 && last.b-last.t > S.H*.7){                                                       /* 2) (a) */
+    const p = C.length > 2 && (C[0].k==="(" || C[0].cv < -.045 || (C[0].k==="1" && all.some(x=>/^\([^()]+\)$/.test(x)))), pick = (!p && C[0].k==="2" && C.length===2 && "2)") || all.find(x=>p ? /^\([^()]+\)$/.test(x) : /^[^()]+\)$/.test(x) && x.length <= C.length*1.6); if(pick) return done(pick);
+    const m = all.map(x=>x.replace(/^[(lICㅣ1]/, p ? "" : "$&").replace(/[)l1ㅣI/]$/, "")).find(x=>x && x.length <= 2 && !/[()]/.test(x)); if(m && C.length < 5) return done((p ? "(" : "") + m + ")");
+  }
+  if(last.k==="." && last.t > S.t+S.H*.72 && C.length===2){ const c = (C[0].n.length < 3 && ko.slice(0, 3).some(x=>x[0]==="ㄷ") ? "ㄷ" : skJa(C[0])) || (all.find(x=>/^[^ .]\.$/.test(x)) || all.find(x=>/^[0-9A-Za-zㄱ-ㅎ가-힣]$/.test(x)) || "")[0]; if(c) return done(c + "."); }      /* ㄱ. 3. */
+  if(C.length > 1 && C.every(c=>c.low || skJa(c))) { const t = C.map((c, i)=>c.low ? (i===C.length-1 ? "." : ",") : skJa(c)).join(""); if(/[ㄴㄷ]/.test(t) || /ㄱㄱ/.test(t)) return done(t); }                                              /* ㄱ, ㄴ */
+  if(/^[ㄲㄸㅃㅆㅉ]$/.test(ko[0] || "") && C.length===2 && C[1].g > S.H*.12) return done("ㄱㄷㅂㅅㅈ"["ㄲㄸㅃㅆㅉ".indexOf(ko[0])].repeat(2));                                        /* ㄷㄷ */
+  if(/[0-9A-Za-z]/.test(ko[0] || "") && /[가-힣]/.test(ko[0]) && !skFit(ko[0].replace(/ /g, ""), C)){ const a = ko.slice(1, 5).find(x=>/[0-9A-Za-z]/.test(x) && /[가-힣]/.test(x) && skFit(x.replace(/ /g, ""), C)); if(a) return done(a); }
+  const o = hwPick0(ko, en, ss, uq, S, done);
+  if(o.length && !o[0].includes("-") && ss.some(s=>{ const b = boxOf(s); return b.b-b.t < (b.r-b.l)*.36 && b.r-b.l < S.H*.7; })){ const q = o[0].replace(/ /g, "").toLowerCase(), a = [...ko.slice(0, 3), ...en.slice(0, 3)].find(x=>/[A-Za-z]-[A-Za-z]/.test(x) && x.replace(/[- ]/g, "").toLowerCase()===q); if(a) return uq([a, ...o]); }      /* V-ing */
+  return o;
+}
+/* 혼자 떨어진 낱자 ㄱ, ㄴ, ㄷ(보기 기호) */
+function skJa(c){
+  if(c.k==="ㄱ") return "ㄱ"; if(c.k || c.n.length > 2) return ""; const w = c.r-c.l, h = c.b-c.t, p = c.n[c.n.length-1].pts, a = p[0], z = p[p.length-1], q = c.n[0].pts; if(w < h*.5) return "";
+  const low = z[1] > c.b-h*.22 && z[0] > c.r-w*.15; if(!low || p.some(u=>u[0] > c.l+w*.35 && u[1] > c.t+h*.3 && u[1] < c.b-h*.3)) return "";
+  if(c.n.length===1) return a[0] < c.l+w*.3 && a[1] < c.t+h*.2 && !p.some(u=>u[0] > c.l+w*.35 && u[1] < c.t+h*.3) ? "ㄴ" : a[0] > c.l+w*.6 && a[1] < c.t+h*.25 && p.some(u=>u[0] < c.l+w*.25 && u[1] < c.t+h*.3) ? "ㄷ" : "";
+  return skOne(q, h)==="-" && Math.max(...q.map(u=>u[1])) < c.t+h*.3 && a[0] < c.l+w*.35 ? "ㄷ" : "";
+}
+/* 혼자 선 S V O C는 문장 성분 표시로 많이 쓰므로 대문자로. p.21은 소문자로 */
+function skCase(t, S){
+  if(/^P\.? ?[0-9]/.test(t)) t = "p" + t.slice(1); const w = t.split(" ");
+  if(w.length > 1 && w.every(x=>/^[A-Za-z0]$/.test(x)) && w.some(x=>/[SVCsvcA-Z]/.test(x))) return w.map(x=>/[cosuvwxzkpCOSUVWXZKP0]/.test(x) ? x.toUpperCase().replace("0", "O") : x).join(" ");
+  if(/^[oO0]$/.test(t)){ const c = S.c[0]; return S.c.length===1 && c.r-c.l < (c.b-c.t)*.72 ? "0" : "O"; }
+  return /^[svcx]$/.test(t) ? t.toUpperCase() : t;
+}
+function hwPick0(ko, en, ss, uq, S, done){
+  const k = ko[0] || "", e = en[0] || "", num = hw21(ko, en, ss), fin = a => done && a.length ? done(a[0], a) : a; if(num!==k) return fin(uq([num, ...ko, ...en]));
+  const math = /[+=×÷]/.test(e) && /^[0-9+=×÷.,()\/ -]+$/.test(e) && /[0-9]/.test(k) && (/[+=×÷]/.test(k) || !/[가-힣]/.test(k));      /* 7+7=14를 가+714로 읽는 것. 21명을 210=10으로 읽는 것은 아님 */
+  if((/[가-힣]/.test(k) && !math) || /[ㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏ-ㅠㅢ]/.test(k) || (/[ㄱ-ㅣ]/.test(k) && !/[0-9A-Za-z]/.test(e))) return fin(uq(k.length===1 && /^[0-9]{1,3}$/.test(e) ? [k, e, ...ko] : ko));
+  if(k==="[" && ko[1]==="ㄷ") return uq(["ㄷ", ...ko]);
+  if(/[ㄱ-ㅣ]/.test(k)) return fin(uq(en.concat(ko))); const at = (a, x) => { const i = a.indexOf(x); return i<0 ? MISS : i; }, n = S ? S.c.length : 0;
+  /* 덩어리 수와 글자 수가 어긋난 만큼 뒤로: 37을 3으로, V-ing를 ving로 읽는 것 */
+  const off = x => { if(!n) return 0; const b = x.replace(/ /g, ""); if(!skFit(b, S.c)){ const lo = [...b].reduce((v, c)=>v+skNeed(c)[0], 0), hi = [...b].reduce((v, c)=>v+skNeed(c)[1], 0); return n > hi ? (n-hi)*OFF1 : n < lo ? (lo-n)*OFF2 : OFF3; } return 0; };
+  const L = uq(en.concat(ko)).filter(x=>math ? /[+=×÷]/.test(x) && !/[가-힣ㄱ-ㅣ]/.test(x) : !/[ㄱ-ㅣ]/.test(x) && (!/[가-힣]/.test(x) || (n && ko.indexOf(x) < 3 && skFit(x.replace(/ /g, ""), S.c) && !skFit(k.replace(/ /g, ""), S.c))));
+  return fin(L.map((x, i)=>({x, i, v:at(ko, x)*KW + at(en, x) + off(x) + (/[가-힣]/.test(x) ? HG : 0)})).sort((a, b)=>a.v-b.v || a.i-b.i).map(o=>o.x));
+}
+const SP = [.62, .5, 1.65, .05, .3], MISS = 5, OFF1 = 4, OFF2 = 1.5, OFF3 = 3, KW = 1.1, HG = -4;
 function handRows(ss){                              /* 위아래로 떨어진 줄 나누기 */
-  const it = ss.map(s=>{ const b = boxOf(s), m = (b.b-b.t)*.12; return {s, t:b.t+m, b:b.b-m}; }).sort((a, b)=>a.t-b.t), rows = [];
-  for(const x of it){ const R = rows[rows.length-1]; if(R && x.t <= R.b){ R.b = Math.max(R.b, x.b); R.it.push(x.s); } else rows.push({t:x.t, b:x.b, it:[x.s]}); }
-  const H = Math.max(...rows.map(r=>r.b-r.t));
-  for(let i=0;i<rows.length && rows.length>1;){     /* 점·받침처럼 낮은 줄은 가까운 줄에 붙임 */
-    const r = rows[i]; if(r.b-r.t >= H*.45){ i++; continue; }
-    const up = i ? r.t-rows[i-1].b : 1e9, dn = i<rows.length-1 ? rows[i+1].t-r.b : 1e9, j = up <= dn ? i-1 : i+1;
-    if(Math.min(up, dn) > H*.6){ i++; continue; }   /* 멀리 떨어진 작은 줄은 따로 */
-    rows[j].t = Math.min(rows[j].t, r.t); rows[j].b = Math.max(rows[j].b, r.b); rows[j].it.push(...r.it); rows.splice(i, 1); i = 0;
-  }
-  /* 받침이나 ㅗ, ㅜ처럼 아래로 붙는 획만으로 된 줄은 윗줄과 합침: 거의 닿아 있거나, 위아래를 번갈아 쓴 것(진짜 두 줄은 윗줄을 다 쓰고 아랫줄을 씀) */
-  const no = new Map(ss.map((s, i)=>[s, i])), ext = r => { const b = r.it.map(boxOf), n = r.it.map(s=>no.get(s)); return {t:Math.min(...b.map(x=>x.t)), b:Math.max(...b.map(x=>x.b)), n0:Math.min(...n), n1:Math.max(...n)}; };
-  for(let i=1;i<rows.length;){
-    const A = ext(rows[i-1]), C = ext(rows[i]), h = Math.max(A.b-A.t, C.b-C.t), gap = C.t-A.b, mix = A.n1 > C.n0 && C.n1 > A.n0;
-    if(gap < h*(mix ? .5 : .16)){ rows[i-1].t = Math.min(rows[i-1].t, rows[i].t); rows[i-1].b = Math.max(rows[i-1].b, rows[i].b); rows[i-1].it.push(...rows[i].it); rows.splice(i, 1); } else i++;
-  }
+  const box = L => { const b = L.map(boxOf); return {l:Math.min(...b.map(x=>x.l)), r:Math.max(...b.map(x=>x.r)), t:Math.min(...b.map(x=>x.t)), b:Math.max(...b.map(x=>x.b))}; };
+  const rows = []; for(const x of ss.map(s=>{ const b = boxOf(s), m = (b.b-b.t)*.12; return {s, t:b.t+m, b:b.b-m}; }).sort((a, b)=>a.t-b.t)){ const R = rows[rows.length-1]; if(R && x.t <= R.b){ R.b = Math.max(R.b, x.b); R.it.push(x.s); } else rows.push({t:x.t, b:x.b, it:[x.s]}); }
+  /* 가로로 겹치는 획끼리 묶은 덩어리의 폭 */
+  const cols = L => { const o = []; for(const b of L.map(boxOf).sort((a, b)=>a.l-b.l)){ const c = o[o.length-1]; if(c && b.l < c.r-Math.min(c.r-c.l, b.r-b.l)*.1){ c.r = Math.max(c.r, b.r); c.t = Math.min(c.t, b.t); c.b = Math.max(c.b, b.b); } else o.push({l:b.l, r:b.r, t:b.t, b:b.b}); } return o; };
+  /* 위아래 두 줄이 사실 한 줄인지. 받침, ㅡ, ㅜ가 떨어져 있으면 '는'이 석 줄, '쪽'이 두 줄로 나뉘어 엉뚱하게 읽혔음(2026-12-28). 합친 것이 글자 하나의 비율(높이가 폭의 1.8배 안)이면 한 글자로 봄 */
+  const one = (P, Q) => {
+    const A = box(P.it), C = box(Q.it), ah = A.b-A.t, ch = C.b-C.t, gap = C.t-A.b, H = Math.max(ah, ch), h = Math.min(ah, ch), over = Math.min(A.r, C.r)-Math.max(A.l, C.l);
+    if(gap < H*.04 && h < H*.7) return true; if(h < H*.36 && gap < H*.62 && over > -H*.8) return true;      /* 점, 짧은 가로획 */
+    const ca = cols(P.it), cc = cols(Q.it), cu = cols([...P.it, ...Q.it]), hit = (u, L) => L.filter(c=>c.l < u.r && c.r > u.l), both = cu.filter(u=>hit(u, ca).length && hit(u, cc).length); if(!both.length) return false;
+    if(ch < ah*.62 && gap < ah*.4 && C.l > A.l-ah*.3 && C.r < A.r+ah*.3 && C.b-A.t < Math.max(C.r-C.l, Math.min(A.r-A.l, ah*1.3))*2) return true;                                   /* 받침 */
+    return gap < Math.max(H*.8, 6) && both.every(u=>{ const w = Math.min(u.r-u.l, 1.25*Math.max(...hit(u, ca).map(c=>c.r-c.l), ...hit(u, cc).map(c=>c.r-c.l))); return u.b-u.t < w*1.8; });
+  };
+  for(;;){ let k = -1, g = 1e9; for(let i=1;i<rows.length;i++){ const d = rows[i].t-rows[i-1].b; if(d < g && one(rows[i-1], rows[i])){ g = d; k = i; } } if(k < 0) break; const A = rows[k-1], C = rows[k]; A.b = Math.max(A.b, C.b); A.it.push(...C.it); rows.splice(k, 1); }
   const at = new Map(ss.map((s, i)=>[s, i])); rows.forEach(r=>r.it.sort((a, b)=>at.get(a)-at.get(b)));   /* 쓴 순서 */
   return rows;
 }
@@ -3956,13 +4081,25 @@ const atName = () => { const b = $("atMenu").querySelector("button"); b.textCont
 function atMenu(b){ const m = $("atMenu"), r = b.getBoundingClientRect(); atName(); m.classList.add("open"); menuX(m, r.left - 60*BK); m.style.bottom = (innerHeight - r.top + 8*BK) + "px"; }
 $("atMenu").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; if($("fontMenu").classList.contains("open")) fontOff(); else fontOpen(b); });
 /* 글씨가 아닌 표시: 옆 글씨에 견줘 긴 가로선과 세로선, 다른 획이나 인쇄된 글자를 두른 동그라미 */
-function atMark(st, all, txt){
+/* 한 획 체크(왼쪽 위에서 조금 내려갔다가 오른쪽 위로 길게 올라감) */
+function atTick(p){
+  let k = 0; const n = p.length; for(let i=1;i<n;i++) if(p[i][1] > p[k][1]) k = i; if(n < 4 || !k || k===n-1) return false; const a = p[0], b = p[k], c = p[n-1], h = b[1]-c[1], len = (i, j) => { let d = 0; for(;i<j;i++) d += Math.hypot(p[i+1][0]-p[i][0], p[i+1][1]-p[i][1]); return d; };
+  return h > 12 && b[0] > a[0]-2 && c[0]-b[0] > h*.15 && b[1]-a[1] < h*.85 && b[1]-a[1] > h*.1 && len(0, k) < Math.hypot(b[0]-a[0], b[1]-a[1])*1.2 && len(k, n-1) < Math.hypot(c[0]-b[0], c[1]-b[1])*1.2;
+}
+/* 긴 줄 끝에 단 화살표 머리 */
+const atHead = g => g.ss.length < 3 && (INK[g.k] || []).some(s=>{ if((s.t!=="pen" && s.t!=="pc") || g.ss.includes(s)) return false; const p = s.pts, n = p.length, a = p[0], b = p[n-1], L = Math.hypot(b[0]-a[0], b[1]-a[1]); if(n < 2 || L < 45 || L < Math.max(g.r-g.l, g.b-g.t)*1.6) return false;
+  let d = 0; for(let i=1;i<n;i++) d += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]); return d < L*1.25 && [a, b].some(q=>q[0] > g.l-7 && q[0] < g.r+7 && q[1] > g.t-7 && q[1] < g.b+7); });
+function atMark(st, all, txt, tx = []){
   const b = boxOf(st), w = b.r-b.l, h = b.b-b.t, o = all.filter(x=>x!==st && x.k===st.k).map(boxOf), H = Math.max(0, ...o.filter(x=>x.r > b.l-150 && x.l < b.r+150 && x.t < b.b+150 && x.b > b.t-150).map(x=>x.b-x.t)) || 45;
   if(w > 60 && h < w*.2 && w > H*1.7) return true;
   if(h > 90 && w < h*.12 && h > H*2) return true;
-  if(w > 24 && h < w*.3 && txt.some(x=>Math.min(x.r, b.r)-Math.max(x.l, b.l) > w*.6 && b.b > x.t+(x.b-x.t)*.3 && b.t < x.b+8)) return true;   /* 인쇄된 글자에 그은 줄 */
+  const part = w < H*1.5 && o.some(x=>Math.min(x.r, b.r)-Math.max(x.l, b.l) > Math.min(w, x.r-x.l)*.3 && x.b-x.t > w*.25 && x.t < b.b+H*.3 && x.b > b.t-H*.3)
+    || w < 110 && o.length < 9 && o.some(x=>x.t > b.t-4 && x.t < b.b+w*.5 && x.b-x.t > w*.2 && x.l > b.l-w*.15 && x.r < b.r+w*.15);      /* 쓰고 있는 글자의 한 획(ㅡ, ㅗ). 바로 밑에 받침을 이어 썼으면 밑줄이 아님 */
+  if(w > 24 && h < w*.3 && !part && txt.some(x=>Math.min(x.r, b.r)-Math.max(x.l, b.l) > w*.6 && b.b > x.t+(x.b-x.t)*.3 && b.t < x.b+8)) return true;   /* 인쇄된 글자에 그은 줄 */
+  if(w > 24 && h < w*.3 && !part && tx.some(x=>w > x.fs*1.25 && Math.min(x.r, b.r)-Math.max(x.l, b.l) > w*.6 && b.b > x.t+x.fs*.3 && b.t < x.b+8)) return true;                 /* 바뀐 글자에 그은 줄 */
   const p = st.pts, n = p.length; if(n < 8 || Math.hypot(p[0][0]-p[n-1][0], p[0][1]-p[n-1][1]) > Math.max(w, h)*.45) return false;
   const has = x => (x.l+x.r)/2 > b.l && (x.l+x.r)/2 < b.r && (x.t+x.b)/2 > b.t && (x.t+x.b)/2 < b.b;
+  if(h > 0 && tx.some(x=>h > x.fs*.8 && has(x) && w > Math.min(x.r-x.l, x.fs)*.9)) return true;                 /* 바뀐 글자를 두른 동그라미 */
   return o.filter(has).length > 1 || (w > 26 && txt.some(x=>Math.min(x.r, b.r)-Math.max(x.l, b.l) > w*.5 && has({l:b.l, r:b.r, t:x.t, b:x.b})));
 }
 /* 쓴 것을 색, 줄, 멀리 떨어진 덩어리로 나눔 */
@@ -3985,41 +4122,60 @@ function atSize(text, ff, g, w){
   const u = atInk(text, 100, ff), h = (g.b-g.t+w)/Math.max(8, u.b-u.t)*100, x = (g.r-g.l+w)/Math.max(8, u.r-u.l)*100;
   return Math.max(9, Math.min(160, Math.max(h*.75, Math.min(h, x))));
 }
-/* 바로 앞에 바꾼 글자에 이어 쓴 것인지: 같은 낱말이면 0, 띄어 쓴 것이면 1, 아니면 null */
+/* 바로 앞에 바꾼 글자에 이어 쓴 것인지. 쓰다가 잠깐 멈추면 반쪽만 먼저 바뀌므로(ㅎㅏ를 쓰고 쉬었다가 ㄱ), 글자가 된 손글씨(m.ss)와 새로 쓴 획을 합친 것(ask)을 같이 물어 더 맞는 쪽을 고름(2026-12-28).
+   ov는 바뀐 글자 위나 밑에 겹쳐 쓴 것(받침, 빠뜨린 점), sp는 띄어 쓴 것. 바뀐 글자를 보고 쓴 것(seen)이면 예전 획을 바뀐 글자 자리에 맞춰 옮겨 놓고 합침 */
 function atPrev(g){
   let best = null;
   for(const m of AT.made){
-    if(m.k!==g.k || m.c!==g.c) continue; const st = (INK[m.k] || []).find(s=>s.id===m.id); if(!st || st.pin || st.mx || st.bg || st.text.includes("\n")) continue;
-    const q = st.pts, x = q[1][0]-2, fs = st.fs, seen = (g.ss[0].ts || 0) > m.at + 120 || st.text!==m.text, cy = (g.t+g.b)/2;   /* 바뀐 글자를 보고 쓴 것이면 그 글자 끝에서, 바뀌기 전에 쓴 것이면 손글씨 끝에서 잼 */
-    if(cy < q[0][1]-fs*.1 || cy > q[2][1]+fs*.1 || g.b-g.t > fs*2) continue;
-    const d = g.l - (seen ? x : m.r); if(d < -fs*.45 || d > fs*1.7 || (best && best.d < d)) continue; best = {d, m, st, sp:d > fs*.3 ? 1 : 0, redo:!seen && d <= fs*.3};
+    if(m.k!==g.k || m.c!==g.c) continue; const st = (INK[m.k] || []).find(s=>s.id===m.id); if(!st || st.pin || st.mx || st.bg || st.ro || st.text.includes("\n")) continue;
+    const q = st.pts, fs = st.fs, seen = !m.ss.length || (g.ss[0].ts || 0) > m.at + 120 || st.text!==m.text, v = atInk(st.text, fs, st.ff), I = {l:q[0][0]+v.l, r:q[0][0]+v.r, t:q[0][1]+v.t, b:q[0][1]+v.b}, F = seen ? I : uni(m.ss), cy = (g.t+g.b)/2, Z = m.text.length < 3 ? Math.max(fs, g.b-g.t) : fs;      /* 획 하나만 먼저 바뀌었으면 그 글자보다 새로 쓴 것이 훨씬 큼 */
+    if(g.b-g.t > Z*2.2) continue; const d = g.l-F.r, ov = d < -Z*.12;
+    if(ov ? g.l < F.l-Z*(m.text.length < 3 ? .85 : .5) || cy < F.t+fs*.1 || g.t > F.b+Z*.35 || cy > F.b+Z*.7 : cy < Math.min(F.t, q[0][1])-fs*.1 || cy > Math.max(F.b, q[2][1])+fs*.1 || d > fs*1.7) continue;
+    if(best && Math.max(0, best.d) <= Math.max(0, d)) continue; best = {d, m, st, ov, sp:d > fs*.3 ? 1 : 0, ask:null};
+    if(st.text!==m.text || !m.ss.length || m.ss.length + g.ss.length > 80) continue;
+    if(!seen) best.ask = m.ss.concat(g.ss); else { const U = uni(m.ss), y = (I.b-I.t)/Math.max(4, U.b-U.t), z = y > .6 && y < 1.7 ? y : 1;
+      best.ask = m.ss.map(s=>({t:s.t, c:s.c, w:s.w, pts:s.pts.map(p=>[I.r+(p[0]-U.r)*z, (I.t+I.b)/2+(p[1]-(U.t+U.b)/2)*z])})).concat(g.ss); }
   }
   return best;
+}
+/* 글자답지 않은 정도: 낱자가 글자와 섞이거나 한글, 영어, 숫자가 자주 바뀌면 큼 */
+const atOdd = t => { let n = 0, p = ""; for(const c of t){ const k = /[가-힣]/.test(c) ? "h" : /[ㄱ-ㅣ]/.test(c) ? "j" : /[A-Za-z]/.test(c) ? "e" : /[0-9]/.test(c) ? "n" : c===" " ? p : "s"; if(k==="j" && /[가-힣A-Za-z0-9]/.test(t)) n += 2; if(p && k!==p && k!=="s" && p!=="s") n += k==="h" && p==="n" ? 0 : 1; if(/[|\\~`^{}[\]<>_"]/.test(c)) n += 2; p = k; } return n; };
+/* 합쳐 읽은 것(all)을 쓸지: 앞 글자들이 그대로이고 마지막 글자만 자라거나(하에서 학) 뒤에 붙었을 때, 또는 따로 읽은 것보다 훨씬 글자다울 때 */
+function atJoin(old, all, alone, ov, gap){
+  const a = old.replace(/ /g, ""), b = all.replace(/ /g, ""), c = alone.replace(/ /g, ""); if(!b) return false; let p = 0, q = 0; while(p < a.length && p < b.length && a[p]===b[p]) p++; while(q < a.length-p && q < b.length-p && a[a.length-1-q]===b[b.length-1-q]) q++;
+  const x = a.length-p-q, y = b.length-p-q, A = atOdd(b), B = atOdd(a+c); if(ov) return a===b || (a.length < 4 && /^[가-힣]+$/.test(b) && /[가-힣ㄱ-ㅣ]/.test(c) && !/[가-힣]/.test(a)) || (x <= 1 && y <= 2 && y >= x && A <= atOdd(a)) || (A < B && y >= x) || (a.length < 3 && A===0 && b.length >= a.length);
+  if(a===b) return false; if(b===a+c) return true;
+  if(gap > .08 && /^[0-9]+$/.test(a) && /^[가-힣]/.test(c) && b.length < a.length+c.length && (/^[0-9]/.test(b) || /^(쪽|번|월|일|시|개|명|과|회|점|년|세|위|장|분|초|형식|학년|학기|차시|주차)/.test(c))) return false;      /* 17 뒤에 쓴 '번' */
+  if(x===0 && q===0) return A <= B; return (x <= 1 && q===0 && A <= B && !(A===B && b.length < a.length+c.length && /^[가-힣]{2,}$/.test(c))) || (A < B && b.length >= a.length) || (a.length < 3 && A===0 && B > 0);
 }
 async function atRun(){
   if(!AT.on || !AT.q.length) return; if(AT.busy){ AT.more = true; return; }
   if(stroke || seDown || LSD || selBusy){ atWait(250); return; }
   const now = performance.now(), ss = AT.q.filter(atIn); AT.q = []; if(!ss.length) return;
-  const txt = ss.some(s=>s.k===skey()) ? textRects() : [], here = s => s.k===skey() ? txt : [], gs = atGroups(ss.filter(s=>!atMark(s, ss, here(s)))); if(!gs.length) return;
+  const txt = ss.some(s=>s.k===skey()) ? textRects() : [], here = s => s.k===skey() ? txt : [], made = k => (INK[k] || []).filter(s=>s.t==="tx" && !s.bg).map(s=>({...boxOf(s), fs:s.fs})); let gs = atGroups(ss.filter(s=>!atMark(s, ss, here(s), made(s.k)))); if(!gs.length) return;
   AT.busy = true;
   try{
-    for(const g of gs){ g.pv = atPrev(g); g.ask = g.pv && g.pv.redo ? g.pv.m.ss.concat(g.ss) : g.ss; }
-    const res = await hwAsk(gs.map(g=>g.ask), ["ko", "en"]); await fontLoad(TXFN, 0, res.flat(2).join("")); AT.fail = 0;
+    const byM = new Map(); gs.forEach(g=>{ const v = atPrev(g); if(v && v.ask && (v.ov || v.d < v.st.fs*.6)) byM.has(v.m) ? byM.get(v.m).push(g) : byM.set(v.m, [g]); });
+    for(const L of byM.values()) if(L.length > 1){ const S = new Set(L.flatMap(g=>g.ss)), a = ss.filter(s=>S.has(s)); gs = gs.filter(g=>!L.includes(g)); gs.push({k:a[0].k, c:a[0].c, ss:a, ...uni(a)}); }      /* 같은 글자에 이어 쓴 조각들(ㅏ의 가로획과 받침)은 한꺼번에 */
+    const L0 = []; for(const g of gs){ g.pv = atPrev(g); g.ask = g.ss; g.n = L0.push(g.ss)-1; g.n2 = g.pv && g.pv.ask ? L0.push(g.pv.ask)-1 : -1; }
+    const res = await hwAsk(L0, ["ko", "en"]); await fontLoad(TXFN, 0, res.flat(2).join("")); AT.fail = 0;
     while(stroke || seDown || LSD || selBusy) await new Promise(f=>setTimeout(f, 120));   /* 긋는 중에는 화면을 바꾸지 않음 */
     if(!AT.on) return;
     const put = new Map();
     gs.forEach((g, i)=>{
-      const [ko, en] = res[i], cs = hwPick(ko, en, g.ask), text = cs[0] || "", one = g.ask.length===1;
+      let cs = hwPick(...res[g.n], g.ss); if(g.pv){ g.pv.redo = false; if(g.n2 >= 0){ const c2 = hwPick(...res[g.n2], g.pv.ask), J = g.pv.st.text + (cs[0] || ""), same = !g.pv.ov && /[가-힣]$/.test(g.pv.st.text) && /^[가-힣]/.test(cs[0] || "") && c2[0] && !c2[0].replace(/ /g, "").startsWith(g.pv.st.text.replace(/ /g, "")) && c2.find(x=>x.replace(/ /g, "")===J.replace(/ /g, "")); if(same){ c2.splice(c2.indexOf(same), 1); c2.unshift(same); }      /* 따로 읽은 것과 합쳐 읽은 것이 만나는 답 */
+        if(c2.length && atJoin(g.pv.st.text, c2[0], cs[0] || "", g.pv.ov, g.pv.d/g.pv.st.fs)){ cs = c2; g.ask = g.pv.ask; g.pv.redo = true; } } if(g.pv.ov && !g.pv.redo) g.pv = null; }
+      const text = cs[0] || "", one = g.ask.length===1; if(atHead(g)) return;
       if(!g.ss.every(atIn)) return;
       { const q = uni(g.ss); if(Math.abs(q.l-g.l) + Math.abs(q.t-g.t) + Math.abs(q.r-g.r) > 1){ AT.q.unshift(...g.ss); AT.more = true; return; } }   /* 기다리는 동안 올가미로 옮겼으면 옮긴 자리에서 다시 */
       if(AT.q.some(s=>{ const b = boxOf(s); return s.k===g.k && s.c===g.c && b.l < g.r+(g.b-g.t)*.35 && b.r > g.l-(g.b-g.t)*.35 && b.t < g.b && b.b > g.t; })){ AT.q.unshift(...g.ss); return; }   /* 기다리는 동안 같은 낱말을 더 썼으면 같이 다시 */
-      if(one && /^[oO0ㅇvV√lLI|1\/\\_ㅣㅡ-]$/.test(text)){ if(now - (g.ss[0].ts || 0) < 6000) AT.q.unshift(...g.ss); return; }   /* 한 획짜리 동그라미, 체크, 세로선은 표시일 수 있어 두고, 곧 이어 쓰면 같이 읽음 */
-      if(!/[0-9A-Za-z가-힣ㄱ-ㅣ]/.test(text)) return;
+      if(one && (/^[oO0ㅇvV√lLI|1\/\\_ㅣㅡ-]$/.test(text) || atTick(g.ss[0].pts))){ if(now - (g.ss[0].ts || 0) < 6000) AT.q.unshift(...g.ss); return; }   /* 한 획짜리 동그라미, 체크, 세로선은 표시일 수 있어 두고, 곧 이어 쓰면 같이 읽음 */
+      if(!/[0-9A-Za-z가-힣ㄱ-ㅣ]/.test(text)){ if(now - (g.ss[0].ts || 0) < 6000) AT.q.unshift(...g.ss); return; }      /* 못 읽은 것과 기호는 두었다가 이어 쓰면 같이 읽음 */
       if(g.ask.length < 3 && /^[xX]$/.test(text) && here(g.ss[0]).some(x=>x.l < g.r && x.r > g.l && x.t < g.b && x.b > g.t)) return;   /* 인쇄된 글자에 친 가위표 */
       const L = put.get(g.k) || put.set(g.k, {ids:new Set(), add:[], src:new Map()}).get(g.k), pv = g.pv && (INK[g.k] || []).includes(g.pv.st) && !g.pv.st.ro && !L.ids.has(g.pv.st.id) ? g.pv : null; if(g.pv && g.pv.redo && !pv) return;
       let st; const w = g.ss[0].w, own = atSize(text, TXFN, pv && pv.redo ? uni(g.ask) : g, w);
-      if(pv && (pv.redo || Math.abs(Math.log(own/pv.st.fs)) < .26)){          /* 앞 글자와 크기가 많이 다르면 잇지 않고 따로 둠 */
-        const o = pv.st, t = pv.redo ? text : o.text + (pv.sp ? " " : "") + text, fs = pv.redo && o.text===pv.m.text ? Math.round(own*2)/2 : o.fs; st = {t:"tx", c:o.c, w:1, fs, text:t, ff:o.ff, pts:null, k:g.k}; if(o.fw) st.fw = o.fw; spSet(st, o); teSet(st, o);
+      if(pv && (pv.redo || Math.abs(Math.log(own/pv.st.fs)) < (pv.sp ? .26 : .5))){          /* 앞 글자와 크기가 많이 다르면 잇지 않고 따로 둠 */
+        const o = pv.st, t = pv.redo ? text : o.text + (pv.sp ? " " : "") + text, fs = pv.redo && Math.abs(Math.log(own/o.fs)) > .12 ? Math.round(own*2)/2 : o.fs; st = {t:"tx", c:o.c, w:1, fs, text:t, ff:o.ff, pts:null, k:g.k}; if(o.fw) st.fw = o.fw; spSet(st, o); teSet(st, o);
         const b = uni(g.ask), v = atInk(t, fs, o.ff), y = fs===o.fs ? o.pts[0][1] : (b.t+b.b)/2-(v.t+v.b)/2; st.pts = txBox(t, o.pts[0][0], y, fs, o.fw || 0, o.ff, 0, o); L.ids.add(o.id);
       } else {
         const last = AT.made.filter(m=>m.k===g.k).pop(), fs = last && Math.abs(Math.log(own/last.fs)) < .1 ? last.fs : Math.round(own*2)/2;      /* 거의 같은 크기로 썼을 때만 앞 글자와 똑같이 */
