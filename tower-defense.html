@@ -22,7 +22,10 @@ f.onsubmit=async e=>{ e.preventDefault(); if(b.disabled) return; b.disabled=true
   catch(x){ const bad=x.name==="OperationError"; p.textContent=bad?"비밀번호가 다릅니다.":"파일을 불러오지 못했습니다."; if(!bad){ data=load(); data.catch(()=>{}); } b.disabled=false; b.textContent="열기"; i.select(); return; }
   try{ localStorage.setItem(K,btoa(String.fromCharCode(...new Uint8Array(raw)))); }catch(x){}
   show(h); };
-let s=null; try{ s=localStorage.getItem(K); }catch(x){}
-if(!s) form(); else open(Uint8Array.from(atob(s),c=>c.charCodeAt(0))).then(show,form);
+const start=()=>{ let s=null; try{ s=localStorage.getItem(K); }catch(x){}
+if(!s) form(); else open(Uint8Array.from(atob(s),c=>c.charCodeAt(0))).then(show,form); };
+/* QR코드로 들어오면 주소에 든 이 게임 열쇠로 바로 연다 */
+const q=/^#k=([\w-]{43})$/.exec(location.hash);
+if(!q) start(); else (async()=>{ const r=await fetch(F.replace(/bin$/,"qr.bin"),{cache:"no-cache"}); if(!r.ok) throw Error("net"); const d=await r.arrayBuffer(), k=await S.importKey("raw",Uint8Array.from(atob(q[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"]); return new TextDecoder().decode(await S.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12))); })().then(show,start);
 })();
 </script></body></html>
