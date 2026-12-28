@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화), 영상통화 */
 (()=>{
 "use strict";
-const VERSION = "2026-12-26-1";
+const VERSION = "2026-12-28-4";
 /* 필기 노트(프로그램\\필기 노트)에서 쓸 때만 있는 설정. 슬라이드에는 없으므로 그때는 예전과 똑같이 1280×720으로 움직임.
    w, h 쪽 크기 / key 저장 이름 / view() 쪽이 보일 자리 {l,t,r,b} / fw() 너비 맞춤 배율(쪽 전체가 보이는 크기가 1) / turn(방향) 끝에서 더 밀었을 때 쪽 넘기기 */
 const NOTE = window.BOARD_NOTE || null, BW = NOTE ? NOTE.w : 1280, BH = NOTE ? NOTE.h : 720, BIG = !!(NOTE && NOTE.big);   /* BIG: 화이트보드(아주 큰 쪽 하나) */
@@ -1816,7 +1816,7 @@ function pencilStable(st){                          /* 색연필: 끝이 가늘�
   let f = 0; while(f+4 <= n-2 && total - cum[f+4] >= Tc) f += 4;
   return f;
 }
-const incFixed = st => st.t==="pc" ? pencilStable(st) : st.pk ? penStable(st) : Math.max(0, st.pts.length-2);
+const incFixed = (st, v) => st.t==="pc" ? pencilStable(st) : Math.max(0, Math.min(st.pk ? penStable(v) : v.pts.length-2, st.sm ? st.sm.f-2 : 1e9));   /* v: 펜은 다듬은 모습(view) */
 function incDraw(st, g, a, b){ if(b <= a) return; if(st.t==="pc") paintPencil(st, g, a, b); else penDraw(st, g, a, b, false); }
 /* tip 판은 화면 크기지만 획 끝부분이 있는 자리만 보이게 잘라 둠(clip-path). 통째로 보이게 두면 그을 때마다 브라우저가 화면 전체를 다시 합쳐서
    그래픽 가속이 꺼진 브라우저에서 글씨가 밀림(그램, 가속 끔: 초당 37장 → 118장). 자른 자리는 끝부분이 그 밖으로 나가거나 너무 클 때만 옮김 */
@@ -1845,8 +1845,8 @@ function drawTip(st, f, pred){
 }
 function inkTrail(e, st, r){                        /* Ink API: 지금 그린 끝(이 이벤트 자리)부터 펜까지 운영체제가 이어 그림 */
   if(!PRES || STAB>.45 || e.pointerType!=="pen" || !e.isTrusted) return;
-  /* 색연필은 결이 있어 꽉 찬 색보다 옅게 보이므로 운영체제가 잇는 선도 옅게(진한 선이 앞서가다 옅어지는 깜빡임 방지) */
-  const c = st.t==="pc" && /^#[0-9a-f]{6}$/i.test(st.c) ? `rgba(${[1,3,5].map(i=>parseInt(st.c.slice(i, i+2), 16)).join(",")},${st.sf===2 ? .8 : .42})` : st.c;
+  /* 색연필은 결이 있어 꽉 찬 색보다 옅게 보이므로 운영체제가 잇는 선도 옅게(진한 선이 앞서가다 옅어지는 깜빡임 방지). 펜도 앞서가는 선이 뻗쳐 보이지 않게 반쯤 옅게 */
+  const c = /^#[0-9a-f]{6}$/i.test(st.c) ? `rgba(${[1,3,5].map(i=>parseInt(st.c.slice(i, i+2), 16)).join(",")},${st.t==="pen" ? .5 : st.sf===2 ? .8 : .42})` : st.c;
   try{ PRES.updateInkTrailStartPoint(e, {color:c, diameter:Math.max(1, st.w * (st.t==="pc" ? .9 : st.pk ? 1 - (st.pe ?? .5)*.7 : 1) * r.width/BW)}); }catch(err){}
 }
 /* 펜이 움직일 때(pointermove 안에서 바로): 새로 정해진 앞부분만 덧그리고 끝부분만 새로. 안 되는 경우(상대가 긋는 중 등)는 false → 평소대로 전부 다시 그림 */
@@ -1854,11 +1854,12 @@ function incStep(e, r){
   const st = stroke, I = INC;
   if(!I || I.st!==st || !incOk(st) || st.k!==I.k || I.k!==skey() || I.sig!==doneSig || drawQ) return false;
   for(const id in LIVE) if(LIVE[id].k===I.k) return false;
-  const f = incFixed(st);
+  const v = view(st), f = incFixed(st, v);
   /* 색연필은 4점 묶음마다 따로 칠하는 획이라 바로 덧그려도 다 그은 모양과 같음.
      펜은 조각마다 잘라 그리면 이음매 가장자리가 두 번 칠해져 살짝 굵고 거칠어 보였다가 펜을 떼면 바뀜 → 64조각씩 모아서만 판서 판에 옮김 */
-  if(f > I.f && (st.t==="pc" || f - I.f >= (st.pk ? 24 : 64))){ ctx.setTransform(RES,0,0,RES,-WIN.x*RES,-WIN.y*RES); incDraw(st, ctx, I.f, f); I.f = f; }
-  drawTip(st, I.f, PRES ? null : (e.getPredictedEvents?.() || []).map(x=>pos(x, r)));
+  if(f > I.f && (st.t==="pc" || f - I.f >= (st.pk ? 24 : 64))){ ctx.setTransform(RES,0,0,RES,-WIN.x*RES,-WIN.y*RES); incDraw(v, ctx, I.f, f); I.f = f; }
+  /* 예측 자리는 색연필에만: 색연필은 끝이 옅어 안 보이지만 펜은 꽉 찬 선이라 꺾을 때마다 삐져나왔다 들어감(2026-12-28 "뻗치는 느낌") */
+  drawTip(v, I.f, PRES || st.t==="pen" ? null : (e.getPredictedEvents?.() || []).map(x=>pos(x, r)));
   inkTrail(e, st, r);
   return true;
 }
@@ -1961,7 +1962,7 @@ function drawInk(){
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ink.width,ink.height); if(RP.id && RP.dim) rpFaint(all, k); ctx.drawImage(done, 0, 0);
   ctx.setTransform(RES,0,0,RES,-WIN.x*RES,-WIN.y*RES);
   const mine = incOk(stroke) && stroke.k===k ? stroke : null;   /* 내 펜·색연필 획: 앞부분은 판서 판, 끝부분은 tip (위 '긋는 중 빠르게 그리기') */
-  const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke && !mine) live.push(stroke); if(RP.id) live.push(...rpNow(all));
+  const live = Object.values(LIVE).filter(st=>st.k===k); if(stroke && !mine) live.push(view(stroke)); if(RP.id) live.push(...rpNow(all));
   /* 형광펜 판은 바뀔 때만 다시 그림(긋는 중인 형광펜·지우개가 있거나, 방금 끝났거나, 장이 바뀜) */
   const hlNow = live.some(st=>inHl(st) || onBoth(st));
   const hlHas = arr.some(inHl) || live.some(inHl); if(hlHas!==hlUse){ hlUse = hlHas; hlSync(); }
@@ -1970,7 +1971,7 @@ function drawInk(){
     hctx.setTransform(RES,0,0,RES,-WIN.x*RES,-WIN.y*RES);
   }
   live.forEach(st=>paintTo(st, ctx, hctx)); live.forEach(st=>{ if(st.t==="er") pinBack(st.pts, 1, st.w); });
-  if(mine){ const f = incFixed(mine); incDraw(mine, ctx, 0, f); INC = {st:mine, sig:doneSig, k, f}; drawTip(mine, f, null); }
+  if(mine){ const v = view(mine), f = incFixed(mine, v); incDraw(v, ctx, 0, f); INC = {st:mine, sig:doneSig, k, f}; drawTip(v, f, null); }
   else { INC = null; clearTip(); }
   hlShown = hlNow;
   ERINC = stroke && stroke.t==="er" ? {st:stroke, n:stroke.pts.length, sig:doneSig} : null;
@@ -2064,7 +2065,7 @@ function recognize(st){
 const SMOOTH = .42;                               /* 선 보정: 1이면 보정 없음, 작을수록 더 매끈 */
 /* 펜(태블릿 펜)은 빠르게 그을수록 보정을 줄임(최대 .85): 천천히 쓸 땐 떨림을 잡고, 빠르게 그을 땐 선이 펜에 바로 붙어 오고
    글자 모서리가 뭉개지지 않게. 늘 .42면 빠른 획에서 선 끝이 펜보다 처져 따라오다 뒤늦게 휘어 들어와 출렁여 보였음. 마우스는 예전 그대로 */
-/* 획 안정화(펜 창의 막대, 0~1): .3이 예전부터 쓰던 보정(SMOOTH, EU). 0이면 그은 그대로, 1에 가까울수록 선이 펜을 늦게 따라오며 매끈해짐 */
+/* 획 안정화(펜 창의 막대, 0~1): .3이 예전부터 쓰던 보정(SMOOTH). 0이면 그은 그대로, 1에 가까울수록 선이 펜을 늦게 따라오며 매끈해짐 */
 const stabMix = (a, b, c) => STAB<=.3 ? a*Math.pow(b/a, STAB/.3) : b*Math.pow(c/b, (STAB-.3)/.7);
 const smoothK = (st, L, q)=>{
   if(st.t==="er") return 1;                        /* 지우개는 보정 없이 커서(동그라미) 자리를 그대로 지움 */
@@ -2073,17 +2074,8 @@ const smoothK = (st, L, q)=>{
   const u = Math.min(1, Math.max(0, (Math.hypot(q[0]-L[0], q[1]-L[1]) - 1.5) / 6));
   return S + (stabMix(1, .85, .3) - S) * u;
 };
-/* 펜 획의 보정은 시간 기준(One Euro 거르개): 천천히 그으면 떨림을 잡고 빨라질수록 덜 거름.
-   예전엔 '신호 한 번마다 42%'라 신호가 잦은 펜과 드문 펜의 필기감이 달랐고, 작은 글씨의 모서리와 받침이 둥글게 뭉개졌음 */
-const EU = {min:4, beta:.12, d:12};                /* min: 멈춰 있을 때 거르는 정도(Hz), beta: 빨라질 때 풀리는 정도, d: 빠르기를 재는 거르개(Hz). 2026-12-23: 5, .25는 평소 글씨 속도에서 거의 안 걸러져 선이 떨려 보였음 */
-function euro(F, q, t){
-  const dt = Math.max(3.5, Math.min(60, t - F.t)) / 1000, al = fc => 1 / (1 + 1/(2*Math.PI*fc*dt));
-  const vx = (q[0]-F.rx)/dt, vy = (q[1]-F.ry)/dt, kd = al(EU.d);
-  F.vx += (vx-F.vx)*kd; F.vy += (vy-F.vy)*kd; F.rx = q[0]; F.ry = q[1]; F.t = t;
-  const k = STAB<.01 ? 1 : al((stabMix(40, EU.min, .9) + stabMix(1, EU.beta, .006)*Math.hypot(F.vx, F.vy)) * Math.max(1, ZM.s));   /* 확대해서 쓰면 그만큼 덜 거름(화면에서 보이는 느낌이 같게) */
-  F.x += (q[0]-F.x)*k; F.y += (q[1]-F.y)*k; F.p += ((q[2] ?? .5)-F.p)*k;
-  return [F.x, F.y, F.p];
-}
+/* 펜과 색연필은 같은 보정을 씀(2026-12-28 요청 "써지는 느낌을 동일하게"). 다만 꽉 찬 선은 잔떨림이 그대로 보이므로 펜은 쓰는 동안 바로 다듬음(polish, view):
+   펜 끝에서 몇 px 지난 자리부터 앞뒤 점과 고르게 섞음. 선이 펜을 따라오는 것은 그대로이고, 떼는 순간 선이 움직이지 않음 */
 let holdT = 0, holdAt = null;
 /* 떼는 순간 뻗치는 끝: 펜을 들어 올리는 동안(누른 힘이 뚝 떨어짐) 미끄러진 자국을 뺌. 방향이 꺾여 나간 갈고리는 통째로, 가던 방향으로 스친 것은 아주 옅은 부분만.
    댈 때 다른 쪽으로 미끄러진 짧은 자국도 같음. rl: [x, y, 누른 힘, 시각, 그때까지의 점 수] */
@@ -2094,25 +2086,30 @@ function liftTrim(st){
   let c = n-1; while(c > 3 && r[c-1][2] < M*.55 && r[n-1][3]-r[c-1][3] <= 70) c--;
   if(c < n-1){
     let a = c-1; while(a > 0 && len(a, c-1) < 7/z) a--;
-    const d = len(c, n-1), hook = d > .8/z && off(a, c-1, n-1) < .7; if(hook) c--; else while(c < n-1 && r[c][2] >= M*.32) c++;
-    if(c < n-1 && len(c, n-1) <= Math.min((hook ? 26 : 16)/z, L*.35)){ st.pts.length = Math.max(1, Math.min(st.pts.length, r[c][4])); st.raw = r[c].slice(0, 3); }
+    const d = len(c, n-1), hook = d > .8/z && off(a, c-1, n-1) < .8; if(hook) c--; else while(c < n-1 && r[c][2] >= M*.42) c++;
+    if(c < n-1 && len(c, n-1) <= Math.min((hook ? 26 : 20)/z, L*.35)){ st.pts.length = Math.max(1, Math.min(st.pts.length, r[c][4])); st.raw = r[c].slice(0, 3); }
   }
   let k = 0; while(k < n-5 && r[k][2] < M*.5 && r[k+1][3]-r[0][3] <= 45) k++;
   if(k){ let b = k; while(b < n-1 && len(k, b) < 7/z) b++; const d = len(0, k); if(d > .8/z && d <= Math.min(10/z, L*.2) && off(0, k, b) < .6 && st.pts.length > r[k][4]+2) st.pts.splice(0, Math.max(0, r[k][4]-1)); }
 }
-/* 다 그은 뒤 한 번 다듬기: 앞뒤 몇 px의 점과 고르게 섞어 잔떨림을 폄. 꺾이는 모서리와 양 끝은 그대로 두어 글자 모양이 뭉개지지 않음. 세기는 획 안정화 막대를 따름 */
-function polish(p){
-  const n = p.length, z = Math.max(1, ZM.s), A = Math.min(1, STAB/.3); if(n < 5 || A < .05) return p;
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for(const q of p){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
-  const c = penCum(p), H = (3.5 + Math.min(3, Math.max(x1-x0, y1-y0)*z/40))/z * (1 + Math.max(0, STAB-.3)*1.5);
-  return p.map((q, i)=>{
-    const r = Math.min(H, c[i], c[n-1]-c[i]); if(r < .6/z) return q;
+/* 다듬기: 점마다 앞뒤 H만큼의 점과 섞어 잔떨림을 폄. 꺾이는 모서리와 양 끝은 그대로. from부터만 다시 셈해 o에 넣고, 뒤에 점이 더 와도 바뀌지 않는 점의 수를 돌려줌 */
+function polish(p, o, from){
+  const n = p.length, z = Math.max(1, ZM.s), A = Math.min(1, STAB/.3), H = 8.5/z*(1 + Math.max(0, STAB-.3)*1.5), c = penCum(p); o.length = Math.min(from, n);
+  for(let i=o.length;i<n;i++){
+    const q = p[i], R = Math.min(H, c[i], c[n-1]-c[i]); o.push(q); if(n < 5 || A < .05 || R < .6/z) continue;
     let a = i, b = i; while(a > 0 && c[i]-c[a] < H*1.6) a--; while(b < n-1 && c[b]-c[i] < H*1.6) b++;
-    const ax = q[0]-p[a][0], ay = q[1]-p[a][1], bx = p[b][0]-q[0], by = p[b][1]-q[1], cs = (ax*bx + ay*by)/((Math.hypot(ax, ay)*Math.hypot(bx, by)) || 1), k = A*Math.max(0, Math.min(1, (cs-.35)/.45)); if(!k) return q;
-    let sx = 0, sy = 0, sw = 0; const add = j => { const u = Math.abs(c[j]-c[i])/r; if(u >= 1) return false; const g = (1-u*u)*(1-u*u)*Math.max(.05, (c[Math.min(n-1, j+1)]-c[Math.max(0, j-1)])/2); sx += p[j][0]*g; sy += p[j][1]*g; sw += g; return true; };
+    const ax = q[0]-p[a][0], ay = q[1]-p[a][1], bx = p[b][0]-q[0], by = p[b][1]-q[1], cs = (ax*bx + ay*by)/((Math.hypot(ax, ay)*Math.hypot(bx, by)) || 1), k = A*Math.max(0, Math.min(1, (cs-.35)/.45)); if(!k) continue;
+    let sx = 0, sy = 0, sw = 0; const add = j => { const u = Math.abs(c[j]-c[i])/R; if(u >= 1) return false; const g = (1-u*u)*(1-u*u)*Math.max(.05, (c[Math.min(n-1, j+1)]-c[Math.max(0, j-1)])/2); sx += p[j][0]*g; sy += p[j][1]*g; sw += g; return true; };
     for(let j=i;j>=0 && add(j);j--); for(let j=i+1;j<n && add(j);j++);
-    return [q[0] + (sx/sw-q[0])*k, q[1] + (sy/sw-q[1])*k, q[2]];
-  });
+    o[i] = [q[0] + (sx/sw-q[0])*k, q[1] + (sy/sw-q[1])*k, q[2]];
+  }
+  let f = n < 5 ? 0 : n; while(f > 0 && c[n-1]-c[f-1] < H*1.6 + 6/z) f--; return f;   /* 6: 만년필 굵기가 앞쪽 5px을 보고 정해지므로 그만큼 더 */
+}
+/* 내가 쓰는 중인 펜 획의 다듬은 모습. stroke.pts는 거르기만 한 점으로 두고(다음 점을 셈하는 데 씀) 그리거나 보낼 때만 이것을 씀 */
+function view(st){
+  if(st!==stroke || st.t!=="pen" || st.shape || st.snap) return st;
+  if(!st.sm) Object.defineProperty(st, "sm", {value:{o:[], f:0, n:0}, enumerable:false}); const S = st.sm;
+  if(S.n!==st.pts.length){ S.f = polish(st.pts, S.o, S.f); S.n = st.pts.length; } return {...st, pts:S.o};
 }
 function addPt(q, t){
   if(stroke.rl) stroke.rl.push([q[0], q[1], q[2], t, stroke.pts.length]);
@@ -2125,12 +2122,9 @@ function addPt(q, t){
     for(let i=1;i<n;i++){ const u = i/n, u2 = u*u, u3 = u2*u, h1 = u3-2*u2+u, h2 = 3*u2-2*u3, h3 = u3-u2; stroke.pts.push([L[0]+h1*mx+h2*dx+h3*dx, L[1]+h1*my+h2*dy+h3*dy, .5]); }
     stroke.pts.push([q[0], q[1], .5]); if(stroke.ep) stroke.ep = L; else Object.defineProperty(stroke, "ep", {value:L, writable:true, enumerable:false}); stroke.raw = q; return;
   }
-  if(stroke.pen && stroke.t==="pen"){
-    if(!stroke.eu) Object.defineProperty(stroke, "eu", {value:{x:L[0], y:L[1], p:lp, rx:L[0], ry:L[1], vx:0, vy:0, t:stroke.ts}, enumerable:false});
-    s = euro(stroke.eu, q, t);
-  } else { const k = smoothK(stroke, L, q); s = [L[0] + (q[0]-L[0])*k, L[1] + (q[1]-L[1])*k, lp + (qp-lp)*k]; }
+  const k = smoothK(stroke, L, q); s = [L[0] + (q[0]-L[0])*k, L[1] + (q[1]-L[1])*k, lp + (qp-lp)*k];
   stroke.raw = q;
-  if(Math.hypot(s[0]-L[0], s[1]-L[1]) >= (stroke.t==="pen" ? .5 : .8) / Math.max(1, ZM.s)) stroke.pts.push(s);   /* 확대해서 작게 쓸 때도 점이 성기지 않게 */
+  if(Math.hypot(s[0]-L[0], s[1]-L[1]) >= .8 / Math.max(1, ZM.s)) stroke.pts.push(s);   /* 확대해서 작게 쓸 때도 점이 성기지 않게 */
   if(!holdAt || Math.hypot(q[0]-holdAt[0], q[1]-holdAt[1]) > 4){   /* 움직이는 동안은 꾹 누르기 시간 다시 셈 */
     holdAt = q; moveT = t; clearTimeout(holdT);
     if(stroke.t==="pen" || stroke.t==="pc") holdT = setTimeout(snapStroke, 550);
@@ -2240,14 +2234,15 @@ function sendLive(force){
   const st = stroke, open = conns.filter(c=>c.open);
   if(st && st.pts && open.length && open.every(c=>c.caps && c.caps.includes("dl"))){
     const s = liveSent;
+    const v = view(st), f = st.sm ? st.sm.f : v.pts.length;   /* 펜은 끝 몇 점이 다듬어지며 바뀌므로 지난번에 굳은 데(s.f)부터 다시 보냄 */
     if(s && s.id===st.id && s.pts===st.pts && st.pts.length >= s.n){
       const meta = {}; for(const key in st) if(key!=="pts" && key!=="raw") meta[key] = st[key];
-      send({type:"live", who:ME, st:meta, p0:s.n, add:st.pts.slice(s.n)});
-      s.n = st.pts.length; return;
+      send({type:"live", who:ME, st:meta, p0:Math.min(s.n, s.f), add:v.pts.slice(Math.min(s.n, s.f))});
+      s.n = v.pts.length; s.f = f; return;
     }
-    liveSent = {id:st.id, pts:st.pts, n:st.pts.length};
+    liveSent = {id:st.id, pts:st.pts, n:st.pts.length, f};
   } else liveSent = null;
-  send({type:"live", who:ME, st});
+  send({type:"live", who:ME, st:st && st.pts ? view(st) : st});
 }
 let activeId = null;                              /* 지금 긋고 있는 펜(마우스)의 번호. 다른 포인터(손바닥)의 움직임·떼기는 무시 */
 function startStroke(e){
@@ -2400,7 +2395,7 @@ const endStroke = e=>{
   if(stroke.t==="pen" && !stroke.shape && !stroke.snap && stroke.pts.every(p=>Math.hypot(p[0]-stroke.pts[0][0], p[1]-stroke.pts[0][1]) < 1.2)) stroke.pts.length = 1;   /* 콕 찍은 점은 점 하나로 */
   const keep = stroke.t==="hl" || stroke.t==="mm" || stroke.shape ? stroke.pts.length>1 : true;   /* 형광펜·도형은 클릭만 하면 버림 */
   if(scratchOut(stroke)){ stroke = null; drawInk(); return; }
-  if(free) stroke.pts = polish(stroke.pts);
+  if(free){ const o = []; polish(stroke.pts, o, 0); stroke.pts = o; }
   if(keep){ touched = true; (INK[stroke.k] ||= []).push(stroke); pushAct(stroke.k, {a:"add", st:stroke}); send({type:"add", who:ME, st:stroke}); }
   const ln = keep && (stroke.shape==="line" || stroke.snap==="line") ? stroke : null;
   stroke = null; drawInk(); if(ln){ kickFx(); angShow(ln); }
