@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화), 영상통화 */
 (()=>{
 "use strict";
-const VERSION = "2026-12-29-8";
+const VERSION = "2026-12-30-1";
 /* 필기 노트(프로그램\\필기 노트)에서 쓸 때만 있는 설정. 슬라이드에는 없으므로 그때는 예전과 똑같이 1280×720으로 움직임.
    w, h 쪽 크기 / key 저장 이름 / view() 쪽이 보일 자리 {l,t,r,b} / fw() 너비 맞춤 배율(쪽 전체가 보이는 크기가 1) / turn(방향) 끝에서 더 밀었을 때 쪽 넘기기 */
 const NOTE = window.BOARD_NOTE || null, BW = NOTE ? NOTE.w : 1280, BH = NOTE ? NOTE.h : 720, BIG = !!(NOTE && NOTE.big);   /* BIG: 화이트보드(아주 큰 쪽 하나) */
@@ -3326,15 +3326,15 @@ const TXF = {hm:["혜민", "BdHyemin", "혜민"], dg:["미소", "BdMiso", "둥�
 /* FLIST(2026-12-24, scripts/textfonts.py가 만듦): 한 줄이 글꼴 하나, #은 묶음 이름.
    이름표|목록 이름|웹에 있는 조각(보통/굵게, 비어 있으면 설치된 기기에서만)|설치 이름(보통/굵게)|목록에서 보일 크기(%)|견본. 이름표는 저장된 필기에 남으므로 바꾸지 않음 */
 const FLIST = `#내 손글씨
-my11|11월 손글씨|abcd|NovemberHandwriting-Regular,November Handwriting,11월 손글씨
-myyc|유채꽃 손글씨|abcd|YuchaeHandwriting-Regular,Yuchae Handwriting,유채꽃 손글씨
-mygs|가상 손글씨|abcd|GasangHandwriting-Regular,Gasang Handwriting,가상 손글씨|94
-mydj|다정함 손글씨|abcd|DajeongHandwriting-Regular,Dajeong Handwriting,다정함 손글씨
-mygj|긍지 손글씨|abcd|GeungjiHandwriting-Regular,Geungji Handwriting,긍지 손글씨|94
-myst|성탄 손글씨|abcd|SeongtanHandwriting-Regular,Seongtan Handwriting,성탄 손글씨
-mygr|고래 손글씨|abcd|GoraeHandwriting-Regular,Gorae Handwriting,고래 손글씨
-myje|정의 손글씨|abcd|JeonguiHandwriting-Regular,Jeongui Handwriting,정의 손글씨
-mybr|보리차 손글씨||BorichaHandwriting-Regular,Boricha Handwriting,보리차 손글씨|110
+my11|11월 손글씨|abcd/abcd|NovemberHandwriting-Regular,November Handwriting,11월 손글씨/NovemberHandwriting-Bold,November Handwriting Bold,11월 손글씨 Bold
+myyc|유채꽃 손글씨|abcd/abcd|YuchaeHandwriting-Regular,Yuchae Handwriting,유채꽃 손글씨/YuchaeHandwriting-Bold,Yuchae Handwriting Bold,유채꽃 손글씨 Bold
+mygs|가상 손글씨|abcd/abcd|GasangHandwriting-Regular,Gasang Handwriting,가상 손글씨/GasangHandwriting-Bold,Gasang Handwriting Bold,가상 손글씨 Bold|94
+mydj|다정함 손글씨|abcd/abcd|DajeongHandwriting-Regular,Dajeong Handwriting,다정함 손글씨/DajeongHandwriting-Bold,Dajeong Handwriting Bold,다정함 손글씨 Bold
+mygj|긍지 손글씨|abcd/abcd|GeungjiHandwriting-Regular,Geungji Handwriting,긍지 손글씨/GeungjiHandwriting-Bold,Geungji Handwriting Bold,긍지 손글씨 Bold|94
+myst|성탄 손글씨|abcd/abcd|SeongtanHandwriting-Regular,Seongtan Handwriting,성탄 손글씨/SeongtanHandwriting-Bold,Seongtan Handwriting Bold,성탄 손글씨 Bold
+mygr|고래 손글씨|abcd/abcd|GoraeHandwriting-Regular,Gorae Handwriting,고래 손글씨/GoraeHandwriting-Bold,Gorae Handwriting Bold,고래 손글씨 Bold
+myje|정의 손글씨|abcd/abcd|JeonguiHandwriting-Regular,Jeongui Handwriting,정의 손글씨/JeonguiHandwriting-Bold,Jeongui Handwriting Bold,정의 손글씨 Bold
+mybr|보리차 손글씨||BorichaHandwriting-Regular,Boricha Handwriting,보리차 손글씨/BorichaHandwriting-Bold,Boricha Handwriting Bold,보리차 손글씨 Bold|110
 #기본
 hm|혜민
 dg|둥근미소
