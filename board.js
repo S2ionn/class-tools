@@ -5,7 +5,7 @@
          꾹 누르면 직선·원·세모·네모로 정리, 빈 칠판, 같이 쓰기(PeerJS: 판서·슬라이드·해석/문법·퀴즈·커서·레이저 동기화), 영상통화 */
 (()=>{
 "use strict";
-const VERSION = "2026-12-30-1";
+const VERSION = "2026-12-30-2";
 /* 필기 노트(프로그램\\필기 노트)에서 쓸 때만 있는 설정. 슬라이드에는 없으므로 그때는 예전과 똑같이 1280×720으로 움직임.
    w, h 쪽 크기 / key 저장 이름 / view() 쪽이 보일 자리 {l,t,r,b} / fw() 너비 맞춤 배율(쪽 전체가 보이는 크기가 1) / turn(방향) 끝에서 더 밀었을 때 쪽 넘기기 */
 const NOTE = window.BOARD_NOTE || null, BW = NOTE ? NOTE.w : 1280, BH = NOTE ? NOTE.h : 720, BIG = !!(NOTE && NOTE.big);   /* BIG: 화이트보드(아주 큰 쪽 하나) */
@@ -3334,7 +3334,7 @@ mygj|긍지 손글씨|abcd/abcd|GeungjiHandwriting-Regular,Geungji Handwriting,�
 myst|성탄 손글씨|abcd/abcd|SeongtanHandwriting-Regular,Seongtan Handwriting,성탄 손글씨/SeongtanHandwriting-Bold,Seongtan Handwriting Bold,성탄 손글씨 Bold
 mygr|고래 손글씨|abcd/abcd|GoraeHandwriting-Regular,Gorae Handwriting,고래 손글씨/GoraeHandwriting-Bold,Gorae Handwriting Bold,고래 손글씨 Bold
 myje|정의 손글씨|abcd/abcd|JeonguiHandwriting-Regular,Jeongui Handwriting,정의 손글씨/JeonguiHandwriting-Bold,Jeongui Handwriting Bold,정의 손글씨 Bold
-mybr|보리차 손글씨||BorichaHandwriting-Regular,Boricha Handwriting,보리차 손글씨/BorichaHandwriting-Bold,Boricha Handwriting Bold,보리차 손글씨 Bold|110
+mybr|보리차 손글씨|abcd/abcd|BorichaHandwriting-Regular,Boricha Handwriting,보리차 손글씨/BorichaHandwriting-Bold,Boricha Handwriting Bold,보리차 손글씨 Bold|110
 #기본
 hm|혜민
 dg|둥근미소
