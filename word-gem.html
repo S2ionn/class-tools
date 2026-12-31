@@ -128,7 +128,7 @@ const WORDS=[
 ].map((w,i)=>({i,en:w[0],s:w[1],ko:w[2]}));
 // 뜻이 비슷해 한 화면에 같이 나오면 안 되는 낱말 묶음
 const SAME=[["careful","cautious","modest"],["mean","evil","cruel"],["positive","optimistic"],["proud","confident"],["cheerful","cheer up"]];
-const LEVEL=[{think:3.3,acc:.5,sp:125,cool:2.4,err:.4},{think:2.1,acc:.68,sp:150,cool:1.5,err:.22},{think:1.6,acc:.8,sp:165,cool:1.2,err:.16}];
+const LEVEL=[{think:3.3,acc:.5,sp:125,cool:2.4,err:.4},{think:2.4,acc:.62,sp:142,cool:1.75,err:.27},{think:1.6,acc:.8,sp:165,cool:1.2,err:.16}];
 const HOLD=.35; // 보석 위에 이만큼 머물러야 줍는다(초). 지나가다 스쳐서 틀리는 일을 막는다
 const TIME=120,MAXHP=5,R=24,BLUE='#1d6fa5',RED='#c4472c';
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d');
